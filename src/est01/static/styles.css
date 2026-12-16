@@ -302,7 +302,7 @@ button:disabled {
   gap: 20px;
 }
 
-.error-banner {
+.error-banner:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -764,7 +764,7 @@ button:disabled {
 .verdict-amber { background: var(--amber-tint); color: var(--amber-fg); }
 .verdict-red { background: var(--red-tint); color: var(--red-fg); }
 
-.notice-line {
+.notice-line:not([hidden]) {
   padding: 10px 14px;
   border-radius: var(--radius-control);
   font-size: 13px;
@@ -775,11 +775,16 @@ button:disabled {
   gap: 8px;
 }
 
+.notice-line:empty,
+.remediation-stack:empty {
+  display: none !important;
+}
+
 .notice-blue { background: var(--blue-tint); color: var(--blue-fg); }
 .notice-amber { background: var(--amber-tint); color: var(--amber-fg); }
 
 /* Momento 1: Panel Violeta de Anomalía y Solución en 1 clic */
-.remediation-stack {
+.remediation-stack:not([hidden]) {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1392,7 +1397,7 @@ button:disabled {
   border-top: 1px solid var(--hairline);
 }
 
-.empty-state {
+.empty-state:not([hidden]) {
   padding: 28px 16px;
   text-align: center;
   display: flex;

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=20261216c">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
@@ -47,7 +47,7 @@
 
   <main id="main-content" class="shell">
     <!-- Estado de error global -->
-    <div id="global-error" class="error-banner" role="alert" hidden>
+    <div id="global-error" class="error-banner" role="alert" hidden style="display:none">
       <span id="global-error-text"></span>
       <button type="button" id="btn-retry-init" class="btn-secondary small">Reintentar</button>
     </div>
@@ -217,9 +217,9 @@
             <pre id="note-json-code" class="code-block mono"></pre>
           </div>
 
-          <div id="pii-banner" class="notice-line notice-blue" hidden></div>
-          <div id="detail-warnings" class="notice-line notice-amber" hidden></div>
-          <div id="remediation-panel" class="remediation-stack" aria-live="polite" hidden></div>
+          <div id="pii-banner" class="notice-line notice-blue" hidden style="display:none"></div>
+          <div id="detail-warnings" class="notice-line notice-amber" hidden style="display:none"></div>
+          <div id="remediation-panel" class="remediation-stack" aria-live="polite" hidden style="display:none"></div>
 
           <!-- Texto clínico directo sobre papel blanco, sin sub-caja -->
           <div id="sanitized-note" class="clinical-prose" aria-live="polite">
@@ -532,6 +532,6 @@
     </div>
   </footer>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=20261216c"></script>
 </body>
 </html>

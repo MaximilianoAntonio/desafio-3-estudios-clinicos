@@ -96,7 +96,7 @@ def root() -> FileResponse:
     index_path = STATIC_DIR / "index.html"
     if not index_path.exists():
         raise HTTPException(status_code=404, detail="Interfaz no encontrada.")
-    return FileResponse(str(index_path))
+    return FileResponse(str(index_path), headers={"Cache-Control": "no-cache, must-revalidate"})
 
 
 @app.get(

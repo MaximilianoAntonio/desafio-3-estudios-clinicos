@@ -124,6 +124,12 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+function setVisible(el, visible) {
+  if (!el) return;
+  el.hidden = !visible;
+  el.style.display = visible ? "" : "none";
+}
+
 function outcomeDotClass(outcome) {
   if (outcome === "candidato") return "dot dot-green";
   if (outcome === "revisar") return "dot dot-amber";
@@ -365,19 +371,21 @@ function renderDetail(note) {
     const breakdown = Object.entries(note.pii_resumen.por_tipo || {})
       .map(([k, v]) => `${v} ${k}`)
       .join(", ");
-    piiBanner.hidden = false;
     piiBanner.innerHTML = `<span>Firewall PII: ${note.pii_resumen.total_entidades} entidades ocultadas (${escapeHtml(breakdown)})</span><span class="mono small">0 fugas</span>`;
+    setVisible(piiBanner, true);
   } else {
-    piiBanner.hidden = true;
+    piiBanner.innerHTML = "";
+    setVisible(piiBanner, false);
   }
 
   const warnEl = document.getElementById("detail-warnings");
   const findings = note.hallazgos_diagnosticos || [];
   if (note.advertencias && note.advertencias.length > 0 && findings.length === 0) {
-    warnEl.hidden = false;
     warnEl.textContent = note.advertencias.join(" ");
+    setVisible(warnEl, true);
   } else {
-    warnEl.hidden = true;
+    warnEl.textContent = "";
+    setVisible(warnEl, false);
   }
 
   renderRemediationPanel(document.getElementById("remediation-panel"), note);
@@ -448,11 +456,11 @@ function renderRemediationPanel(panelEl, note, prefix = "main") {
   if (!panelEl) return;
   const findings = note.hallazgos_diagnosticos || [];
   if (findings.length === 0) {
-    panelEl.hidden = true;
     panelEl.innerHTML = "";
+    setVisible(panelEl, false);
     return;
   }
-  panelEl.hidden = false;
+  setVisible(panelEl, true);
   panelEl.innerHTML = findings
     .map((f, idx) => {
       const isMissing = f.tipo_alerta === "dato_faltante";
@@ -714,13 +722,13 @@ function updateSandboxMode(mode) {
   document.getElementById("btn-sb-view-json").classList.toggle("active", mode === "json");
   document.getElementById("btn-sb-view-json").setAttribute("aria-pressed", String(mode === "json"));
   if (!lastSandboxResult) return;
-  document.getElementById("sandbox-clinical-view").hidden = mode !== "clinical";
-  document.getElementById("sandbox-json-view").hidden = mode !== "json";
+  setVisible(document.getElementById("sandbox-clinical-view"), mode === "clinical");
+  setVisible(document.getElementById("sandbox-json-view"), mode === "json");
 }
 
 function renderSandboxResult(data) {
-  document.getElementById("sandbox-empty").hidden = true;
-  document.getElementById("btn-copy-sandbox-json").hidden = false;
+  setVisible(document.getElementById("sandbox-empty"), false);
+  setVisible(document.getElementById("btn-copy-sandbox-json"), true);
 
   const clinEl = document.getElementById("sandbox-clinical-view");
   const critRows = CRITERION_ORDER.map((k) => {
@@ -980,7 +988,7 @@ function populateDoctorFilter(notes) {
 
 async function loadAllData() {
   const errEl = document.getElementById("global-error");
-  errEl.hidden = true;
+  setVisible(errEl, false);
   try {
     const [notasRes, advRes, stressRes, failRes, evalRes, missingRes, histRes] = await Promise.all([
       fetch("/api/notas"),
@@ -1016,8 +1024,8 @@ async function loadAllData() {
     renderNoteList();
     if (allNotes.length > 0) selectNote(allNotes[0]);
   } catch (err) {
-    errEl.hidden = false;
     document.getElementById("global-error-text").textContent = err.message;
+    setVisible(errEl, true);
   }
 }
 
