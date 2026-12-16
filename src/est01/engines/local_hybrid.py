@@ -1,27 +1,29 @@
 """Motor neuro-simbólico local costo-cero para extracción clínica EST-01.
 
-Opera 100 % en local sin APIs externas ni costos por nota, combinando:
-- Segmentación de oraciones con offsets exactos sobre el texto original.
-- Análisis de alcance de negación clínica en español (estilo NegEx) y guarda de
-  atribución familiar vs. paciente.
-- Resolución temporal respecto de fecha_referencia = 2026-12-16.
-- Extracción cuantitativa (edad, HbA1c, VFG) y codificación CIE-10 (E11 / E10).
+Combina tres capas 100 % reproducibles sin servicios pagados:
+1. Segmentación de oraciones preservando offsets exactos en `raw_text` (CA2),
+   con vista normalizada tolerante a Unicode sucio (\u00a0, \u200b, \ufeff, \t, guiones).
+2. Retriever semántico local (embeddings char_wb TF-IDF + TruncatedSVD L2) para
+   rescatar oraciones con errores de digitación severos ("diavetes", "hemoglovina
+   glicocilada", "insulna", "embaraso", "partisipa").
+3. Solver simbólico clínico (NegEx en español, atribución familiar vs. paciente,
+   resolución temporal respecto de 2026-12-16, umbrales cuantitativos y CIE-10 E11/E10).
 """
 
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import date
 from typing import Dict, List, Optional, Tuple
 
+from est01.ml_models import get_semantic_retriever
 from est01.privacy import RedactionResult
 from est01.schemas import (
-    CRITERION_TYPES,
     CriterionKey,
     CriterionStatus,
     REFERENCE_DATE,
-    STATUS_DISPLAY,
 )
 
 MONTHS_ES: Dict[str, int] = {
@@ -43,7 +45,8 @@ MONTHS_ES: Dict[str, int] = {
 
 @dataclass
 class SentenceSpan:
-    text: str
+    text: str       # texto literal exacto de raw_text[start:end]
+    norm: str       # vista limpia para matching (sin alterar offsets ni raw_text)
     start: int
     end: int
 
@@ -63,110 +66,122 @@ class RawCriterionDraft:
 class EngineOutput:
     criterios: Dict[CriterionKey, RawCriterionDraft]
     diabetes_type: Optional[str] = None
-    motor_usado: str = "local_hibrido_v1"
+    motor_usado: str = "neuro_simbolico_local_v2"
     costo_usd: float = 0.0
     advertencias: List[str] = field(default_factory=list)
 
 
-_RE_SENTENCE = re.compile(r"[^.\n]+(?:\.|$)")
-_RE_AGE = re.compile(r"\b(?:de\s+|edad\s*:?\s*)?(\d{1,3})\s*a[ñn]os\b", re.IGNORECASE)
+_RE_SENTENCE = re.compile(r"(?:[^.\n]|(?<=\d)\.(?=\d))+(?:\.(?!\d)|$)")
+_RE_AGE = re.compile(r"\b(?:de\s+|edad\s*[:=~]?\s*)?(\d{1,3})\s*a[ñn]os\b", re.IGNORECASE)
 _RE_SEX_MALE = re.compile(r"\b(?:hombre|masculino|var[oó]n)\b", re.IGNORECASE)
 _RE_SEX_FEMALE = re.compile(r"\b(?:mujer|femenin[oa])\b", re.IGNORECASE)
 
 _RE_DM1 = re.compile(
-    r"\bdiabetes(?:\s+mellitus)?\s+tipo\s*1\b|\bDM\s*1\b|\bE10\b",
+    r"\bdiab?v?etes?(?:\s+mell?itus)?\s+tipo\s*1\b|\bDM\s*1\b|\bE10\b",
     re.IGNORECASE,
 )
 _RE_DM2 = re.compile(
-    r"\bdiabetes(?:\s+mellitus)?\s+tipo\s*2\b|\bDM\s*2\b|\bE11\b",
+    r"\bdiab?v?etes?(?:\s+mell?itus)?\s+tipo\s*2\b|\bDM\s*2\b|\bE11\b",
     re.IGNORECASE,
 )
 _RE_MONTH_YEAR = re.compile(
     r"\b(?:en|desde)\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+de\s+(\d{4})\b",
     re.IGNORECASE,
 )
-_RE_YEAR_ONLY = re.compile(r"\b(?:desde|en|a[ñn]o)\s+(\d{4})\b", re.IGNORECASE)
+_RE_YEAR_ONLY = re.compile(r"\b(?:desde|en|ano|año)\s+(\d{4})\b", re.IGNORECASE)
 _RE_REL_DURATION = re.compile(
     r"\bhace\s+(\d+(?:[.,]\d+)?)\s*(a[ñn]os?|mes(?:es)?)\b",
     re.IGNORECASE,
 )
 
 _RE_HBA1C = re.compile(
-    r"\b(?:HbA1c|hemoglobina\s+glicosilada|A1c)\b[^.;\n]{0,30}?(\d{1,2}(?:[.,]\d{1,2})?)\s*%?",
+    r"\b(?:hba1c|hemoglo[bv]ina\s+glico[szc]ilada|a1c)\b[^.;\n]{0,30}?(\d{1,2}(?:[.,]\d{1,2})?)\s*%?",
     re.IGNORECASE,
 )
 _RE_HBA1C_CURRENT = re.compile(
-    r"(?:actual|reciente|hoy|control\s+actual)\s*(?:de|:|=)?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?",
+    r"(?:actual|reciente|hoy|control\s+actual)\s*(?:de|[:=~])?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?",
     re.IGNORECASE,
 )
+_RE_GENERIC_PCT_NUM = re.compile(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*%")
 
 _RE_PREG_NEG = re.compile(
-    r"\btest\s+de\s+embarazo\s+negativo\b|\bno\s+(?:est[aá]\s+|cursa\s+)?embarazada\b"
-    r"|\bsin\s+embarazo\b|\bdescarta\s+embarazo\b|\bgestante\s*\(-\)"
-    r"|\bbeta[-\s]?hcg\s+negativa\b|\bembarazo\s+negativo\b|\bembarazo\s*\(-\)",
+    r"\btest\s+de\s+embara[zs]o\s+negativo\b|\bno\s+(?:esta\s+|cursa\s+)?embara[zs]ada\b"
+    r"|\bsin\s+embara[zs]o\b|\bdescarta\s+embara[zs]o\b|\bgestante\s*\([-–−]\)"
+    r"|\bbeta[-\s]?hcg\s+negativa\b|\bembara[zs]o\s+negativo\b|\bembara[zs]o\s*\([-–−]\)",
     re.IGNORECASE,
 )
 _RE_PREG_POS = re.compile(
-    r"\bcursa\s+embarazo\b|\bembarazada\b|\bgestaci[oó]n\s+de\s+\d+\b"
-    r"|\bembarazo\s+de\s+\d+\b|\btest\s+de\s+embarazo\s+positivo\b"
+    r"\bcursa\s+embara[zs]o\b|\bembara[zs]ada\b|\bgestacion\s+de\s+\d+\b"
+    r"|\bembara[zs]o\s+de\s+\d+\b|\btest\s+de\s+embara[zs]o\s+positivo\b"
     r"|\bbeta[-\s]?hcg\s+positiva\b|\bgestante\s*\(\+\)",
     re.IGNORECASE,
 )
 
 _RE_VFG = re.compile(
-    r"\b(?:VFG|TFG|eGFR|velocidad\s+de\s+filtraci[oó]n\s+glomerular)(?:\s+estimada)?\s*(?:de|:|=)?\s*(\d{1,3}(?:[.,]\d+)?)\s*(?:mL/min)?",
+    r"\b(?:vfg|tfg|egfr|velocidad\s+de\s+filtracion\s+glomerular)(?:\s+estimada)?(?:[\s:=~]|de\b)*(\d{1,3}(?:[.,]\d+)?)\s*(?:ml/min)?",
     re.IGNORECASE,
 )
 _RE_RENAL_SEVERE = re.compile(
-    r"\binsuficiencia\s+renal\s+(?:cr[oó]nica\s+)?(?:grave|severa|terminal)\b"
-    r"|\b(?:IRC|ERC)\s*(?:etapa|estadio|grado|G)?\s*[45]\b"
-    r"|\b(?:en\s+)?hemodi[aá]lisis\b|\bdi[aá]lisis\s+cr[oó]nica\b",
+    r"\binsuficiencia\s+renal\s+(?:cronica\s+)?(?:grave|severa|terminal)\b"
+    r"|\b(?:irc|erc)\s*(?:etapa|estadio|grado|g)?\s*[45]\b"
+    r"|\b(?:en\s+)?hemodialisis\b|\bdialisis\s+cronica\b",
     re.IGNORECASE,
 )
 _RE_RENAL_NEG = re.compile(
-    r"\bsin\s+insuficiencia\s+renal\b|\bfunci[oó]n\s+renal\s+(?:normal|conservada)\b",
+    r"\bsin\s+insuficiencia\s+renal\b|\bfuncion\s+renal\s+(?:normal|conservada)\b",
     re.IGNORECASE,
 )
-_RE_CREATININE_ONLY = re.compile(r"\bcreatinina\s*(?:de|:|=)?\s*(\d+(?:[.,]\d+)?)", re.IGNORECASE)
+_RE_CREATININE_ONLY = re.compile(r"\bcreatinina\s*(?:de|[:=~])?\s*(\d+(?:[.,]\d+)?)", re.IGNORECASE)
 
 _RE_FAMILY_CONTEXT = re.compile(
     r"\b(?:antecedentes?\s+familiares?|madre|padre|hermano|hermana|abuel[oa])\b",
     re.IGNORECASE,
 )
 _RE_INSULIN_TRANSIENT = re.compile(
-    r"\b(?:hospitalizaci[oó]n|hospitalizad[oa]|suspendid[ao]\s+al\s+alta|por\s+\d+\s*(?:h|horas|d[ií]as)|transitori[ao])\b",
+    r"\b(?:hospitalizacion|hospitalizad[oa]|suspendid[ao]\s+al\s+alta|por\s+\d+\s*(?:h|horas|dias)|transitori[ao])\b",
     re.IGNORECASE,
 )
 _RE_INSULIN_NEG = re.compile(
-    r"\b(?:no\s+(?:usa|utiliza|requiere|recibe)|sin(?:\s+uso\s+de)?|niega(?:\s+uso\s+de)?)\s+insulina\b"
-    r"|\binsulina\s*\(-\)",
+    r"\b(?:no\s+(?:usa|utiliza|requiere|recibe)|sin(?:\s+uso\s+de)?|niega(?:\s+uso\s+de)?)\s+insuli?na\b"
+    r"|\binsuli?na\s*\([-–−]\)",
     re.IGNORECASE,
 )
 _RE_INSULIN_POS = re.compile(
-    r"\binsulina\s+(?:glargina|nph|cristalina|aspart|lispro|detemir|degludec|lenta|r[aá]pida|basal|\d+\s*UI)\b"
-    r"|\b(?:usa|utiliza|en\s+tratamiento\s+con|recibe|usuario\s+de|usuaria\s+de)\s+insulina\b",
+    r"\binsuli?na\s+(?:glargi?na|nph|cristalina|aspart|lispro|detemir|degludec|lenta|rapida|basal|\d+\s*ui)\b"
+    r"|\b(?:usa|utiliza|en\s+tratamiento\s+con|recibe|usuario\s+de|usuaria\s+de)\s+insuli?na\b",
     re.IGNORECASE,
 )
 
 _RE_STUDY_NEG = re.compile(
-    r"\bno\s+participa\s+en\s+otros?\s+estudios?\b|\bsin\s+participaci[oó]n\s+en\s+(?:otros?\s+)?estudios?\b"
-    r"|\bniega\s+participaci[oó]n\s+en\s+estudios?\b",
+    r"\bno\s+parti[cs]ipa\s+en\s+otros?\s+estudios?\b|\bsin\s+parti[cs]ipacion\s+en\s+(?:otros?\s+)?estudios?\b"
+    r"|\bniega\s+parti[cs]ipacion\s+en\s+estudios?\b",
     re.IGNORECASE,
 )
 _RE_STUDY_ACTIVE = re.compile(
-    r"\bparticipa\s+actualmente\s+en\s+(?:el\s+)?estudio\b|\benrolad[oa]\s+en\s+(?:el\s+)?estudio\b"
-    r"|\bparticipando\s+en\s+(?:un\s+|el\s+)?estudio\b",
+    r"\bparti[cs]ipa\s+actualmente\s+en\s+(?:el\s+)?estudio\b|\benrolad[oa]\s+en\s+(?:el\s+)?estudio\b"
+    r"|\bparti[cs]ipando\s+en\s+(?:un\s+|el\s+)?estudio\b",
     re.IGNORECASE,
 )
 _RE_STUDY_PAST = re.compile(
-    r"\bparticip[oó]\s+en\s+(?:un\s+)?estudio[^.\n]{0,50}?(?:termin[oó]|finaliz[oó])\s+en\s+"
+    r"\bparti[cs]ipo\s+en\s+(?:un\s+)?estudio[^.\n]{0,50}?(?:termino|finalizo)\s+en\s+"
     r"(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+de\s+(\d{4})\b",
     re.IGNORECASE,
 )
 _RE_STUDY_REL = re.compile(
-    r"\bparticip[oó]\s+en\s+(?:un\s+)?estudio[^.\n]{0,50}?hace\s+(\d+)\s*(mes(?:es)?|a[ñn]os?)\b",
+    r"\bparti[cs]ipo\s+en\s+(?:un\s+)?estudio[^.\n]{0,50}?hace\s+(\d+)\s*(mes(?:es)?|a[ñn]os?)\b",
     re.IGNORECASE,
 )
+
+
+def _strip_accents_and_noise(text: str) -> str:
+    """Crea una vista normalizada sin tildes ni caracteres invisibles para matching robusto."""
+    cleaned = re.sub(r"[\u200b\ufeff]", "", text)
+    cleaned = re.sub(r"[\u00a0\t\r\n]+", " ", cleaned)
+    cleaned = cleaned.replace("«", " ").replace("»", " ")
+    # Preservar ñ -> n solo en la vista normalizada
+    nfkd = unicodedata.normalize("NFKD", cleaned)
+    ascii_like = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+    return re.sub(r"\s+", " ", ascii_like).strip()
 
 
 def _to_float(num_str: str) -> float:
@@ -177,41 +192,55 @@ def _split_sentences(raw_text: str) -> List[SentenceSpan]:
     spans: List[SentenceSpan] = []
     for m in _RE_SENTENCE.finditer(raw_text):
         seg = m.group(0)
-        left_trim = len(seg) - len(seg.lstrip())
-        right_trim = len(seg) - len(seg.rstrip())
-        s = m.start() + left_trim
-        e = m.end() - right_trim
-        if e > s:
-            spans.append(SentenceSpan(text=raw_text[s:e], start=s, end=e))
+        # Recortar espacios comunes y Unicode invisibles solo en bordes
+        stripped = seg.strip(" \t\r\n\u00a0\u200b\ufeff")
+        if not stripped:
+            continue
+        left_off = seg.find(stripped)
+        s = m.start() + left_off
+        e = s + len(stripped)
+        literal = raw_text[s:e]
+        spans.append(
+            SentenceSpan(
+                text=literal,
+                norm=_strip_accents_and_noise(literal),
+                start=s,
+                end=e,
+            )
+        )
     return spans
 
 
-def _safe_quote_for_match(
+def _safe_quote_for_sentence(
     sent: SentenceSpan,
-    match_start_in_sent: int,
-    match_end_in_sent: int,
     redaction: RedactionResult,
+    fallback_regex: Optional[re.Pattern[str]] = None,
 ) -> Tuple[str, Optional[int], Optional[int]]:
-    """Devuelve la oración literal si no contiene PII; si hay PII en la oración, recorta al sub-span clínico."""
+    """Devuelve la oración literal exacta si está libre de PII; si solapa PII, recorta al sub-span clínico."""
     if not redaction.overlaps_pii(sent.start, sent.end):
         return sent.text, sent.start, sent.end
 
-    # Intentar recortar por cláusulas separadas por coma o punto y coma que contengan el match
-    abs_m_start = sent.start + match_start_in_sent
-    abs_m_end = sent.start + match_end_in_sent
+    # Recortar por cláusulas separadas por coma o punto y coma
     for clause_m in re.finditer(r"[^,;]+", sent.text):
-        c_s = sent.start + clause_m.start()
-        c_e = sent.start + clause_m.end()
-        if c_s <= abs_m_start and abs_m_end <= c_e:
-            sub = sent.text[clause_m.start():clause_m.end()].strip()
-            off = sent.text[clause_m.start():clause_m.end()].find(sub)
-            s_abs = c_s + off
-            e_abs = s_abs + len(sub)
-            if not redaction.overlaps_pii(s_abs, e_abs):
-                return sub, s_abs, e_abs
+        sub_raw = sent.text[clause_m.start():clause_m.end()]
+        sub = sub_raw.strip(" \t\r\n\u00a0\u200b\ufeff")
+        if not sub:
+            continue
+        s_abs = sent.start + clause_m.start() + sub_raw.find(sub)
+        e_abs = s_abs + len(sub)
+        if redaction.overlaps_pii(s_abs, e_abs):
+            continue
+        if fallback_regex is None or fallback_regex.search(_strip_accents_and_noise(sub)):
+            return redaction.raw_text[s_abs:e_abs], s_abs, e_abs
 
-    if not redaction.overlaps_pii(abs_m_start, abs_m_end):
-        return redaction.raw_text[abs_m_start:abs_m_end], abs_m_start, abs_m_end
+    # Último recurso: subcadena libre más cercana si el match existe en el texto crudo
+    if fallback_regex is not None:
+        m = fallback_regex.search(sent.text)
+        if m:
+            s_abs = sent.start + m.start()
+            e_abs = sent.start + m.end()
+            if not redaction.overlaps_pii(s_abs, e_abs):
+                return redaction.raw_text[s_abs:e_abs], s_abs, e_abs
     return "", None, None
 
 
@@ -220,9 +249,10 @@ def run_local_hybrid(
     sexo_biologico_codigo: str,
     reference_date: date = REFERENCE_DATE,
 ) -> EngineOutput:
-    """Evalúa los 7 criterios EST-01 usando solo texto sanitizado/offsets libres de PII."""
+    """Evalúa los 7 criterios EST-01 combinando retriever semántico char-ngram/SVD y solver clínico."""
     raw_text = redaction.raw_text
     sentences = _split_sentences(raw_text)
+    retriever = get_semantic_retriever()
     advertencias: List[str] = []
 
     # -------------------------------------------------------------------------
@@ -238,17 +268,17 @@ def run_local_hybrid(
     sex_from_text: Optional[str] = None
 
     for sent in sentences:
-        if _RE_FAMILY_CONTEXT.search(sent.text):
+        if _RE_FAMILY_CONTEXT.search(sent.norm):
             continue
-        if _RE_SEX_MALE.search(sent.text):
+        if _RE_SEX_MALE.search(sent.norm):
             sex_from_text = "1"
-        elif _RE_SEX_FEMALE.search(sent.text):
+        elif _RE_SEX_FEMALE.search(sent.norm):
             sex_from_text = "2"
 
-        m_age = _RE_AGE.search(sent.text)
+        m_age = _RE_AGE.search(sent.norm)
         if m_age and edad_val is None:
             edad_val = int(m_age.group(1))
-            q, qs, qe = _safe_quote_for_match(sent, m_age.start(), m_age.end(), redaction)
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_AGE)
             demo_quote = (q, qs, qe)
             estado: CriterionStatus = "cumple" if 40 <= edad_val <= 75 else "no_cumple"
             edad_draft = RawCriterionDraft(
@@ -276,12 +306,23 @@ def run_local_hybrid(
         justificacion="No se documenta diagnóstico de diabetes tipo 2 ni su antigüedad.",
     )
     for sent in sentences:
-        if _RE_FAMILY_CONTEXT.search(sent.text) and "paciente" not in sent.text.lower():
+        if _RE_FAMILY_CONTEXT.search(sent.norm) and "paciente" not in sent.norm.lower():
             continue
-        m_dm1 = _RE_DM1.search(sent.text)
+        m_dm1 = _RE_DM1.search(sent.norm)
+        m_dm2 = _RE_DM2.search(sent.norm)
+
+        # Fallback semántico ante typos severos en "diabetes mellitus tipo 2/1"
+        if not m_dm1 and not m_dm2:
+            sem = retriever.match_sentence(sent.norm, min_score=0.58)
+            if sem and sem.criterion == "diagnostico" and re.search(r"\b(?:diab|diav|dm)\w*", sent.norm, re.IGNORECASE):
+                if sem.polarity == "dm1" and re.search(r"\btipo\s*1\b|\bdm\s*1\b", sent.norm, re.IGNORECASE):
+                    m_dm1 = re.search(r"1", sent.norm)
+                elif sem.polarity == "dm2" and re.search(r"\btipo\s*2\b|\bdm\s*2\b", sent.norm, re.IGNORECASE):
+                    m_dm2 = re.search(r"2", sent.norm)
+
         if m_dm1:
             diabetes_type = "DM1"
-            q, qs, qe = _safe_quote_for_match(sent, m_dm1.start(), m_dm1.end(), redaction)
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_DM1)
             dx_draft = RawCriterionDraft(
                 criterio="diagnostico",
                 estado="no_cumple",
@@ -292,13 +333,13 @@ def run_local_hybrid(
                 justificacion="El paciente presenta diabetes tipo 1 (CIE-10 E10), no tipo 2 (E11).",
             )
             break
-        m_dm2 = _RE_DM2.search(sent.text)
+
         if m_dm2:
             diabetes_type = "DM2"
-            q, qs, qe = _safe_quote_for_match(sent, m_dm2.start(), m_dm2.end(), redaction)
-            m_my = _RE_MONTH_YEAR.search(sent.text)
-            m_rel = _RE_REL_DURATION.search(sent.text)
-            m_yr = _RE_YEAR_ONLY.search(sent.text)
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_DM2)
+            m_my = _RE_MONTH_YEAR.search(sent.norm)
+            m_rel = _RE_REL_DURATION.search(sent.norm)
+            m_yr = _RE_YEAR_ONLY.search(sent.norm)
 
             if m_my:
                 month_num = MONTHS_ES[m_my.group(1).lower()]
@@ -359,7 +400,6 @@ def run_local_hybrid(
                     justificacion=just,
                 )
             else:
-                # DM2 confirmada pero sin fecha/antigüedad -> sin_info (cita vacía para CA2 estricto)
                 dx_draft = RawCriterionDraft(
                     criterio="diagnostico",
                     estado="sin_info",
@@ -379,23 +419,36 @@ def run_local_hybrid(
         estado="sin_info",
         justificacion="No se registra valor de HbA1c / hemoglobina glicosilada en la nota.",
     )
-    hba1c_hits: List[Tuple[float, str, SentenceSpan, int, int]] = []
+    hba1c_hits: List[Tuple[float, str, SentenceSpan]] = []
     for sent in sentences:
-        for m in _RE_HBA1C.finditer(sent.text):
+        found_in_sent = False
+        for m in _RE_HBA1C.finditer(sent.norm):
             val = _to_float(m.group(1))
             if 3.0 <= val <= 20.0:
-                hba1c_hits.append((val, m.group(1), sent, m.start(), m.end()))
-        # Capturar segundo valor en la misma oración si hay comparativa evolutiva ("previa 10,4 % y actual 8,2 %")
-        if re.search(r"\b(?:HbA1c|hemoglobina\s+glicosilada|A1c)\b", sent.text, re.IGNORECASE):
-            m_curr = _RE_HBA1C_CURRENT.search(sent.text)
+                hba1c_hits.append((val, m.group(1), sent))
+                found_in_sent = True
+
+        # Rescate semántico para typos severos en "hemoglobina glicosilada"
+        if not found_in_sent and "%" in sent.norm:
+            sem = retriever.match_sentence(sent.norm, min_score=0.45)
+            if sem and sem.criterion == "hba1c":
+                m_pct = _RE_GENERIC_PCT_NUM.search(sent.norm)
+                if m_pct:
+                    val = _to_float(m_pct.group(1))
+                    if 3.0 <= val <= 20.0:
+                        hba1c_hits.append((val, m_pct.group(1), sent))
+                        found_in_sent = True
+
+        if found_in_sent:
+            m_curr = _RE_HBA1C_CURRENT.search(sent.norm)
             if m_curr:
                 curr_val = _to_float(m_curr.group(1))
                 if 3.0 <= curr_val <= 20.0 and all(abs(curr_val - h[0]) > 1e-6 for h in hba1c_hits):
-                    hba1c_hits.append((curr_val, m_curr.group(1), sent, m_curr.start(), m_curr.end()))
+                    hba1c_hits.append((curr_val, m_curr.group(1), sent))
 
     if len(hba1c_hits) == 1:
-        val, raw_num, sent, ms, me = hba1c_hits[0]
-        q, qs, qe = _safe_quote_for_match(sent, ms, me, redaction)
+        val, raw_num, sent = hba1c_hits[0]
+        q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_HBA1C)
         h_estado: CriterionStatus = "cumple" if 7.5 <= val <= 10.0 else "no_cumple"
         hba1c_draft = RawCriterionDraft(
             criterio="hba1c",
@@ -413,8 +466,8 @@ def run_local_hybrid(
     elif len(hba1c_hits) > 1:
         verdicts = {7.5 <= h[0] <= 10.0 for h in hba1c_hits}
         if len(verdicts) == 1:
-            val, raw_num, sent, ms, me = hba1c_hits[-1]
-            q, qs, qe = _safe_quote_for_match(sent, ms, me, redaction)
+            val, raw_num, sent = hba1c_hits[-1]
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_HBA1C)
             h_estado = "cumple" if 7.5 <= val <= 10.0 else "no_cumple"
             hba1c_draft = RawCriterionDraft(
                 criterio="hba1c",
@@ -463,9 +516,8 @@ def run_local_hybrid(
             justificacion="Mujer <= 50 años sin registro de estado o test de embarazo en la nota.",
         )
         for sent in sentences:
-            m_neg = _RE_PREG_NEG.search(sent.text)
-            if m_neg:
-                q, qs, qe = _safe_quote_for_match(sent, m_neg.start(), m_neg.end(), redaction)
+            if _RE_PREG_NEG.search(sent.norm):
+                q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_PREG_NEG)
                 embarazo_draft = RawCriterionDraft(
                     criterio="embarazo",
                     estado="no_cumple",
@@ -476,9 +528,8 @@ def run_local_hybrid(
                     justificacion="Se descarta embarazo explícitamente en la nota.",
                 )
                 break
-            m_pos = _RE_PREG_POS.search(sent.text)
-            if m_pos:
-                q, qs, qe = _safe_quote_for_match(sent, m_pos.start(), m_pos.end(), redaction)
+            if _RE_PREG_POS.search(sent.norm):
+                q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_PREG_POS)
                 embarazo_draft = RawCriterionDraft(
                     criterio="embarazo",
                     estado="cumple",
@@ -499,12 +550,12 @@ def run_local_hybrid(
         justificacion="No se informa VFG ni estado de función renal concluyente en la nota.",
     )
     for sent in sentences:
-        if _RE_FAMILY_CONTEXT.search(sent.text) and "paciente" not in sent.text.lower():
+        if _RE_FAMILY_CONTEXT.search(sent.norm) and "paciente" not in sent.norm.lower():
             continue
-        m_vfg = _RE_VFG.search(sent.text)
+        m_vfg = _RE_VFG.search(sent.norm)
         if m_vfg:
             vfg_val = _to_float(m_vfg.group(1))
-            q, qs, qe = _safe_quote_for_match(sent, m_vfg.start(), m_vfg.end(), redaction)
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_VFG)
             r_estado: CriterionStatus = "cumple" if vfg_val < 30.0 else "no_cumple"
             renal_draft = RawCriterionDraft(
                 criterio="renal",
@@ -523,11 +574,10 @@ def run_local_hybrid(
 
     if renal_draft.estado == "sin_info":
         for sent in sentences:
-            if _RE_FAMILY_CONTEXT.search(sent.text) and "paciente" not in sent.text.lower():
+            if _RE_FAMILY_CONTEXT.search(sent.norm) and "paciente" not in sent.norm.lower():
                 continue
-            m_rneg = _RE_RENAL_NEG.search(sent.text)
-            if m_rneg:
-                q, qs, qe = _safe_quote_for_match(sent, m_rneg.start(), m_rneg.end(), redaction)
+            if _RE_RENAL_NEG.search(sent.norm):
+                q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_RENAL_NEG)
                 renal_draft = RawCriterionDraft(
                     criterio="renal",
                     estado="no_cumple",
@@ -538,9 +588,8 @@ def run_local_hybrid(
                     justificacion="La nota descarta insuficiencia renal.",
                 )
                 break
-            m_rsev = _RE_RENAL_SEVERE.search(sent.text)
-            if m_rsev:
-                q, qs, qe = _safe_quote_for_match(sent, m_rsev.start(), m_rsev.end(), redaction)
+            if _RE_RENAL_SEVERE.search(sent.norm):
+                q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_RENAL_SEVERE)
                 renal_draft = RawCriterionDraft(
                     criterio="renal",
                     estado="cumple",
@@ -551,7 +600,7 @@ def run_local_hybrid(
                     justificacion="Se documenta insuficiencia renal grave (exclusión cumplida).",
                 )
                 break
-        if renal_draft.estado == "sin_info" and _RE_CREATININE_ONLY.search(raw_text):
+        if renal_draft.estado == "sin_info" and _RE_CREATININE_ONLY.search(_strip_accents_and_noise(raw_text)):
             advertencias.append(
                 "Se informa creatinina aislada sin VFG calculada; requiere cálculo/evaluación clínica."
             )
@@ -568,14 +617,22 @@ def run_local_hybrid(
         justificacion="No se documenta si el paciente usa o no insulina.",
     )
     for sent in sentences:
-        if "insulina" not in sent.text.lower():
+        has_ins_lex = bool(re.search(r"\binsuli?na\b", sent.norm, re.IGNORECASE))
+        sem_ins = None
+        if not has_ins_lex:
+            sem_cand = retriever.match_sentence(sent.norm, min_score=0.52)
+            if sem_cand and sem_cand.criterion == "insulina":
+                sem_ins = sem_cand
+
+        if not has_ins_lex and sem_ins is None:
             continue
-        if _RE_FAMILY_CONTEXT.search(sent.text) and "paciente" not in sent.text.lower():
+
+        if _RE_FAMILY_CONTEXT.search(sent.norm) and "paciente" not in sent.norm.lower():
             advertencias.append(
                 "Mención de insulina en contexto de antecedente familiar; excluida de atribución al paciente."
             )
             continue
-        if _RE_INSULIN_TRANSIENT.search(sent.text):
+        if _RE_INSULIN_TRANSIENT.search(sent.norm):
             advertencias.append(
                 "Uso intrahospitalario o transitorio previo de insulina; se deriva a revisión médica."
             )
@@ -587,9 +644,8 @@ def run_local_hybrid(
                 justificacion="Se describe uso transitorio previo de insulina; requiere criterio médico sobre exclusión.",
             )
             break
-        m_ineg = _RE_INSULIN_NEG.search(sent.text)
-        if m_ineg:
-            q, qs, qe = _safe_quote_for_match(sent, m_ineg.start(), m_ineg.end(), redaction)
+        if _RE_INSULIN_NEG.search(sent.norm) or (sem_ins and sem_ins.polarity == "neg"):
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_INSULIN_NEG if has_ins_lex else None)
             insulina_draft = RawCriterionDraft(
                 criterio="insulina",
                 estado="no_cumple",
@@ -600,9 +656,8 @@ def run_local_hybrid(
                 justificacion="La nota descarta explícitamente el uso de insulina.",
             )
             break
-        m_ipos = _RE_INSULIN_POS.search(sent.text)
-        if m_ipos:
-            q, qs, qe = _safe_quote_for_match(sent, m_ipos.start(), m_ipos.end(), redaction)
+        if _RE_INSULIN_POS.search(sent.norm) or (sem_ins and sem_ins.polarity == "pos"):
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_INSULIN_POS if has_ins_lex else None)
             insulina_draft = RawCriterionDraft(
                 criterio="insulina",
                 estado="cumple",
@@ -623,11 +678,18 @@ def run_local_hybrid(
         justificacion="No se registra información sobre participación en otros estudios clínicos.",
     )
     for sent in sentences:
-        if "estudio" not in sent.text.lower():
+        has_study_lex = "estudio" in sent.norm.lower()
+        sem_study = None
+        if not has_study_lex:
+            sem_cand = retriever.match_sentence(sent.norm, min_score=0.52)
+            if sem_cand and sem_cand.criterion == "otro_estudio":
+                sem_study = sem_cand
+
+        if not has_study_lex and sem_study is None:
             continue
-        m_sneg = _RE_STUDY_NEG.search(sent.text)
-        if m_sneg:
-            q, qs, qe = _safe_quote_for_match(sent, m_sneg.start(), m_sneg.end(), redaction)
+
+        if _RE_STUDY_NEG.search(sent.norm) or (sem_study and sem_study.polarity == "neg"):
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_STUDY_NEG if has_study_lex else None)
             estudio_draft = RawCriterionDraft(
                 criterio="otro_estudio",
                 estado="no_cumple",
@@ -638,9 +700,8 @@ def run_local_hybrid(
                 justificacion="No participa en otros estudios clínicos.",
             )
             break
-        m_sact = _RE_STUDY_ACTIVE.search(sent.text)
-        if m_sact:
-            q, qs, qe = _safe_quote_for_match(sent, m_sact.start(), m_sact.end(), redaction)
+        if _RE_STUDY_ACTIVE.search(sent.norm):
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_STUDY_ACTIVE)
             estudio_draft = RawCriterionDraft(
                 criterio="otro_estudio",
                 estado="cumple",
@@ -651,18 +712,17 @@ def run_local_hybrid(
                 justificacion="Participa actualmente en otro estudio clínico (exclusión cumplida).",
             )
             break
-        m_spast = _RE_STUDY_PAST.search(sent.text)
+        m_spast = _RE_STUDY_PAST.search(sent.norm)
         if m_spast:
             month_num = MONTHS_ES[m_spast.group(1).lower()]
             year_num = int(m_spast.group(2))
-            # 6 meses antes de 2026-12-16 es 2026-06-16
             cutoff_year = reference_date.year
             cutoff_month = reference_date.month - 6
             if cutoff_month <= 0:
                 cutoff_month += 12
                 cutoff_year -= 1
 
-            q, qs, qe = _safe_quote_for_match(sent, m_spast.start(), m_spast.end(), redaction)
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_STUDY_PAST)
             if (year_num, month_num) < (cutoff_year, cutoff_month):
                 e_estado: CriterionStatus = "no_cumple"
                 just = f"Estudio previo finalizado en {m_spast.group(1)} de {year_num} (> 6 meses antes del {reference_date.isoformat()})."
@@ -683,12 +743,12 @@ def run_local_hybrid(
                 justificacion=just,
             )
             break
-        m_srel = _RE_STUDY_REL.search(sent.text)
+        m_srel = _RE_STUDY_REL.search(sent.norm)
         if m_srel:
             qty = int(m_srel.group(1))
             unit = m_srel.group(2).lower()
             months_ago = qty * 12 if unit.startswith("a") else qty
-            q, qs, qe = _safe_quote_for_match(sent, m_srel.start(), m_srel.end(), redaction)
+            q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_STUDY_REL)
             e_estado = "cumple" if months_ago < 6 else "no_cumple"
             estudio_draft = RawCriterionDraft(
                 criterio="otro_estudio",
@@ -713,7 +773,7 @@ def run_local_hybrid(
     return EngineOutput(
         criterios=criterios,
         diabetes_type=diabetes_type,
-        motor_usado="local_hibrido_v1",
+        motor_usado="neuro_simbolico_local_v2",
         costo_usd=0.0,
         advertencias=advertencias,
     )

@@ -82,16 +82,16 @@ _RE_CONTACT_BLOCK = re.compile(
 )
 _RE_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _RE_PHONE = re.compile(
-    r"(?:\+?56\s*(?:9\s*\d{4}\s*\d{4}|[2-9]\s*\d{3,4}\s*\d{4}))"
-    r"|(?:\b(?:tel[eé]fono|fono|cel(?:ular)?|m[oó]vil)\s*:?\s*[+\d][\d\s()-]{6,}\d\b)"
-    r"|(?:\b9\s*\d{4}\s*\d{4}\b)",
+    r"(?:\+?56[\s\-–]*(?:9[\s\-–]*\d{4}[\s\-–]*\d{4}|[2-9][\s\-–]*\d{3,4}[\s\-–]*\d{4}))"
+    r"|(?:\b(?:tel[eé]fono|fono|cel(?:ular)?|m[oó]vil)\s*:?\s*[+\d][\d\s()\-–]{6,}\d\b)"
+    r"|(?:\b9[\s\-–]*\d{4}[\s\-–]*\d{4}\b)",
     re.IGNORECASE,
 )
 # Detecta RUT/RUN chilenos con o sin puntos, independientemente de validez de Módulo 11.
 _RE_RUT = re.compile(
-    r"(?:\b(?:RUT|RUN)\s*:?\s*\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b)"
-    r"|(?:\b\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b)"
-    r"|(?:\b\d{7,8}-[\dkK]\b)",
+    r"(?:\b(?:RUT|RUN)\s*:?\s*\d{1,2}\.?\d{3}\.?\d{3}[-–−][\dkK]\b)"
+    r"|(?:\b\d{1,2}\.\d{3}\.\d{3}[-–−][\dkK]\b)"
+    r"|(?:\b\d{7,8}[-–−][\dkK]\b)",
     re.IGNORECASE,
 )
 _RE_CONTEXT_NAME = re.compile(

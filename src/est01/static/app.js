@@ -20,6 +20,7 @@ const CRITERION_ORDER = [
 
 let allNotes = [];
 let adversarialNotes = [];
+let failureNotes = [];
 let currentFilter = "todas";
 let searchQuery = "";
 let selectedNote = null;
@@ -89,7 +90,12 @@ function renderSanitizedTextWithHighlight(note, critKey) {
 }
 
 function getFilteredNotes() {
-  const pool = currentFilter === "adversarias" ? adversarialNotes : allNotes;
+  const pool =
+    currentFilter === "adversarias"
+      ? adversarialNotes
+      : currentFilter === "fallos"
+      ? failureNotes
+      : allNotes;
   return pool.filter((n) => {
     if (currentFilter === "candidato" && n.resultado !== "candidato") return false;
     if (currentFilter === "revisar" && n.resultado !== "revisar") return false;
@@ -204,11 +210,11 @@ function renderDetail(note) {
   document.getElementById("decision-status").textContent =
     `Estado: ${note.aviso_medico.estado_revision}`;
 
-  const isAdversarial = currentFilter === "adversarias";
+  const isReadOnlyDemo = currentFilter === "adversarias" || currentFilter === "fallos";
   document.querySelectorAll(".decision-buttons button").forEach((b) => {
     const dec = b.getAttribute("data-decision");
     b.classList.toggle("selected", dec === note.aviso_medico.estado_revision);
-    b.disabled = isAdversarial;
+    b.disabled = isReadOnlyDemo;
   });
 
   // 7 Criterios
@@ -249,6 +255,8 @@ function renderDetail(note) {
 function renderEvaluationTables(evalData) {
   const g = evalData.garantias_verificadas;
   const asst = evalData.comparacion_modelos.asistente;
+  const mlStruct = evalData.comparacion_modelos.ml_estructurado_selectivo;
+  const mlText = evalData.comparacion_modelos.ml_texto_puro;
   const bneg = evalData.comparacion_modelos.regla_negacion_basica;
   const base = evalData.comparacion_modelos.regla_simple;
 
@@ -263,7 +271,8 @@ function renderEvaluationTables(evalData) {
   document.getElementById("kpi-ca3-sub").textContent = `${g.ca3_notas_con_pii_detectadas} notas con PII ocultado`;
 
   const tbodyM = document.getElementById("tbody-models");
-  tbodyM.innerHTML = [asst, bneg, base]
+  tbodyM.innerHTML = [asst, mlStruct, mlText, bneg, base]
+    .filter(Boolean)
     .map(
       (m) => `
       <tr>
@@ -385,9 +394,10 @@ function setupDialog() {
 async function init() {
   const errEl = document.getElementById("global-error");
   try {
-    const [notasRes, advRes, evalRes] = await Promise.all([
+    const [notasRes, advRes, failRes, evalRes] = await Promise.all([
       fetch("/api/notas"),
       fetch("/api/adversarias"),
+      fetch("/api/fallos-documentados"),
       fetch("/api/evaluacion"),
     ]);
     if (!notasRes.ok || !evalRes.ok) {
@@ -395,10 +405,12 @@ async function init() {
     }
     const notasData = await notasRes.json();
     const advData = advRes.ok ? await advRes.json() : { notas: [] };
+    const failData = failRes.ok ? await failRes.json() : { notas: [] };
     const evalData = await evalRes.json();
 
     allNotes = notasData.notas || [];
     adversarialNotes = advData.notas || [];
+    failureNotes = failData.notas || [];
 
     renderEvaluationTables(evalData);
     renderNoteList();

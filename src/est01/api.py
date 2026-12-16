@@ -11,7 +11,13 @@ from fastapi.staticfiles import StaticFiles
 
 from est01.alerts import DoctorAuditStore
 from est01.baseline import evaluate_keyword_baseline
-from est01.evaluation import load_adversarial_notes, load_clinical_notes, load_labels, run_full_evaluation
+from est01.evaluation import (
+    load_adversarial_notes,
+    load_clinical_notes,
+    load_documented_failures,
+    load_labels,
+    run_full_evaluation,
+)
 from est01.pipeline import screen_note
 from est01.schemas import (
     ClinicalNoteInput,
@@ -100,6 +106,30 @@ def list_adversarias() -> Dict[str, Any]:
         d["es_etiquetada"] = True
         d["categoria_adversaria"] = row["categoria"]
         d["descripcion_adversaria"] = row["descripcion"]
+        items.append(d)
+    return {"total": len(items), "notas": items}
+
+
+@app.get("/api/fallos-documentados")
+def list_fallos_documentados() -> Dict[str, Any]:
+    rows = load_documented_failures()
+    items: List[Dict[str, Any]] = []
+    for row in rows:
+        note = ClinicalNoteInput(
+            nota_id=row["nota_id"],
+            paciente_id=row["paciente_id"],
+            tipo_identificador="7",
+            sexo_biologico_codigo=row["sexo_biologico_codigo"],
+            medico_id="MED-DEF",
+            texto=row["texto"],
+        )
+        res = screen_note(note, engine="local")
+        res.baseline_resultado = evaluate_keyword_baseline(note).resultado
+        d = res.model_dump()
+        d["etiqueta_real"] = row["verdad_clinica_real"]
+        d["es_etiquetada"] = True
+        d["categoria_adversaria"] = row["categoria_fallo"]
+        d["descripcion_adversaria"] = row["explicacion_clinica"]
         items.append(d)
     return {"total": len(items), "notas": items}
 

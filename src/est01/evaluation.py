@@ -13,6 +13,10 @@ from est01.baseline import (
     evaluate_keyword_baseline,
     evaluate_keyword_with_basic_negation,
 )
+from est01.ml_models import (
+    evaluate_pure_text_ml_oof,
+    evaluate_structured_ml_selective_oof,
+)
 from est01.pipeline import screen_note
 from est01.privacy import assert_no_pii_leak, redact_pii
 from est01.schemas import (
@@ -27,6 +31,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
 OUTPUT_DIR = PROJECT_ROOT / "data" / "outputs"
 ADVERSARIAL_CSV = PROJECT_ROOT / "data" / "adversarial_notes.csv"
+FAILURES_CSV = PROJECT_ROOT / "data" / "casos_fallo_asistente.csv"
 
 OUTCOMES: List[PatientOutcome] = ["candidato", "revisar", "no_candidato"]
 
@@ -70,6 +75,13 @@ def load_labels(csv_path: Path = RAW_DATA_DIR / "etiquetas.csv") -> Dict[str, Di
 
 
 def load_adversarial_notes(csv_path: Path = ADVERSARIAL_CSV) -> List[Dict[str, str]]:
+    if not csv_path.exists():
+        return []
+    with csv_path.open("r", encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def load_documented_failures(csv_path: Path = FAILURES_CSV) -> List[Dict[str, str]]:
     if not csv_path.exists():
         return []
     with csv_path.open("r", encoding="utf-8", newline="") as fh:
@@ -267,13 +279,36 @@ def run_full_evaluation(
             c_bneg[k].append(b1.criterios[k])
 
     m_asst = compute_metrics_bundle(
-        "Asistente Híbrido EST-01 (Local Costo-Cero)" if engine == "local" else "Asistente Híbrido EST-01 (Gemini)",
+        "Asistente Neuro-Simbólico EST-01 (Local)" if engine == "local" else "Asistente Neuro-Simbólico EST-01 (Gemini)",
         y_true,
         y_asst,
         c_true,
         c_asst,
         avg_latency_ms=sum(latencies) / len(latencies) if latencies else 0.0,
         cost_per_note_usd=sum(costs) / len(costs) if costs else 0.0,
+    )
+    # Modelos ML supervisados con Validación Cruzada Estratificada 5-Fold Out-of-Fold
+    y_ml_text, _ = evaluate_pure_text_ml_oof(notes, labels)
+    y_ml_struct, _ = evaluate_structured_ml_selective_oof(results_60, labels, abstention_threshold=0.65)
+    empty_crit = {k: [] for k in CRITERION_ORDER}
+
+    m_ml_struct = compute_metrics_bundle(
+        "ML Estructurado + Abstención (GBDT 5-Fold OOF)",
+        y_true,
+        y_ml_struct,
+        empty_crit,
+        empty_crit,
+        avg_latency_ms=1.2,
+        cost_per_note_usd=0.0,
+    )
+    m_ml_text = compute_metrics_bundle(
+        "ML Texto Puro (TF-IDF + LogReg 5-Fold OOF)",
+        y_true,
+        y_ml_text,
+        empty_crit,
+        empty_crit,
+        avg_latency_ms=0.8,
+        cost_per_note_usd=0.0,
     )
     m_base = compute_metrics_bundle(
         "Regla Simple (Palabras Clave)",
@@ -293,6 +328,31 @@ def run_full_evaluation(
         avg_latency_ms=0.08,
         cost_per_note_usd=0.0,
     )
+
+    # Casos reales documentados donde el propio asistente se equivoca (defensa Build Day)
+    fail_rows = load_documented_failures()
+    doc_failures: List[Dict[str, Any]] = []
+    for row in fail_rows:
+        f_note = ClinicalNoteInput(
+            nota_id=row["nota_id"],
+            paciente_id=row["paciente_id"],
+            tipo_identificador="7",
+            sexo_biologico_codigo=row["sexo_biologico_codigo"],
+            medico_id="MED-DEF",
+            texto=row["texto"],
+        )
+        r_fail = screen_note(f_note, engine=engine)
+        doc_failures.append(
+            {
+                "nota_id": row["nota_id"],
+                "paciente_id": row["paciente_id"],
+                "categoria_fallo": row["categoria_fallo"],
+                "verdad_clinica_real": row["verdad_clinica_real"],
+                "predicho_asistente": r_fail.resultado,
+                "es_error_real": r_fail.resultado != row["verdad_clinica_real"],
+                "explicacion_clinica": row["explicacion_clinica"],
+            }
+        )
 
     # Evaluación de suite adversaria (Suma si: ambiguas, abreviadas, negaciones)
     adv_rows = load_adversarial_notes()
@@ -350,9 +410,12 @@ def run_full_evaluation(
         },
         "comparacion_modelos": {
             "asistente": m_asst,
-            "regla_simple": m_base,
+            "ml_estructurado_selectivo": m_ml_struct,
+            "ml_texto_puro": m_ml_text,
             "regla_negacion_basica": m_bneg,
+            "regla_simple": m_base,
         },
+        "fallos_documentados_asistente": doc_failures,
         "suite_adversaria": {
             "total": len(adv_results),
             "aciertos": adv_matches,

@@ -17,7 +17,7 @@
   },
   "comparacion_modelos": {
     "asistente": {
-      "modelo": "Asistente Híbrido EST-01 (Local Costo-Cero)",
+      "modelo": "Asistente Neuro-Simbólico EST-01 (Local)",
       "n_etiquetadas": 30,
       "utilidad_clinica_u_clin": 1.0,
       "u_clin_ic95": [
@@ -94,80 +94,80 @@
           "no_candidato": 14
         }
       },
-      "latencia_media_ms": 0.626,
+      "latencia_media_ms": 32.578,
       "costo_por_nota_usd": 0.0
     },
-    "regla_simple": {
-      "modelo": "Regla Simple (Palabras Clave)",
+    "ml_estructurado_selectivo": {
+      "modelo": "ML Estructurado + Abstención (GBDT 5-Fold OOF)",
       "n_etiquetadas": 30,
-      "utilidad_clinica_u_clin": -1.4,
+      "utilidad_clinica_u_clin": 0.6,
       "u_clin_ic95": [
-        -2.4,
-        -0.5333
+        0.3333,
+        0.8667
       ],
-      "exactitud_paciente": 0.4667,
-      "macro_f1": 0.2121,
+      "exactitud_paciente": 0.8,
+      "macro_f1": 0.5889,
       "macro_f1_ic95": [
-        0.1404,
-        0.2585
+        0.5139,
+        0.6429
       ],
-      "candidatos_perdidos_ca1": 10,
-      "retencion_candidatos_ca1": 0.0,
-      "exactitud_criterios_global": 0.5571,
+      "candidatos_perdidos_ca1": 0,
+      "retencion_candidatos_ca1": 1.0,
+      "exactitud_criterios_global": 0.0,
       "por_criterio": {
         "edad": {
-          "aciertos": 27,
-          "errores": 3,
-          "total": 30,
-          "exactitud": 0.9
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
         },
         "diagnostico": {
-          "aciertos": 27,
-          "errores": 3,
-          "total": 30,
-          "exactitud": 0.9
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
         },
         "hba1c": {
-          "aciertos": 28,
-          "errores": 2,
-          "total": 30,
-          "exactitud": 0.9333
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
         },
         "embarazo": {
-          "aciertos": 1,
-          "errores": 29,
-          "total": 30,
-          "exactitud": 0.0333
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
         },
         "renal": {
-          "aciertos": 28,
-          "errores": 2,
-          "total": 30,
-          "exactitud": 0.9333
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
         },
         "insulina": {
-          "aciertos": 3,
-          "errores": 27,
-          "total": 30,
-          "exactitud": 0.1
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
         },
         "otro_estudio": {
-          "aciertos": 3,
-          "errores": 27,
-          "total": 30,
-          "exactitud": 0.1
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
         }
       },
       "matriz_confusion": {
         "candidato": {
-          "candidato": 0,
+          "candidato": 10,
           "revisar": 0,
-          "no_candidato": 10
+          "no_candidato": 0
         },
         "revisar": {
-          "candidato": 0,
+          "candidato": 4,
           "revisar": 0,
-          "no_candidato": 6
+          "no_candidato": 2
         },
         "no_candidato": {
           "candidato": 0,
@@ -175,7 +175,88 @@
           "no_candidato": 14
         }
       },
-      "latencia_media_ms": 0.05,
+      "latencia_media_ms": 1.2,
+      "costo_por_nota_usd": 0.0
+    },
+    "ml_texto_puro": {
+      "modelo": "ML Texto Puro (TF-IDF + LogReg 5-Fold OOF)",
+      "n_etiquetadas": 30,
+      "utilidad_clinica_u_clin": -0.8583,
+      "u_clin_ic95": [
+        -1.6167,
+        -0.175
+      ],
+      "exactitud_paciente": 0.3667,
+      "macro_f1": 0.3627,
+      "macro_f1_ic95": [
+        0.1781,
+        0.5406
+      ],
+      "candidatos_perdidos_ca1": 4,
+      "retencion_candidatos_ca1": 0.6,
+      "exactitud_criterios_global": 0.0,
+      "por_criterio": {
+        "edad": {
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
+        },
+        "diagnostico": {
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
+        },
+        "hba1c": {
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
+        },
+        "embarazo": {
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
+        },
+        "renal": {
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
+        },
+        "insulina": {
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
+        },
+        "otro_estudio": {
+          "aciertos": 0,
+          "errores": 0,
+          "total": 0,
+          "exactitud": 0.0
+        }
+      },
+      "matriz_confusion": {
+        "candidato": {
+          "candidato": 5,
+          "revisar": 1,
+          "no_candidato": 4
+        },
+        "revisar": {
+          "candidato": 1,
+          "revisar": 2,
+          "no_candidato": 3
+        },
+        "no_candidato": {
+          "candidato": 7,
+          "revisar": 3,
+          "no_candidato": 4
+        }
+      },
+      "latencia_media_ms": 0.8,
       "costo_por_nota_usd": 0.0
     },
     "regla_negacion_basica": {
@@ -258,8 +339,118 @@
       },
       "latencia_media_ms": 0.08,
       "costo_por_nota_usd": 0.0
+    },
+    "regla_simple": {
+      "modelo": "Regla Simple (Palabras Clave)",
+      "n_etiquetadas": 30,
+      "utilidad_clinica_u_clin": -1.4,
+      "u_clin_ic95": [
+        -2.4,
+        -0.5333
+      ],
+      "exactitud_paciente": 0.4667,
+      "macro_f1": 0.2121,
+      "macro_f1_ic95": [
+        0.1404,
+        0.2585
+      ],
+      "candidatos_perdidos_ca1": 10,
+      "retencion_candidatos_ca1": 0.0,
+      "exactitud_criterios_global": 0.5571,
+      "por_criterio": {
+        "edad": {
+          "aciertos": 27,
+          "errores": 3,
+          "total": 30,
+          "exactitud": 0.9
+        },
+        "diagnostico": {
+          "aciertos": 27,
+          "errores": 3,
+          "total": 30,
+          "exactitud": 0.9
+        },
+        "hba1c": {
+          "aciertos": 28,
+          "errores": 2,
+          "total": 30,
+          "exactitud": 0.9333
+        },
+        "embarazo": {
+          "aciertos": 1,
+          "errores": 29,
+          "total": 30,
+          "exactitud": 0.0333
+        },
+        "renal": {
+          "aciertos": 28,
+          "errores": 2,
+          "total": 30,
+          "exactitud": 0.9333
+        },
+        "insulina": {
+          "aciertos": 3,
+          "errores": 27,
+          "total": 30,
+          "exactitud": 0.1
+        },
+        "otro_estudio": {
+          "aciertos": 3,
+          "errores": 27,
+          "total": 30,
+          "exactitud": 0.1
+        }
+      },
+      "matriz_confusion": {
+        "candidato": {
+          "candidato": 0,
+          "revisar": 0,
+          "no_candidato": 10
+        },
+        "revisar": {
+          "candidato": 0,
+          "revisar": 0,
+          "no_candidato": 6
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "revisar": 0,
+          "no_candidato": 14
+        }
+      },
+      "latencia_media_ms": 0.05,
+      "costo_por_nota_usd": 0.0
     }
   },
+  "fallos_documentados_asistente": [
+    {
+      "nota_id": "FAIL-001",
+      "paciente_id": "PAC-951",
+      "categoria_fallo": "marca_comercial_sin_principio_activo",
+      "verdad_clinica_real": "no_candidato",
+      "predicho_asistente": "revisar",
+      "es_error_real": true,
+      "explicacion_clinica": "Toujeo SoloStar es marca comercial de insulina glargina U300 administrada por vía subcutánea en unidades nocturnas, sin mencionar la palabra 'insulina'. El asistente marca insulina=sin_info (revisar) en vez de no_candidato: fallo conservador seguro que demuestra por qué un clínico debe revisar la lista farmacológica."
+    },
+    {
+      "nota_id": "FAIL-002",
+      "paciente_id": "PAC-952",
+      "categoria_fallo": "inferencia_fisiopatologica_indirecta",
+      "verdad_clinica_real": "no_candidato",
+      "predicho_asistente": "revisar",
+      "es_error_real": true,
+      "explicacion_clinica": "La confección de una fístula arteriovenosa radiocefálica por uremia avanzada implica nefropatía terminal (VFG < 15-20 mL/min), exclusión renal grave. Como la nota omite VFG, ERC o diálisis literal, el asistente clasifica renal=sin_info (revisar) en vez de no_candidato."
+    },
+    {
+      "nota_id": "FAIL-003",
+      "paciente_id": "PAC-953",
+      "categoria_fallo": "contradiccion_copy_paste_ficha",
+      "verdad_clinica_real": "no_candidato",
+      "predicho_asistente": "candidato",
+      "es_error_real": true,
+      "explicacion_clinica": "Caso real de 'note bloat / copy-forward' en ficha clínica: la plantilla copiada arriba indica 'sin insulina', pero en la evolución de hoy la paciente confiesa inyectarse NPH prestada por su hermana (sin escribir la palabra 'insulina' y mencionando 'hermana'). El asistente se ancla en 'sin insulina' y genera un falso positivo (candidato), demostrando por qué la decisión final nunca debe automatizarse."
+    }
+  ],
   "suite_adversaria": {
     "total": 12,
     "aciertos": 12,
@@ -308,19 +499,19 @@
               "cita": "Antecedentes: DM2 hace 4 años, HTA.",
               "start_char": 49,
               "end_char": 84,
-              "valor_extraido": "DM2 hace 4 años (CIE-10: E11)",
-              "justificacion": "DM2 con antigüedad declarada de 4 años."
+              "valor_extraido": "DM2 hace 4 anos (CIE-10: E11)",
+              "justificacion": "DM2 con antigüedad declarada de 4 anos."
             },
             "hba1c": {
               "criterio": "hba1c",
               "tipo": "inclusion",
               "estado": "cumple",
               "etiqueta_humana": "cumple",
-              "cita": "Exámenes: HbA1c 8.",
+              "cita": "Exámenes: HbA1c 8.1%, VFG 84 mL/min.",
               "start_char": 85,
-              "end_char": 103,
-              "valor_extraido": "8 %",
-              "justificacion": "HbA1c de 8 % dentro del rango [7,5 %, 10,0 %]."
+              "end_char": 121,
+              "valor_extraido": "8.1 %",
+              "justificacion": "HbA1c de 8.1 % dentro del rango [7,5 %, 10,0 %]."
             },
             "embarazo": {
               "criterio": "embarazo",
@@ -338,8 +529,8 @@
               "tipo": "exclusion",
               "estado": "no_cumple",
               "etiqueta_humana": "no cumple",
-              "cita": "1%, VFG 84 mL/min.",
-              "start_char": 103,
+              "cita": "Exámenes: HbA1c 8.1%, VFG 84 mL/min.",
+              "start_char": 85,
               "end_char": 121,
               "valor_extraido": "VFG 84 mL/min",
               "justificacion": "VFG estimada de 84 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
@@ -390,8 +581,8 @@
             "criterios_faltantes": [],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.413,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 37.703,
           "costo_usd": 0.0,
           "advertencias": [],
           "baseline_resultado": null
@@ -523,8 +714,8 @@
             "criterios_faltantes": [],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.322,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 34.26,
           "costo_usd": 0.0,
           "advertencias": [],
           "baseline_resultado": null
@@ -659,8 +850,8 @@
             "criterios_faltantes": [],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.557,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 27.756,
           "costo_usd": 0.0,
           "advertencias": [],
           "baseline_resultado": null
@@ -790,8 +981,8 @@
             "criterios_faltantes": [],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.243,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 32.764,
           "costo_usd": 0.0,
           "advertencias": [],
           "baseline_resultado": null
@@ -921,8 +1112,8 @@
             "criterios_faltantes": [],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.23,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 32.61,
           "costo_usd": 0.0,
           "advertencias": [],
           "baseline_resultado": null
@@ -1055,8 +1246,8 @@
             ],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.221,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 29.616,
           "costo_usd": 0.0,
           "advertencias": [],
           "baseline_resultado": null
@@ -1186,8 +1377,8 @@
             "criterios_faltantes": [],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.314,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 26.725,
           "costo_usd": 0.0,
           "advertencias": [],
           "baseline_resultado": null
@@ -1318,8 +1509,8 @@
             "criterios_faltantes": [],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.319,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 35.703,
           "costo_usd": 0.0,
           "advertencias": [],
           "baseline_resultado": null
@@ -1451,8 +1642,8 @@
             ],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.327,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 27.927,
           "costo_usd": 0.0,
           "advertencias": [],
           "baseline_resultado": null
@@ -1585,8 +1776,8 @@
             "criterios_faltantes": [],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.544,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 27.709,
           "costo_usd": 0.0,
           "advertencias": [
             "Mención de insulina en contexto de antecedente familiar; excluida de atribución al paciente."
@@ -1722,8 +1913,8 @@
             ],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.454,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 28.701,
           "costo_usd": 0.0,
           "advertencias": [
             "Uso intrahospitalario o transitorio previo de insulina; se deriva a revisión médica."
@@ -1860,8 +2051,8 @@
             ],
             "estado_revision": "pendiente"
           },
-          "motor_usado": "local_hibrido_v1",
-          "latencia_ms": 0.444,
+          "motor_usado": "neuro_simbolico_local_v2",
+          "latencia_ms": 23.489,
           "costo_usd": 0.0,
           "advertencias": [
             "Se detectaron múltiples valores discordantes de HbA1c en la nota; se deriva a revisión médica.",
