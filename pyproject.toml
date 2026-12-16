@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "estudios-clinicos-est01"
+name = "desafio-3-estudios-clinicos"
 version = "1.0.0"
 description = "Asistente clínico de elegibilidad para el estudio EST-01 con firewall de privacidad, verificación literal de citas y evaluación cuantitativa."
 readme = "README.md"

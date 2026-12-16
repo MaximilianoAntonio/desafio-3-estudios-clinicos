@@ -1,4 +1,4 @@
-# Asistente Clínico de Elegibilidad para Estudios Clínicos (`EST-01`)
+# Desafío 3 · Estudios clínicos: aviso al médico de un posible candidato (EST-01)
 
 Solución reproducible, anónima y de costo cero (`USD $0,00 / nota` por defecto) para tamizar notas clínicas frente a los 7 criterios del estudio ficticio **EST-01** (Diabetes mellitus tipo 2, `CIE-10: E11`), ocultar datos personales antes de cualquier inferencia, citar evidencia literal verificada y emitir avisos breves (`<= 60 palabras`) al médico tratante.
 

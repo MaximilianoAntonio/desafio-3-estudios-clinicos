@@ -24,7 +24,7 @@ from est01.schemas import (
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(
-    title="EST-01 · Asistente Clínico de Elegibilidad",
+    title="Desafío 3 · Estudios Clínicos: Aviso al Médico (EST-01)",
     version="1.0.0",
     description="Servicio de tamizaje clínico con firewall de privacidad pre-inferencia, citas literales verificadas y evaluación cuantitativa.",
 )
