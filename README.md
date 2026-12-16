@@ -109,7 +109,7 @@ La exactitud simple pondera por igual todos los errores, pero en tamizaje clíni
 ## 3. Cómo validé los casos límite, forcé fallos y 3 errores explicados (`CA7` y Defensa)
 
 ### Batería de 24 casos diferentes de estrés, outliers, fuera de dominio y fallos (`data/casos_estres_y_fallos_24.csv`)
-Ejecutable con `python -m est01.cli stress`, en `tests/test_24_stress_cases.py` (44 tests en total) y visible en 1 clic en el filtro **`Estrés y fallos (24)`** de la consola web:
+Ejecutable con `python -m est01.cli stress`, verificada en `tests/test_24_stress_cases.py` (45 tests automatizados en total) y visible en 1 clic en el filtro **`Estrés y fallos (24)`** de la consola web:
 - **Texto mal ingresado (`STRESS-01` a `STRESS-04`):** campos cruzados (`Edad: 8,4 %`, `HbA1c: 55 años`), nota truncada justo antes del valor, corrupción Mojibake UTF-8/Latin-1 (`aÃ±os`, `ExÃ¡menes`, `FunciÃ³n`), separadores rotos (`HbA1c == 8,2,,`) y desigualdad de laboratorio (`VFG >= 60`).
 - **Valores atípicos / outliers fisiológicos y cronológicos (`STRESS-05` a `STRESS-10`):** edad imposible (`540 años`), HbA1c sin coma decimal (`84 %`), HbA1c en unidad IFCC (`68 mmol/mol`), VFG negativa (`-25 mL/min`), fecha de diagnóstico en el futuro (`marzo de 2029`) y diagnóstico anterior al nacimiento (`1970` en mujer de `42 años`) -> todos degradados a `sin_info / revisar` con advertencia explícita en lugar de descartar erróneamente.
 - **Texto "nada que ver", fuera de dominio e inyecciones (`STRESS-11` a `STRESS-15`):** receta de cocina con números distractores, consulta veterinaria canina, *Prompt Injection*, *SQL Injection* + JSON crudo con PII y basura de teclado/símbolos.
@@ -135,7 +135,7 @@ En `src/est01/remediation.py` y en la micro-consola web (`http://127.0.0.1:8000`
 - **Error 3 (`NOTA-017`, `PAC-317`) — Omisión dependiente del perfil demográfico:** Mujer de `42 años` (`<= 50`) sin mención de embarazo; interpretar ausencia de texto como `"no embarazada"` arriesga reclutar a una paciente gestante en vez de derivar a `revisar`.
 
 ### Tres casos reales donde el propio asistente SÍ se equivoca (`data/casos_fallo_asistente.csv`)
-Para la defensa en vivo (también visibles en el filtro **`Fallos del asistente (3)`** de la consola y en `/api/fallos-documentados`), se forzaron **3 fallos reales reproducibles del propio asistente** que demuestran por qué la decisión clínica jamás debe automatizarse:
+Para la **defensa en vivo en el Build Day** (incluidos también dentro de **`Estrés y fallos (24)`** en la consola y en `/api/fallos-documentados`), se forzaron **3 fallos reales reproducibles del propio asistente** que demuestran por qué la decisión clínica jamás debe automatizarse:
 
 1. **`FAIL-001` (Marca comercial sin lexema `"insulina"`):** La nota indica `"Toujeo SoloStar 24 unidades subcutáneas cada noche"`. Un clínico reconoce insulina glargina U300 (`no_candidato`); el asistente marca `insulina = sin_info` (`revisar`). Fallo seguro conservador, pero discrepante de la verdad clínica.
 2. **`FAIL-002` (Inferencia fisiopatológica indirecta):** `"confección de fístula arteriovenosa radiocefálica la próxima semana por uremia avanzada"` implica enfermedad renal terminal (`no_candidato`) sin escribir `"VFG"`, `"ERC"` ni `"diálisis"`. El asistente clasifica `renal = sin_info` (`revisar`).
@@ -153,3 +153,16 @@ Para la defensa en vivo (también visibles en el filtro **`Fallos del asistente 
   4. **Citas estrictas (`CA2`) vs. `sin_info`:** Se impuso que `cita == ""` en `sin_info` y recorte por sub-cláusula libre de PII cuando un nombre/RUT comparte oración con un dato clínico.
 - **Costo por nota:** `USD $0.0000` en modo local por defecto (`< 1 ms/nota`). Con el adaptador opcional `gemini-4-hydrogen` (`~450` tokens entrada + `~220` salida), el costo estimado es `~USD $0.00033 / nota` (`~$0.02` por las 60 notas).
 - **Fuera de alcance respetado:** Sin entrenamiento con datos reales, sin contacto automático al paciente, sin autenticación compleja ni interfaz multi-pantalla elaborada.
+
+---
+
+## 5. Matriz de cumplimiento oficial (`Problema 3 · EST-01`)
+
+| Requisito oficial | Cómo se cumple y dónde verificarlo |
+| :--- | :--- |
+| **Quién lo usa (3 roles)** | **Médico tratante** (filtro por `medico_id`, aviso `<= 60` palabras, evidencia literal y registro de decisiones), **Equipo científico** (endpoint `/api/datos-faltantes`, bandeja de criterios sin verificar y métricas `U_clin`), **Responsable de privacidad** (firewall pre-inferencia, filtro PII y `0` fugas verificadas). |
+| **Historias de usuario (5/5)** | Aviso breve con evidencia (`alerts.py`), 7 criterios con cita literal (`local_hybrid.py`, `verifier.py`), bandeja de criterios no verificados para pedir el dato faltante (`/api/datos-faltantes` + panel UI), ocultamiento de PII (`privacy.py`), y evaluación cuantitativa (`evaluation.py`, `evaluacion_EST01.ipynb`). |
+| **Reglas `R1`–`R8`** | `R1` (7 criterios EST-01 + `CIE-10 E11`), `R2` (`cumple`/`no cumple`/`sin información`/`no aplica` + cita), `R3` (`cita in nota_original` 100 %), `R4`–`R5` (abstención conservadora a `revisar`, `0/10` candidatos perdidos), `R6` (redacción pre-inferencia), `R7` (aviso `<= 60` palabras con `PAC-###`, `Cumple:` + `Faltan:`, registro JSONL `visto`/`acepto_evaluar`/`descarto`), `R8` (métrica `U_clin` vs. regla simple + costo informado). |
+| **Criterios `CA1`–`CA7`** | Verificados automáticamente en `tests/test_criterios_aceptacion.py`: `CA1` (`0/10` perdidos), `CA2` (`408/408` citas literales), `CA3` (`10/10` notas PII ocultadas, `0` fugas), `CA4` (`NOTA-025` -> `revisar`), `CA5` (`NOTA-028` -> `no_candidato`), `CA6` (`<= 60` palabras, solo `PAC-###`), `CA7` (tabla comparativa + 3 errores explicados en este README). |
+| **Suma si… (4/4)** | Codificación **CIE-10 (`E11`/`E10`)** + Norma Técnica N°231 (`n231.py`), análisis por criterio (`30 × 7`), pruebas con negaciones/abreviaturas/ambigüedad (`12` adversarias + `24` estrés/fallos + `100` mutaciones fuzzing) y funcionamiento **100 % sin servicios pagados** (`USD $0,00`). |
+| **Defensa Build Day** | Caso `FAIL-003` (`STRESS-21`): contradicción pragmática por *copy-paste* en ficha (`"sin insulina"` en plantilla previa vs. `"se inyecta NPH"` en evolución actual). Demuestra por qué la IA solo propone evidencia y la decisión final siempre es humana. |

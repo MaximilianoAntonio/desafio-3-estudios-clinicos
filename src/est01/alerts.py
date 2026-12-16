@@ -106,9 +106,10 @@ def build_doctor_alert(
     else:
         requiere_aviso = False
         inc_str = ", ".join(incumplidos)
+        falt_str = ", ".join(faltantes) if faltantes else "ninguno"
         texto = (
             f"EST-01 {paciente_id}{cie_tag}: No candidato. "
-            f"Motivo: {inc_str}. Cumple: {cumplidos_str}. "
+            f"Motivo: {inc_str}. Cumple: {cumplidos_str}. Faltan: {falt_str}. "
             "Sin aviso activo al paciente."
         )
 

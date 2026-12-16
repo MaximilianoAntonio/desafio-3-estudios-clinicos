@@ -94,7 +94,7 @@
           "no_candidato": 14
         }
       },
-      "latencia_media_ms": 32.578,
+      "latencia_media_ms": 20.538,
       "costo_por_nota_usd": 0.0
     },
     "ml_estructurado_selectivo": {
@@ -582,9 +582,11 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 37.703,
+          "latencia_ms": 14.187,
           "costo_usd": 0.0,
           "advertencias": [],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [],
           "baseline_resultado": null
         }
       },
@@ -715,9 +717,11 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 34.26,
+          "latencia_ms": 25.449,
           "costo_usd": 0.0,
           "advertencias": [],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [],
           "baseline_resultado": null
         }
       },
@@ -851,9 +855,11 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 27.756,
+          "latencia_ms": 17.554,
           "costo_usd": 0.0,
           "advertencias": [],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [],
           "baseline_resultado": null
         }
       },
@@ -969,8 +975,8 @@
             "requiere_aviso": false,
             "paciente_id": "PAC-904",
             "medico_id": "MED-ADV",
-            "texto": "EST-01 PAC-904 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-            "conteo_palabras": 23,
+            "texto": "EST-01 PAC-904 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+            "conteo_palabras": 25,
             "criterios_cumplidos": [
               "edad",
               "DM2>=1a",
@@ -982,9 +988,11 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 32.764,
+          "latencia_ms": 19.251,
           "costo_usd": 0.0,
           "advertencias": [],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [],
           "baseline_resultado": null
         }
       },
@@ -1100,8 +1108,8 @@
             "requiere_aviso": false,
             "paciente_id": "PAC-905",
             "medico_id": "MED-ADV",
-            "texto": "EST-01 PAC-905 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Sin aviso activo al paciente.",
-            "conteo_palabras": 21,
+            "texto": "EST-01 PAC-905 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Faltan: ninguno. Sin aviso activo al paciente.",
+            "conteo_palabras": 23,
             "criterios_cumplidos": [
               "edad",
               "DM2>=1a",
@@ -1113,9 +1121,11 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 32.61,
+          "latencia_ms": 17.08,
           "costo_usd": 0.0,
           "advertencias": [],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [],
           "baseline_resultado": null
         }
       },
@@ -1247,9 +1257,22 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 29.616,
+          "latencia_ms": 19.149,
           "costo_usd": 0.0,
           "advertencias": [],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [
+            {
+              "codigo": "DATO_CLINICO_FALTANTE",
+              "tipo_alerta": "dato_faltante",
+              "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+              "diagnostico": "No se encontró registro en la nota para: Embarazo (exclusión).",
+              "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+              "accion_boton": "Generar solicitud de dato faltante",
+              "texto_corregido_simulacion": null,
+              "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Embarazo (exclusión) para PAC-906."
+            }
+          ],
           "baseline_resultado": null
         }
       },
@@ -1365,8 +1388,8 @@
             "requiere_aviso": false,
             "paciente_id": "PAC-907",
             "medico_id": "MED-ADV",
-            "texto": "EST-01 PAC-907 (E10): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-            "conteo_palabras": 25,
+            "texto": "EST-01 PAC-907 (E10): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+            "conteo_palabras": 27,
             "criterios_cumplidos": [
               "edad",
               "HbA1c",
@@ -1378,9 +1401,11 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 26.725,
+          "latencia_ms": 14.6,
           "costo_usd": 0.0,
           "advertencias": [],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [],
           "baseline_resultado": null
         }
       },
@@ -1510,9 +1535,11 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 35.703,
+          "latencia_ms": 19.555,
           "costo_usd": 0.0,
           "advertencias": [],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [],
           "baseline_resultado": null
         }
       },
@@ -1643,9 +1670,22 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 27.927,
+          "latencia_ms": 12.833,
           "costo_usd": 0.0,
           "advertencias": [],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [
+            {
+              "codigo": "DATO_CLINICO_FALTANTE",
+              "tipo_alerta": "dato_faltante",
+              "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+              "diagnostico": "No se encontró registro en la nota para: DM2 diagnosticada >= 1 año.",
+              "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+              "accion_boton": "Generar solicitud de dato faltante",
+              "texto_corregido_simulacion": null,
+              "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de DM2 diagnosticada >= 1 año para PAC-909."
+            }
+          ],
           "baseline_resultado": null
         }
       },
@@ -1777,11 +1817,13 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 27.709,
+          "latencia_ms": 27.205,
           "costo_usd": 0.0,
           "advertencias": [
             "Mención de insulina en contexto de antecedente familiar; excluida de atribución al paciente."
           ],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [],
           "baseline_resultado": null
         }
       },
@@ -1914,10 +1956,23 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 28.701,
+          "latencia_ms": 22.696,
           "costo_usd": 0.0,
           "advertencias": [
             "Uso intrahospitalario o transitorio previo de insulina; se deriva a revisión médica."
+          ],
+          "tiene_alerta_fallo": false,
+          "hallazgos_diagnosticos": [
+            {
+              "codigo": "DATO_CLINICO_FALTANTE",
+              "tipo_alerta": "dato_faltante",
+              "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+              "diagnostico": "No se encontró registro en la nota para: Uso de insulina (exclusión).",
+              "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+              "accion_boton": "Generar solicitud de dato faltante",
+              "texto_corregido_simulacion": null,
+              "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Uso de insulina (exclusión) para PAC-911."
+            }
           ],
           "baseline_resultado": null
         }
@@ -2052,11 +2107,24 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 23.489,
+          "latencia_ms": 15.528,
           "costo_usd": 0.0,
           "advertencias": [
             "Se detectaron múltiples valores discordantes de HbA1c en la nota; se deriva a revisión médica.",
             "Se informa creatinina aislada sin VFG calculada; requiere cálculo/evaluación clínica."
+          ],
+          "tiene_alerta_fallo": true,
+          "hallazgos_diagnosticos": [
+            {
+              "codigo": "OUTLIER_VFG",
+              "tipo_alerta": "anomalia_ingreso",
+              "titulo": "Valor atípico en función renal (VFG fuera de rango)",
+              "diagnostico": "La velocidad de filtración glomerular no puede ser negativa ni superar 250 mL/min.",
+              "solucion_propuesta": "Recalcular VFG con fórmula CKD-EPI a partir de la creatinina sérica real del paciente.",
+              "accion_boton": "Generar solicitud de recálculo CKD-EPI",
+              "texto_corregido_simulacion": null,
+              "solicitud_clinica_sugerida": "Corregir valor anómalo de VFG (fuera de rango) y recalcular CKD-EPI para PAC-912."
+            }
           ],
           "baseline_resultado": null
         }

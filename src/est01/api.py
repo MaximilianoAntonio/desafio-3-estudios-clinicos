@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from est01.alerts import DoctorAuditStore
+from est01.alerts import MISSING_NAMES, DoctorAuditStore
 from est01.baseline import evaluate_keyword_baseline
 from est01.evaluation import (
     load_adversarial_notes,
@@ -21,6 +21,7 @@ from est01.evaluation import (
 )
 from est01.pipeline import screen_note
 from est01.schemas import (
+    CRITERION_ORDER,
     ClinicalNoteInput,
     CustomNoteRequest,
     DoctorDecisionRecord,
@@ -76,7 +77,7 @@ def health() -> Dict[str, Any]:
         "status": "ok",
         "estudio": "EST-01",
         "fecha_referencia": "2026-12-16",
-        "motor_por_defecto": "local_hibrido_v1",
+        "motor_por_defecto": "neuro_simbolico_local_v2",
         "costo_por_nota_usd": 0.0,
     }
 
@@ -162,6 +163,41 @@ def list_casos_estres() -> Dict[str, Any]:
 @app.get("/api/evaluacion")
 def get_evaluacion() -> Dict[str, Any]:
     return run_full_evaluation(engine="local", save_outputs=False)
+
+
+@app.get("/api/datos-faltantes")
+def get_datos_faltantes() -> Dict[str, Any]:
+    """Bandeja para el equipo científico (HU3): criterios sin información por paciente para solicitar dato faltante."""
+    items = _load_screened_notes()
+    pendientes: List[Dict[str, Any]] = []
+    resumen: Dict[str, int] = {k: 0 for k in CRITERION_ORDER}
+
+    for item in items:
+        faltantes: List[Dict[str, str]] = []
+        for k in CRITERION_ORDER:
+            ev = item["criterios"][k]
+            if ev["estado"] == "sin_info":
+                resumen[k] += 1
+                faltantes.append({"criterio": k, "nombre": MISSING_NAMES[k]})
+        if faltantes:
+            nombres = ", ".join(f["nombre"] for f in faltantes)
+            pendientes.append(
+                {
+                    "nota_id": item["nota_id"],
+                    "paciente_id": item["paciente_id"],
+                    "medico_id": item["medico_id"],
+                    "resultado": item["resultado"],
+                    "resultado_display": item["resultado_display"],
+                    "criterios_sin_verificar": faltantes,
+                    "accion_sugerida": f"Solicitar para {item['paciente_id']}: {nombres}.",
+                }
+            )
+
+    return {
+        "total_notas_con_faltantes": len(pendientes),
+        "resumen_por_criterio": resumen,
+        "notas": pendientes,
+    }
 
 
 @app.post("/api/evaluar-nota", response_model=ScreeningResult)

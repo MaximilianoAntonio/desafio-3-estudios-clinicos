@@ -259,6 +259,22 @@ summary:focus-visible,
   border-color: #111111;
 }
 
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.doctor-select {
+  padding: 7px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
 .search-input {
   width: 240px;
   padding: 7px 12px;

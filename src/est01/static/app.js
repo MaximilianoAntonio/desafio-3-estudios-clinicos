@@ -22,6 +22,7 @@ let allNotes = [];
 let adversarialNotes = [];
 let stressNotes = [];
 let currentFilter = "todas";
+let selectedDoctor = "";
 let searchQuery = "";
 let selectedNote = null;
 let activeCriterionKey = null;
@@ -102,6 +103,14 @@ function getFilteredNotes() {
     if (currentFilter === "no_candidato" && n.resultado !== "no_candidato") return false;
     if (currentFilter === "pii" && !n.pii_resumen.tiene_pii) return false;
     if (currentFilter === "etiquetadas" && !n.es_etiquetada) return false;
+    if (
+      selectedDoctor &&
+      currentFilter !== "adversarias" &&
+      currentFilter !== "estres" &&
+      n.medico_id !== selectedDoctor
+    ) {
+      return false;
+    }
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
       if (
@@ -414,7 +423,7 @@ function renderEvaluationTables(evalData) {
 }
 
 async function submitDoctorDecision(estado) {
-  if (!selectedNote || currentFilter === "adversarias") return;
+  if (!selectedNote || currentFilter === "adversarias" || currentFilter === "estres") return;
   const statusEl = document.getElementById("decision-status");
   statusEl.textContent = "Guardando registro...";
   try {
@@ -431,8 +440,100 @@ async function submitDoctorDecision(estado) {
     selectedNote.aviso_medico.estado_revision = rec.estado;
     renderDetail(selectedNote);
     statusEl.textContent = `Registrado: ${rec.estado}`;
+    await refreshDoctorHistory();
   } catch (err) {
     statusEl.textContent = `Error: ${err.message}`;
+  }
+}
+
+function populateDoctorFilter(notes) {
+  const select = document.getElementById("doctor-filter");
+  if (!select) return;
+  const doctors = Array.from(new Set(notes.map((n) => n.medico_id).filter(Boolean))).sort();
+  select.innerHTML =
+    '<option value="">Todos los médicos</option>' +
+    doctors.map((d) => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+}
+
+function renderMissingCriteriaTable(missingData) {
+  const tbody = document.getElementById("tbody-missing");
+  const badge = document.getElementById("ops-summary-badge");
+  if (!tbody) return;
+  const rows = (missingData && missingData.notas) || [];
+  if (badge) {
+    badge.textContent = `${rows.length} con datos faltantes`;
+  }
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="muted small">Sin criterios pendientes por verificar.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows
+    .map((item) => {
+      const missingStr = item.criterios_sin_verificar.map((c) => c.nombre).join(", ");
+      return `
+        <tr>
+          <th scope="row" class="mono">${escapeHtml(item.nota_id)} · ${escapeHtml(item.paciente_id)}</th>
+          <td><span class="${outcomeTagClass(item.resultado)}">${escapeHtml(item.resultado_display)}</span></td>
+          <td>${escapeHtml(missingStr)}</td>
+          <td class="num"><button type="button" class="btn-ghost small btn-open-missing" data-note-id="${escapeHtml(item.nota_id)}">Abrir</button></td>
+        </tr>
+      `;
+    })
+    .join("");
+
+  tbody.querySelectorAll(".btn-open-missing").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const noteId = btn.getAttribute("data-note-id");
+      const found = allNotes.find((x) => x.nota_id === noteId);
+      if (found) {
+        currentFilter = "todas";
+        selectedDoctor = "";
+        const docSel = document.getElementById("doctor-filter");
+        if (docSel) docSel.value = "";
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-filter") === "todas");
+        });
+        selectNote(found);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  });
+}
+
+function renderDoctorHistory(historyData) {
+  const tbody = document.getElementById("tbody-history");
+  if (!tbody) return;
+  const rows = (historyData && historyData.registros) || [];
+  if (rows.length === 0) {
+    tbody.innerHTML =
+      '<tr><td colspan="4" class="muted small">Aún no se registran decisiones médicas en esta sesión. Use los botones del aviso superior para auditar.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows
+    .slice()
+    .reverse()
+    .map(
+      (r) => `
+      <tr>
+        <th scope="row" class="mono">${escapeHtml(r.nota_id)} · ${escapeHtml(r.paciente_id)}</th>
+        <td class="mono">${escapeHtml(r.medico_id)}</td>
+        <td><span class="tag tag-neutral">${escapeHtml(r.estado)}</span></td>
+        <td class="num">${escapeHtml(String(r.timestamp_utc || "").slice(0, 19).replace("T", " "))}</td>
+      </tr>
+    `
+    )
+    .join("");
+}
+
+async function refreshDoctorHistory() {
+  try {
+    const res = await fetch("/api/alertas/historial");
+    if (res.ok) {
+      const data = await res.json();
+      renderDoctorHistory(data);
+    }
+  } catch {
+    // Non-blocking audit history refresh
   }
 }
 
@@ -505,11 +606,13 @@ function setupDialog() {
 async function init() {
   const errEl = document.getElementById("global-error");
   try {
-    const [notasRes, advRes, stressRes, evalRes] = await Promise.all([
+    const [notasRes, advRes, stressRes, evalRes, missingRes, histRes] = await Promise.all([
       fetch("/api/notas"),
       fetch("/api/adversarias"),
       fetch("/api/casos-estres"),
       fetch("/api/evaluacion"),
+      fetch("/api/datos-faltantes"),
+      fetch("/api/alertas/historial"),
     ]);
     if (!notasRes.ok || !evalRes.ok) {
       throw new Error("No fue posible cargar los datos del servicio EST-01.");
@@ -518,12 +621,17 @@ async function init() {
     const advData = advRes.ok ? await advRes.json() : { notas: [] };
     const stressData = stressRes.ok ? await stressRes.json() : { notas: [] };
     const evalData = await evalRes.json();
+    const missingData = missingRes.ok ? await missingRes.json() : { notas: [] };
+    const histData = histRes.ok ? await histRes.json() : { registros: [] };
 
     allNotes = notasData.notas || [];
     adversarialNotes = advData.notas || [];
     stressNotes = stressData.notas || [];
 
+    populateDoctorFilter(allNotes);
     renderEvaluationTables(evalData);
+    renderMissingCriteriaTable(missingData);
+    renderDoctorHistory(histData);
     renderNoteList();
     if (allNotes.length > 0) {
       selectNote(allNotes[0]);
@@ -550,6 +658,16 @@ async function init() {
     renderNoteList();
     if (filtered.length > 0) selectNote(filtered[0]);
   });
+
+  const doctorFilter = document.getElementById("doctor-filter");
+  if (doctorFilter) {
+    doctorFilter.addEventListener("change", (e) => {
+      selectedDoctor = e.target.value;
+      const filtered = getFilteredNotes();
+      renderNoteList();
+      if (filtered.length > 0) selectNote(filtered[0]);
+    });
+  }
 
   document.querySelectorAll(".decision-buttons button").forEach((btn) => {
     btn.addEventListener("click", () => {

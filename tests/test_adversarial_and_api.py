@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from est01.alerts import DoctorAuditStore
 from est01.api import app
 from est01.evaluation import load_adversarial_notes
 from est01.n231 import decode_sexo_biologico, decode_tipo_identificador
@@ -46,7 +47,8 @@ def test_adversarial_suite_negations_abbreviations_and_cie10():
             assert res.criterios["diagnostico"].estado == "no_cumple"
 
 
-def test_api_endpoints_and_doctor_decision_flow():
+def test_api_endpoints_and_doctor_decision_flow(tmp_path, monkeypatch):
+    monkeypatch.setattr("est01.api._audit_store", DoctorAuditStore(tmp_path / "audit_test.jsonl"))
     client = TestClient(app)
 
     r_root = client.get("/")
@@ -56,6 +58,7 @@ def test_api_endpoints_and_doctor_decision_flow():
     r_health = client.get("/api/health")
     assert r_health.status_code == 200
     assert r_health.json()["costo_por_nota_usd"] == 0.0
+    assert r_health.json()["motor_por_defecto"] == "neuro_simbolico_local_v2"
 
     r_notas = client.get("/api/notas")
     assert r_notas.status_code == 200
@@ -64,6 +67,17 @@ def test_api_endpoints_and_doctor_decision_flow():
     r_eval = client.get("/api/evaluacion")
     assert r_eval.status_code == 200
     assert r_eval.json()["garantias_verificadas"]["ca1_candidatos_perdidos"] == 0
+
+    r_missing = client.get("/api/datos-faltantes")
+    assert r_missing.status_code == 200
+    missing_body = r_missing.json()
+    assert missing_body["total_notas_con_faltantes"] >= 12
+    nota25 = next((x for x in missing_body["notas"] if x["nota_id"] == "NOTA-025"), None)
+    assert nota25 is not None
+    assert any(c["criterio"] == "hba1c" for c in nota25["criterios_sin_verificar"])
+    # 0 PII en la bandeja del equipo científico
+    assert "Fernanda Vergara" not in r_missing.text
+    assert "@correo-ficticio.cl" not in r_missing.text
 
     r_custom = client.post(
         "/api/evaluar-nota",
@@ -91,3 +105,8 @@ def test_api_endpoints_and_doctor_decision_flow():
     )
     assert r_dec.status_code == 200
     assert r_dec.json()["estado"] == "acepto_evaluar"
+
+    r_hist = client.get("/api/alertas/historial")
+    assert r_hist.status_code == 200
+    assert r_hist.json()["total"] == 1
+    assert r_hist.json()["registros"][0]["nota_id"] == "NOTA-003"

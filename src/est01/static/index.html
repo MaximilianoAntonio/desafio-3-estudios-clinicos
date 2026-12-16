@@ -153,6 +153,10 @@
         <button type="button" class="filter-btn" data-filter="estres">Estrés y fallos (24)</button>
       </div>
       <div class="search-wrap">
+        <label for="doctor-filter" class="sr-only">Filtrar por médico tratante</label>
+        <select id="doctor-filter" class="doctor-select mono" aria-label="Filtrar por médico tratante">
+          <option value="">Todos los médicos</option>
+        </select>
         <label for="search-input" class="sr-only">Buscar por PAC o NOTA</label>
         <input id="search-input" type="search" class="search-input mono" placeholder="Buscar PAC-### o NOTA-###...">
       </div>
@@ -275,6 +279,54 @@
                   </tr>
                 </thead>
                 <tbody id="tbody-criteria"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- Sección desplegable: Bandeja del Equipo Científico (HU3) y Registro Auditable Médico (R7) -->
+    <details class="eval-section" id="ops-details">
+      <summary class="eval-summary">
+        <span>Bandeja del Equipo Científico (criterios sin verificar para pedir dato faltante) y Registro de Decisiones Médicas (HU3 · R7)</span>
+        <span class="mono small muted" id="ops-summary-badge">Ver registros</span>
+      </summary>
+
+      <div class="eval-content">
+        <div class="eval-grid">
+          <div>
+            <h3 class="sub-heading">Criterios no verificados por solicitar (Equipo científico · HU3)</h3>
+            <div tabindex="0" role="region" aria-labelledby="cap-missing" class="table-wrapper">
+              <table class="data-table" id="table-missing">
+                <caption id="cap-missing" class="sr-only">Pacientes con criterios sin información para solicitar dato faltante</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Nota / Paciente</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Criterios sin información</th>
+                    <th scope="col" class="num">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-missing"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="sub-heading">Historial auditable de avisos revisados (Médico tratante · R7)</h3>
+            <div tabindex="0" role="region" aria-labelledby="cap-history" class="table-wrapper">
+              <table class="data-table" id="table-history">
+                <caption id="cap-history" class="sr-only">Registro auditable de decisiones médicas sobre avisos EST-01</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Nota / Paciente</th>
+                    <th scope="col">Médico</th>
+                    <th scope="col">Acción registrada</th>
+                    <th scope="col" class="num">Fecha UTC</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-history"></tbody>
               </table>
             </div>
           </div>

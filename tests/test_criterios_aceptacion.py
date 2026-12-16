@@ -94,13 +94,15 @@ def test_ca4_and_ca5_against_ejemplos_aceptacion_json():
 
 
 def test_ca6_all_alerts_under_60_words_with_pac_code_only():
-    """CA6: Todos los avisos tienen <= 60 palabras, usan PAC-### y 0 PII."""
+    """CA6 y R7: Todos los avisos tienen <= 60 palabras, usan PAC-###, 0 PII e indican qué se cumple y qué falta."""
     for note in load_clinical_notes():
         res = screen_note(note, engine="local")
         aviso = res.aviso_medico
         assert aviso.conteo_palabras <= 60
         assert len(aviso.texto.split()) <= 60
         assert note.paciente_id in aviso.texto
+        assert "Cumple:" in aviso.texto
+        assert ("Faltan:" in aviso.texto) or ("Falta verificar:" in aviso.texto)
 
 
 def test_ca7_readme_contains_metrics_baseline_and_3_errors():

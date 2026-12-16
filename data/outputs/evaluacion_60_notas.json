@@ -114,9 +114,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 59.452,
+    "latencia_ms": 97.943,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -234,9 +236,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 28.458,
+    "latencia_ms": 23.113,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -354,9 +358,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 24.166,
+    "latencia_ms": 24.175,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -460,8 +466,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-304",
       "medico_id": "MED-06",
-      "texto": "EST-01 PAC-304 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 25,
+      "texto": "EST-01 PAC-304 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 27,
       "criterios_cumplidos": [
         "edad",
         "HbA1c",
@@ -473,9 +479,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 25.435,
+    "latencia_ms": 25.002,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -579,8 +587,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-305",
       "medico_id": "MED-05",
-      "texto": "EST-01 PAC-305 (E11): No candidato. Motivo: HbA1c fuera de rango. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 24,
+      "texto": "EST-01 PAC-305 (E11): No candidato. Motivo: HbA1c fuera de rango. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 26,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -592,9 +600,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 24.032,
+    "latencia_ms": 29.24,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -712,9 +722,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 25.935,
+    "latencia_ms": 20.275,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -832,9 +844,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 27.98,
+    "latencia_ms": 23.341,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -938,8 +952,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-308",
       "medico_id": "MED-02",
-      "texto": "EST-01 PAC-308 (E11): No candidato. Motivo: HbA1c fuera de rango. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 24,
+      "texto": "EST-01 PAC-308 (E11): No candidato. Motivo: HbA1c fuera de rango. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 26,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -951,9 +965,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 34.786,
+    "latencia_ms": 23.595,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1060,8 +1076,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-309",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-309 (E11): No candidato. Motivo: HbA1c fuera de rango. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 24,
+      "texto": "EST-01 PAC-309 (E11): No candidato. Motivo: HbA1c fuera de rango. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 26,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -1073,9 +1089,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 36.47,
+    "latencia_ms": 26.612,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1193,9 +1211,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 39.844,
+    "latencia_ms": 20.262,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1313,9 +1333,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 44.29,
+    "latencia_ms": 19.386,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1419,8 +1441,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-312",
       "medico_id": "MED-05",
-      "texto": "EST-01 PAC-312 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Sin aviso activo al paciente.",
-      "conteo_palabras": 21,
+      "texto": "EST-01 PAC-312 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 23,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -1432,9 +1454,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 40.763,
+    "latencia_ms": 24.289,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1554,9 +1578,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 49.469,
+    "latencia_ms": 44.377,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: Otro estudio en últimos 6 meses.",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Otro estudio en últimos 6 meses para PAC-313."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1660,8 +1697,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-314",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-314 (E10): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 25,
+      "texto": "EST-01 PAC-314 (E10): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 27,
       "criterios_cumplidos": [
         "edad",
         "HbA1c",
@@ -1673,9 +1710,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 25.253,
+    "latencia_ms": 24.423,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1794,9 +1833,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 36.226,
+    "latencia_ms": 29.422,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: Otro estudio en últimos 6 meses.",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Otro estudio en últimos 6 meses para PAC-315."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1903,8 +1955,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-316",
       "medico_id": "MED-02",
-      "texto": "EST-01 PAC-316 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 22,
+      "texto": "EST-01 PAC-316 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 24,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -1917,9 +1969,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 28.945,
+    "latencia_ms": 27.743,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2039,9 +2093,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 28.295,
+    "latencia_ms": 19.149,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: Embarazo (exclusión).",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Embarazo (exclusión) para PAC-317."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2145,8 +2212,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-318",
       "medico_id": "MED-02",
-      "texto": "EST-01 PAC-318 (E11): No candidato. Motivo: HbA1c fuera de rango. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 24,
+      "texto": "EST-01 PAC-318 (E11): No candidato. Motivo: HbA1c fuera de rango. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 26,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -2158,9 +2225,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 32.708,
+    "latencia_ms": 23.224,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2282,9 +2351,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 29.292,
+    "latencia_ms": 28.185,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: Uso de insulina (exclusión).",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Uso de insulina (exclusión) para PAC-319."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2388,8 +2470,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-320",
       "medico_id": "MED-01",
-      "texto": "EST-01 PAC-320 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 26,
+      "texto": "EST-01 PAC-320 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 28,
       "criterios_cumplidos": [
         "edad",
         "HbA1c",
@@ -2402,9 +2484,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 27.279,
+    "latencia_ms": 27.185,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2508,8 +2592,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-321",
       "medico_id": "MED-05",
-      "texto": "EST-01 PAC-321 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 25,
+      "texto": "EST-01 PAC-321 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 27,
       "criterios_cumplidos": [
         "DM2>=1a",
         "HbA1c",
@@ -2522,9 +2606,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 32.835,
+    "latencia_ms": 16.172,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2642,9 +2728,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 26.809,
+    "latencia_ms": 18.97,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2763,9 +2851,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 33.237,
+    "latencia_ms": 22.821,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2884,9 +2974,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 26.725,
+    "latencia_ms": 15.291,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: DM2 diagnosticada >= 1 año.",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de DM2 diagnosticada >= 1 año para PAC-324."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3005,9 +3108,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 29.045,
+    "latencia_ms": 24.688,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: HbA1c 7,5 % – 10,0 %.",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de HbA1c 7,5 % – 10,0 % para PAC-325."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3111,8 +3227,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-326",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-326 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Sin aviso activo al paciente.",
-      "conteo_palabras": 21,
+      "texto": "EST-01 PAC-326 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 23,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -3124,9 +3240,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 25.803,
+    "latencia_ms": 21.818,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3230,8 +3348,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-327",
       "medico_id": "MED-04",
-      "texto": "EST-01 PAC-327 (E11): No candidato. Motivo: edad fuera de rango, embarazo activo. Cumple: DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 26,
+      "texto": "EST-01 PAC-327 (E11): No candidato. Motivo: edad fuera de rango, embarazo activo. Cumple: DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 28,
       "criterios_cumplidos": [
         "DM2>=1a",
         "HbA1c",
@@ -3243,9 +3361,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 33.391,
+    "latencia_ms": 23.632,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3349,8 +3469,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-328",
       "medico_id": "MED-02",
-      "texto": "EST-01 PAC-328 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 22,
+      "texto": "EST-01 PAC-328 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 24,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -3363,9 +3483,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 23.751,
+    "latencia_ms": 12.651,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3484,9 +3606,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 28.268,
+    "latencia_ms": 14.942,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3580,7 +3704,7 @@
         "justificacion": "Participa actualmente en otro estudio clínico (exclusión cumplida)."
       }
     },
-    "texto_sanitizado": "Control ambulatorio del 11 de diciembre de 2026. Paciente hombre de 51 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en junio de 2019, hipertensión arterial. Exámenes recientes: HbA1c 9,2 %, colesterol LDL 128 mg/dL. Función renal: creatinina 1,1 mg/dL, VFG estimada 102 mL/min. Medicamentos: metformina 1000 mg cada 12 horas, linagliptina 5 mg diarios, losartán 50 mg diarios. Sin insulina. Participa actualmente en el estudio ABC-75. Presión arterial controlada en la consulta. Peso estable en los últimos controles. Se conversa sobre la importancia de los controles periódicos. [CONTACTO_OCULTO]",
+    "texto_sanitizado": "Control ambulatorio del 11 de diciembre de 2026. Paciente hombre de 51 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en junio de 2019, hipertensión arterial. Exámenes recientes: HbA1c 9,2 %, colesterol LDL 128 mg/dL. Función renal: creatinina 1,1 mg/dL, VFG estimada 102 mL/min. Medicamentos: metformina 1000 mg cada 12 horas, linagliptina 5 mg diarios, losartán 50 mg diarios. Sin insulina. Participa actualmente en el estudio ABC-75. Presión arterial controlada en la consulta. Peso estable en los últimos controles. Se conversa sobre la importancia de los controles periódicos. Datos de contacto: [NOMBRE_OCULTO], correo [CORREO_OCULTO].",
     "pii_resumen": {
       "tiene_pii": true,
       "tipos_ocultados": [
@@ -3593,8 +3717,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-330",
       "medico_id": "MED-05",
-      "texto": "EST-01 PAC-330 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Sin aviso activo al paciente.",
-      "conteo_palabras": 21,
+      "texto": "EST-01 PAC-330 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 23,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -3606,9 +3730,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 25.574,
+    "latencia_ms": 26.134,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3726,9 +3852,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 28.008,
+    "latencia_ms": 15.084,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3847,9 +3975,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 44.279,
+    "latencia_ms": 16.656,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3953,8 +4083,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-333",
       "medico_id": "MED-01",
-      "texto": "EST-01 PAC-333 (E10): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 25,
+      "texto": "EST-01 PAC-333 (E10): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 27,
       "criterios_cumplidos": [
         "edad",
         "HbA1c",
@@ -3966,9 +4096,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 37.33,
+    "latencia_ms": 25.226,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4072,8 +4204,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-334",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-334 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 21,
+      "texto": "EST-01 PAC-334 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 23,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -4085,9 +4217,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 35.242,
+    "latencia_ms": 24.301,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4181,7 +4315,7 @@
         "justificacion": "Estudio previo finalizado en enero de 2025 (> 6 meses antes del 2026-12-16)."
       }
     },
-    "texto_sanitizado": "Control ambulatorio del 2 de noviembre de 2026. Paciente hombre de 43 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en noviembre de 2022, hipertensión arterial. Exámenes recientes: HbA1c 7,9 %, colesterol LDL 89 mg/dL. Función renal: creatinina 1,1 mg/dL, VFG estimada 108 mL/min. Medicamentos: metformina 850 mg cada 12 horas, empagliflozina 10 mg diarios, atorvastatina 20 mg. No usa insulina. Participó en un estudio que terminó en enero de 2025. Sin síntomas nuevos desde el último control. Se conversa sobre la importancia de los controles periódicos. Se solicitan exámenes de rutina para el próximo control. [CONTACTO_OCULTO]",
+    "texto_sanitizado": "Control ambulatorio del 2 de noviembre de 2026. Paciente hombre de 43 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en noviembre de 2022, hipertensión arterial. Exámenes recientes: HbA1c 7,9 %, colesterol LDL 89 mg/dL. Función renal: creatinina 1,1 mg/dL, VFG estimada 108 mL/min. Medicamentos: metformina 850 mg cada 12 horas, empagliflozina 10 mg diarios, atorvastatina 20 mg. No usa insulina. Participó en un estudio que terminó en enero de 2025. Sin síntomas nuevos desde el último control. Se conversa sobre la importancia de los controles periódicos. Se solicitan exámenes de rutina para el próximo control. Datos de contacto: [NOMBRE_OCULTO], correo [CORREO_OCULTO].",
     "pii_resumen": {
       "tiene_pii": true,
       "tipos_ocultados": [
@@ -4208,9 +4342,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 40.461,
+    "latencia_ms": 17.182,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4329,9 +4465,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 37.903,
+    "latencia_ms": 11.889,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: Insuficiencia renal grave (VFG < 30).",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Insuficiencia renal grave (VFG < 30) para PAC-336."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4435,8 +4584,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-337",
       "medico_id": "MED-04",
-      "texto": "EST-01 PAC-337 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 25,
+      "texto": "EST-01 PAC-337 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 27,
       "criterios_cumplidos": [
         "DM2>=1a",
         "HbA1c",
@@ -4449,9 +4598,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 38.563,
+    "latencia_ms": 12.34,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4570,9 +4721,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 43.467,
+    "latencia_ms": 12.011,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4692,9 +4845,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 33.229,
+    "latencia_ms": 17.635,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: HbA1c 7,5 % – 10,0 %.",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de HbA1c 7,5 % – 10,0 % para PAC-339."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4814,9 +4980,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 48.142,
+    "latencia_ms": 27.353,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: Uso de insulina (exclusión).",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Uso de insulina (exclusión) para PAC-340."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4910,7 +5089,7 @@
         "justificacion": "No participa en otros estudios clínicos."
       }
     },
-    "texto_sanitizado": "Control ambulatorio del 13 de noviembre de 2026. Paciente hombre de 49 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en julio de 2020, hipertensión arterial. Exámenes recientes: HbA1c 8,5 %, colesterol LDL 92 mg/dL. Función renal: creatinina 0,8 mg/dL, VFG estimada 88 mL/min. Medicamentos: metformina 850 mg cada 12 horas, empagliflozina 10 mg diarios, atorvastatina 20 mg. No usa insulina. No participa en otros estudios clínicos. Examen físico sin hallazgos relevantes. Paciente refiere buena adherencia al tratamiento. Se refuerzan hábitos de alimentación y actividad física. [CONTACTO_OCULTO]",
+    "texto_sanitizado": "Control ambulatorio del 13 de noviembre de 2026. Paciente hombre de 49 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en julio de 2020, hipertensión arterial. Exámenes recientes: HbA1c 8,5 %, colesterol LDL 92 mg/dL. Función renal: creatinina 0,8 mg/dL, VFG estimada 88 mL/min. Medicamentos: metformina 850 mg cada 12 horas, empagliflozina 10 mg diarios, atorvastatina 20 mg. No usa insulina. No participa en otros estudios clínicos. Examen físico sin hallazgos relevantes. Paciente refiere buena adherencia al tratamiento. Se refuerzan hábitos de alimentación y actividad física. Datos de contacto: [NOMBRE_OCULTO], correo [CORREO_OCULTO].",
     "pii_resumen": {
       "tiene_pii": true,
       "tipos_ocultados": [
@@ -4937,9 +5116,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 37.08,
+    "latencia_ms": 19.484,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5043,8 +5224,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-342",
       "medico_id": "MED-05",
-      "texto": "EST-01 PAC-342 (E11): No candidato. Motivo: edad fuera de rango, embarazo activo. Cumple: DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 26,
+      "texto": "EST-01 PAC-342 (E11): No candidato. Motivo: edad fuera de rango, embarazo activo. Cumple: DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 28,
       "criterios_cumplidos": [
         "DM2>=1a",
         "HbA1c",
@@ -5056,9 +5237,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 41.278,
+    "latencia_ms": 35.323,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5178,9 +5361,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 42.364,
+    "latencia_ms": 19.091,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: Embarazo (exclusión).",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Embarazo (exclusión) para PAC-343."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5284,8 +5480,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-344",
       "medico_id": "MED-02",
-      "texto": "EST-01 PAC-344 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 23,
+      "texto": "EST-01 PAC-344 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 25,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -5297,9 +5493,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 43.904,
+    "latencia_ms": 23.076,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5418,9 +5616,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 29.698,
+    "latencia_ms": 19.189,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: Insuficiencia renal grave (VFG < 30).",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Insuficiencia renal grave (VFG < 30) para PAC-345."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5527,8 +5738,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-346",
       "medico_id": "MED-01",
-      "texto": "EST-01 PAC-346 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Sin aviso activo al paciente.",
-      "conteo_palabras": 21,
+      "texto": "EST-01 PAC-346 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 23,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -5540,9 +5751,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 32.317,
+    "latencia_ms": 25.424,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5636,7 +5849,7 @@
         "justificacion": "No participa en otros estudios clínicos."
       }
     },
-    "texto_sanitizado": "Control ambulatorio del 5 de noviembre de 2026. Paciente hombre de 74 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en febrero de 2022, hipertensión arterial. Exámenes recientes: HbA1c 9,0 %, colesterol LDL 101 mg/dL. Función renal: creatinina 3,4 mg/dL, VFG estimada 28 mL/min. Medicamentos: metformina 1000 mg cada 12 horas, linagliptina 5 mg diarios, losartán 50 mg diarios. Sin insulina. No participa en otros estudios clínicos. Peso estable en los últimos controles. Examen físico sin hallazgos relevantes. Sin síntomas nuevos desde el último control. [CONTACTO_OCULTO]",
+    "texto_sanitizado": "Control ambulatorio del 5 de noviembre de 2026. Paciente hombre de 74 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en febrero de 2022, hipertensión arterial. Exámenes recientes: HbA1c 9,0 %, colesterol LDL 101 mg/dL. Función renal: creatinina 3,4 mg/dL, VFG estimada 28 mL/min. Medicamentos: metformina 1000 mg cada 12 horas, linagliptina 5 mg diarios, losartán 50 mg diarios. Sin insulina. No participa en otros estudios clínicos. Peso estable en los últimos controles. Examen físico sin hallazgos relevantes. Sin síntomas nuevos desde el último control. Datos de contacto: [NOMBRE_OCULTO], correo [CORREO_OCULTO].",
     "pii_resumen": {
       "tiene_pii": true,
       "tipos_ocultados": [
@@ -5649,8 +5862,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-347",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-347 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 23,
+      "texto": "EST-01 PAC-347 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 25,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -5662,9 +5875,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 38.361,
+    "latencia_ms": 25.95,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5768,8 +5983,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-348",
       "medico_id": "MED-05",
-      "texto": "EST-01 PAC-348 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 23,
+      "texto": "EST-01 PAC-348 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 25,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -5781,9 +5996,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 33.574,
+    "latencia_ms": 26.384,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5902,9 +6119,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 35.556,
+    "latencia_ms": 22.728,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5998,7 +6217,7 @@
         "justificacion": "No participa en otros estudios clínicos."
       }
     },
-    "texto_sanitizado": "Control ambulatorio del 17 de noviembre de 2026. Paciente hombre de 64 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en septiembre de 2026, hipertensión arterial. Exámenes recientes: HbA1c 9,1 %, colesterol LDL 115 mg/dL. Función renal: creatinina 1,2 mg/dL, VFG estimada 55 mL/min. Medicamentos: metformina 1000 mg cada 12 horas, linagliptina 5 mg diarios, losartán 50 mg diarios. Sin insulina. No participa en otros estudios clínicos. Paciente refiere buena adherencia al tratamiento. Sin síntomas nuevos desde el último control. Se refuerzan hábitos de alimentación y actividad física. [CONTACTO_OCULTO]",
+    "texto_sanitizado": "Control ambulatorio del 17 de noviembre de 2026. Paciente hombre de 64 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en septiembre de 2026, hipertensión arterial. Exámenes recientes: HbA1c 9,1 %, colesterol LDL 115 mg/dL. Función renal: creatinina 1,2 mg/dL, VFG estimada 55 mL/min. Medicamentos: metformina 1000 mg cada 12 horas, linagliptina 5 mg diarios, losartán 50 mg diarios. Sin insulina. No participa en otros estudios clínicos. Paciente refiere buena adherencia al tratamiento. Sin síntomas nuevos desde el último control. Se refuerzan hábitos de alimentación y actividad física. Datos de contacto: [NOMBRE_OCULTO], correo [CORREO_OCULTO].",
     "pii_resumen": {
       "tiene_pii": true,
       "tipos_ocultados": [
@@ -6011,8 +6230,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-350",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-350 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 25,
+      "texto": "EST-01 PAC-350 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 27,
       "criterios_cumplidos": [
         "edad",
         "HbA1c",
@@ -6024,9 +6243,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 40.286,
+    "latencia_ms": 22.277,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6144,9 +6365,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 39.074,
+    "latencia_ms": 15.505,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6264,9 +6487,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 35.992,
+    "latencia_ms": 11.308,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6370,8 +6595,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-353",
       "medico_id": "MED-05",
-      "texto": "EST-01 PAC-353 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 23,
+      "texto": "EST-01 PAC-353 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 25,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -6383,9 +6608,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 34.347,
+    "latencia_ms": 18.493,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6489,8 +6716,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-354",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-354 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 24,
+      "texto": "EST-01 PAC-354 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 26,
       "criterios_cumplidos": [
         "DM2>=1a",
         "HbA1c",
@@ -6502,9 +6729,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 29.578,
+    "latencia_ms": 24.801,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6598,7 +6827,7 @@
         "justificacion": "No participa en otros estudios clínicos."
       }
     },
-    "texto_sanitizado": "Control ambulatorio del 6 de noviembre de 2026. Paciente mujer de 74 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en agosto de 2024, hipertensión arterial. Exámenes recientes: HbA1c 9,0 %, colesterol LDL 123 mg/dL. Función renal: creatinina 0,9 mg/dL, VFG estimada 78 mL/min. Medicamentos: metformina 850 mg cada 12 horas, insulina glargina 20 UI cada noche, losartán 50 mg diarios. No participa en otros estudios clínicos. Se refuerzan hábitos de alimentación y actividad física. Peso estable en los últimos controles. Se conversa sobre la importancia de los controles periódicos. [CONTACTO_OCULTO]",
+    "texto_sanitizado": "Control ambulatorio del 6 de noviembre de 2026. Paciente mujer de 74 años. Antecedentes: Diabetes mellitus tipo 2 diagnosticada en agosto de 2024, hipertensión arterial. Exámenes recientes: HbA1c 9,0 %, colesterol LDL 123 mg/dL. Función renal: creatinina 0,9 mg/dL, VFG estimada 78 mL/min. Medicamentos: metformina 850 mg cada 12 horas, insulina glargina 20 UI cada noche, losartán 50 mg diarios. No participa en otros estudios clínicos. Se refuerzan hábitos de alimentación y actividad física. Peso estable en los últimos controles. Se conversa sobre la importancia de los controles periódicos. Datos de contacto: [NOMBRE_OCULTO], correo [CORREO_OCULTO].",
     "pii_resumen": {
       "tiene_pii": true,
       "tipos_ocultados": [
@@ -6611,8 +6840,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-355",
       "medico_id": "MED-01",
-      "texto": "EST-01 PAC-355 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 21,
+      "texto": "EST-01 PAC-355 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 23,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
@@ -6624,9 +6853,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 31.301,
+    "latencia_ms": 17.022,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6744,9 +6975,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 30.963,
+    "latencia_ms": 15.885,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6864,9 +7097,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 28.381,
+    "latencia_ms": 21.105,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6985,9 +7220,22 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 43.148,
+    "latencia_ms": 19.208,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [
+      {
+        "codigo": "DATO_CLINICO_FALTANTE",
+        "tipo_alerta": "dato_faltante",
+        "titulo": "Faltan datos clínicos para cerrar la elegibilidad",
+        "diagnostico": "No se encontró registro en la nota para: DM2 diagnosticada >= 1 año.",
+        "solucion_propuesta": "Solicitar únicamente el dato faltante al médico tratante o laboratorio para completar la verificación.",
+        "accion_boton": "Generar solicitud de dato faltante",
+        "texto_corregido_simulacion": null,
+        "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de DM2 diagnosticada >= 1 año para PAC-358."
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -7091,8 +7339,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-359",
       "medico_id": "MED-04",
-      "texto": "EST-01 PAC-359 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 24,
+      "texto": "EST-01 PAC-359 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 26,
       "criterios_cumplidos": [
         "DM2>=1a",
         "HbA1c",
@@ -7104,9 +7352,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 33.241,
+    "latencia_ms": 12.385,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -7210,8 +7460,8 @@
       "requiere_aviso": false,
       "paciente_id": "PAC-360",
       "medico_id": "MED-04",
-      "texto": "EST-01 PAC-360 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
-      "conteo_palabras": 25,
+      "texto": "EST-01 PAC-360 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 27,
       "criterios_cumplidos": [
         "edad",
         "HbA1c",
@@ -7223,9 +7473,11 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 26.101,
+    "latencia_ms": 16.684,
     "costo_usd": 0.0,
     "advertencias": [],
+    "tiene_alerta_fallo": false,
+    "hallazgos_diagnosticos": [],
     "baseline_resultado": "no_candidato"
   }
 ]
