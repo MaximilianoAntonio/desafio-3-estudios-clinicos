@@ -1,11 +1,11 @@
 const CRITERION_LABELS = {
   edad: "Edad 40–75 años",
-  diagnostico: "DM2 ≥ 1 año (CIE-10 E11)",
-  hba1c: "HbA1c 7,5 % – 10,0 %",
-  embarazo: "Embarazo (exclusión)",
-  renal: "IRC grave · VFG < 30",
+  diagnostico: "DM2 ≥ 1 año (E11)",
+  hba1c: "HbA1c 7,5–10,0 %",
+  embarazo: "Embarazo",
+  renal: "IRC grave (VFG < 30)",
   insulina: "Uso de insulina",
-  otro_estudio: "Otro estudio < 6 meses",
+  otro_estudio: "Otro estudio < 6m",
 };
 
 const INCLUSION_KEYS = ["edad", "diagnostico", "hba1c"];
@@ -52,39 +52,30 @@ const SANDBOX_PRESETS = {
 
 const PIPELINE_STAGES = {
   privacy: {
-    title: "Etapa 01 · Firewall de Privacidad Pre-Inferencia (src/est01/privacy.py)",
-    body: "Antes de que el motor clínico o un LLM opcional vea la nota, redacta estructuralmente bloques de contacto, nombres propios, teléfonos, correos y RUT/RUN chilenos (incluso con dígito verificador inválido, según LEEME.txt). Guarda offsets en memoria solo para garantizar 0 solapamiento en citas (CA3/R6).",
-    guarantee: "Garantía verificada: 10/10 notas con PII ocultadas · 0 fugas en salidas JSON ni payloads externos.",
+    title: "privacy.py · Firewall PII pre-inferencia (CA3 / R6)",
+    body: "Oculta bloques de contacto, nombres, teléfonos, correos y RUT/RUN chilenos (con dígito verificador válido o inválido) antes de ejecutar el motor clínico o un LLM opcional. 10 de 10 notas con PII ocultadas y 0 fugas.",
   },
   engine: {
-    title: "Etapa 02 · Motor Neuro-Simbólico + Retriever Semántico Local (local_hybrid.py / ml_models.py)",
-    body: "Combina embeddings locales char_wb (3–5) TF-IDF + TruncatedSVD L2 (resistente a typos y ruido OCR), alcance de negación clínica estilo NegEx, diferenciación de antecedentes familiares vs. paciente, codificación CIE-10 (E11/E10), tablas oficiales Norma N°231 y validación de plausibilidad fisiológica/temporal.",
-    guarantee: "Garantía verificada: USD 0,00 / nota · U_clin = +1.0000 en 30 notas etiquetadas (vs. -1.4000 regla simple).",
+    title: "local_hybrid.py + ml_models.py · Motor neuro-simbólico local",
+    body: "Combina embeddings locales char_wb (3–5) TF-IDF + TruncatedSVD L2 resistentes a typos, alcance de negación NegEx, atribución paciente vs. familia, CIE-10 (E11/E10) y tablas Norma N°231 a USD 0,00 por nota.",
   },
   verifier: {
-    title: "Etapa 03 · Verificador Estricto de Citas Literales y Compuerta Conservadora (verifier.py)",
-    body: "Comprueba mecánicamente que cada cita exista como subcadena exacta en la nota original (cita in raw_text, CA2), impone cita vacía en sin_info y aplica abstención selectiva hacia «revisar» ante cualquier dato faltante u outlier (R4/R5), evitando descartar candidatos válidos (CA1).",
-    guarantee: "Garantía verificada: 408/408 (100 %) citas literales exactas · 0/10 candidatos perdidos.",
+    title: "verifier.py · Verificación de citas literales y abstención selectiva (CA1 / CA2)",
+    body: "Verifica mecánicamente que toda cita sea subcadena exacta de la nota original (408/408 literales), exige cita vacía en sin_info y deriva a revisar ante cualquier dato faltante u outlier (0/10 candidatos perdidos).",
   },
   alerts: {
-    title: "Etapa 04 · Aviso Médico <= 60 Palabras, Auditoría R7 y Centinela Violeta (alerts.py / remediation.py)",
-    body: "Genera el aviso breve usando solo PAC-### con criterios cumplidos y faltantes (<= 60 palabras, CA6), persiste decisiones del médico en JSONL append-only (visto, acepto_evaluar, descarto) y dispara alertas violetas con simulaciones de remediación en 1 clic sin mutar la ficha original.",
-    guarantee: "Garantía verificada: máximo 28/60 palabras · 100 % trazabilidad auditable.",
+    title: "alerts.py + remediation.py · Aviso <= 60 palabras y centinela violeta (CA6 / R7)",
+    body: "Redacta el aviso al médico usando solo PAC-### (máx. 28/60 palabras), persiste decisiones médicas en JSONL append-only y propone simulaciones en 1 clic ante anomalías sin alterar la nota original.",
   },
 };
 
 const API_ENDPOINTS = [
-  {
-    id: "health",
-    method: "GET",
-    path: "/api/health",
-    desc: "Estado del servicio, fecha de referencia (2026-12-16), motor activo y costo por nota.",
-  },
+  { id: "health", method: "GET", path: "/api/health", desc: "Estado del servicio, motor activo y costo por nota" },
   {
     id: "evaluar-nota",
     method: "POST",
     path: "/api/evaluar-nota",
-    desc: "Tamiza una nota clínica libre con firewall PII, 7 criterios, citas literales y aviso <= 60 palabras.",
+    desc: "Tamizar una nota clínica libre con firewall PII y 7 criterios",
     defaultBody: {
       paciente_id: "PAC-999",
       sexo_biologico_codigo: "2",
@@ -93,62 +84,22 @@ const API_ENDPOINTS = [
       texto: SANDBOX_PRESETS.pii_negation.texto,
     },
   },
-  {
-    id: "notas",
-    method: "GET",
-    path: "/api/notas",
-    desc: "Retorna las 60 notas oficiales tamizadas con citas, offsets, PII y comparación vs. regla simple.",
-  },
-  {
-    id: "datos-faltantes",
-    method: "GET",
-    path: "/api/datos-faltantes",
-    desc: "Bandeja del Equipo Científico (HU3): pacientes con criterios en sin_info para solicitar dato faltante.",
-  },
-  {
-    id: "evaluacion",
-    method: "GET",
-    path: "/api/evaluacion",
-    desc: "Benchmark U_clin de los 5 modelos sobre 30 notas etiquetadas, desglose por criterio y garantías CA1–CA6.",
-  },
-  {
-    id: "adversarias",
-    method: "GET",
-    path: "/api/adversarias",
-    desc: "Evalúa las 12 notas adversarias (negaciones complejas, abreviaturas, CIE-10 E10/E11).",
-  },
-  {
-    id: "casos-estres",
-    method: "GET",
-    path: "/api/casos-estres",
-    desc: "Evalúa la batería de 24 casos de estrés, outliers, texto fuera de dominio y fallos reales.",
-  },
-  {
-    id: "fallos-documentados",
-    method: "GET",
-    path: "/api/fallos-documentados",
-    desc: "Retorna los 3 casos donde el asistente falla a propósito para la defensa del Build Day.",
-  },
+  { id: "notas", method: "GET", path: "/api/notas", desc: "Cohorte oficial de 60 notas tamizadas" },
+  { id: "datos-faltantes", method: "GET", path: "/api/datos-faltantes", desc: "Bandeja del equipo científico (criterios sin_info · HU3)" },
+  { id: "evaluacion", method: "GET", path: "/api/evaluacion", desc: "Benchmark U_clin de 5 modelos y garantías CA1–CA6" },
+  { id: "adversarias", method: "GET", path: "/api/adversarias", desc: "Suite adversaria de 12 notas (negaciones, abreviaturas, CIE-10)" },
+  { id: "casos-estres", method: "GET", path: "/api/casos-estres", desc: "Batería de 24 casos de estrés, outliers y fallos reales" },
+  { id: "fallos-documentados", method: "GET", path: "/api/fallos-documentados", desc: "3 fallos reales del asistente para la defensa" },
   {
     id: "decision",
     method: "POST",
     path: "/api/alertas/NOTA-003/decision",
-    desc: "Registra la acción auditable del médico tratante (visto, acepto_evaluar o descarto) según R7.",
-    defaultBody: {
-      estado: "visto",
-      medico_id: "MED-04",
-      comentario: "Verificado desde Explorador API",
-    },
+    desc: "Registrar decisión auditable del médico (visto, acepto_evaluar, descarto)",
+    defaultBody: { estado: "visto", medico_id: "MED-04", comentario: "Revisado desde API" },
   },
-  {
-    id: "historial",
-    method: "GET",
-    path: "/api/alertas/historial",
-    desc: "Consulta el registro histórico append-only (JSONL) de decisiones médicas registradas.",
-  },
+  { id: "historial", method: "GET", path: "/api/alertas/historial", desc: "Historial JSONL de decisiones médicas (R7)" },
 ];
 
-// Estado de la aplicación
 let allNotes = [];
 let adversarialNotes = [];
 let stressNotes = [];
@@ -160,6 +111,8 @@ let searchQuery = "";
 let selectedNote = null;
 let activeCriterionKey = null;
 let lastSandboxResult = null;
+let sandboxMode = "clinical";
+let apiOutputMode = "resp";
 let activeEndpoint = API_ENDPOINTS[0];
 
 function escapeHtml(str) {
@@ -171,19 +124,23 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
-function outcomeTagClass(outcome) {
-  if (outcome === "candidato") return "tag tag-green";
-  if (outcome === "revisar") return "tag tag-amber";
-  return "tag tag-red";
+function outcomeDotClass(outcome) {
+  if (outcome === "candidato") return "dot dot-green";
+  if (outcome === "revisar") return "dot dot-amber";
+  return "dot dot-red";
 }
 
-function criterionTagClass(tipo, estado) {
-  if (estado === "no_aplica") return "tag tag-blue";
-  if (estado === "sin_info") return "tag tag-amber";
-  if (tipo === "inclusion") {
-    return estado === "cumple" ? "tag tag-green" : "tag tag-red";
-  }
-  return estado === "no_cumple" ? "tag tag-green" : "tag tag-red";
+function verdictPillClass(outcome) {
+  if (outcome === "candidato") return "verdict-pill verdict-green";
+  if (outcome === "revisar") return "verdict-pill verdict-amber";
+  return "verdict-pill verdict-red";
+}
+
+function criterionDotClass(tipo, estado) {
+  if (estado === "no_aplica") return "dot dot-blue";
+  if (estado === "sin_info") return "dot dot-amber";
+  if (tipo === "inclusion") return estado === "cumple" ? "dot dot-green" : "dot dot-red";
+  return estado === "no_cumple" ? "dot dot-green" : "dot dot-red";
 }
 
 function markToneClass(tipo, estado) {
@@ -202,20 +159,20 @@ async function copyText(text, btnEl, originalLabel) {
       btnEl.textContent = "Copiado";
       setTimeout(() => {
         btnEl.textContent = originalLabel;
-      }, 1400);
+      }, 1300);
     }
   } catch {
     if (btnEl) {
-      btnEl.textContent = "No disponible";
+      btnEl.textContent = "Sin permiso";
       setTimeout(() => {
         btnEl.textContent = originalLabel;
-      }, 1400);
+      }, 1300);
     }
   }
 }
 
 // =========================================================================
-// Navegación accesible por pestañas (4 vistas)
+// Pestañas accesibles
 // =========================================================================
 function switchTab(tabName) {
   const tabs = Array.from(document.querySelectorAll(".nav-tab"));
@@ -224,8 +181,7 @@ function switchTab(tabName) {
     t.classList.toggle("active", active);
     t.setAttribute("aria-selected", String(active));
     t.tabIndex = active ? 0 : -1;
-    const panelId = t.getAttribute("aria-controls");
-    const panel = document.getElementById(panelId);
+    const panel = document.getElementById(t.getAttribute("aria-controls"));
     if (panel) panel.hidden = !active;
   });
 }
@@ -235,22 +191,22 @@ function setupTabs() {
   tabs.forEach((tab, idx) => {
     tab.addEventListener("click", () => switchTab(tab.getAttribute("data-tab")));
     tab.addEventListener("keydown", (e) => {
-      let targetIdx = null;
-      if (e.key === "ArrowRight") targetIdx = (idx + 1) % tabs.length;
-      if (e.key === "ArrowLeft") targetIdx = (idx - 1 + tabs.length) % tabs.length;
-      if (e.key === "Home") targetIdx = 0;
-      if (e.key === "End") targetIdx = tabs.length - 1;
-      if (targetIdx !== null) {
+      let next = null;
+      if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
+      if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
+      if (e.key === "Home") next = 0;
+      if (e.key === "End") next = tabs.length - 1;
+      if (next !== null) {
         e.preventDefault();
-        tabs[targetIdx].focus();
-        switchTab(tabs[targetIdx].getAttribute("data-tab"));
+        tabs[next].focus();
+        switchTab(tabs[next].getAttribute("data-tab"));
       }
     });
   });
 }
 
 // =========================================================================
-// Vista 1: Consola del Médico Tratante
+// Vista 1: Consola del Médico
 // =========================================================================
 function getCurrentPool() {
   if (currentDataset === "adversarias") return adversarialNotes;
@@ -258,60 +214,34 @@ function getCurrentPool() {
   return allNotes;
 }
 
-function matchesBaseCriteria(n) {
-  if (selectedDoctor && currentDataset === "oficiales" && n.medico_id !== selectedDoctor) {
-    return false;
-  }
-  if (searchQuery) {
-    const q = searchQuery.toLowerCase();
-    const hay = `${n.nota_id} ${n.paciente_id} ${n.medico_id} ${n.descripcion_adversaria || ""}`.toLowerCase();
-    if (!hay.includes(q)) return false;
-  }
-  return true;
-}
-
 function getFilteredNotes() {
-  const pool = getCurrentPool().filter(matchesBaseCriteria);
-  return pool.filter((n) => {
+  return getCurrentPool().filter((n) => {
+    if (selectedDoctor && currentDataset === "oficiales" && n.medico_id !== selectedDoctor) {
+      return false;
+    }
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const hay = `${n.nota_id} ${n.paciente_id} ${n.medico_id} ${n.descripcion_adversaria || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
     if (currentFilter === "candidato") return n.resultado === "candidato";
     if (currentFilter === "revisar") return n.resultado === "revisar";
     if (currentFilter === "no_candidato") return n.resultado === "no_candidato";
     if (currentFilter === "pii") return Boolean(n.pii_resumen && n.pii_resumen.tiene_pii);
-    if (currentFilter === "etiquetadas") return Boolean(n.es_etiquetada);
     if (currentFilter === "violeta") return Boolean(n.tiene_alerta_fallo);
     return true;
   });
 }
 
-function updateFilterCounts() {
-  const pool = getCurrentPool().filter(matchesBaseCriteria);
-  const counts = {
-    todas: pool.length,
-    candidato: pool.filter((n) => n.resultado === "candidato").length,
-    revisar: pool.filter((n) => n.resultado === "revisar").length,
-    no_candidato: pool.filter((n) => n.resultado === "no_candidato").length,
-    pii: pool.filter((n) => n.pii_resumen && n.pii_resumen.tiene_pii).length,
-    etiquetadas: pool.filter((n) => n.es_etiquetada).length,
-    violeta: pool.filter((n) => n.tiene_alerta_fallo).length,
-  };
-  document.querySelectorAll(".chip-count").forEach((el) => {
-    const key = el.getAttribute("data-count");
-    if (key in counts) {
-      el.textContent = `(${counts[key]})`;
-    }
-  });
-}
-
 function setDataset(ds) {
   currentDataset = ds;
-  document.querySelectorAll(".dataset-btn").forEach((b) => {
+  document.querySelectorAll(".segmented .seg-btn[data-dataset]").forEach((b) => {
     const active = b.getAttribute("data-dataset") === ds;
     b.classList.toggle("active", active);
     b.setAttribute("aria-pressed", String(active));
   });
   const docSel = document.getElementById("doctor-filter");
   if (docSel) docSel.disabled = ds !== "oficiales";
-  updateFilterCounts();
   const filtered = getFilteredNotes();
   renderNoteList();
   if (filtered.length > 0) selectNote(filtered[0]);
@@ -319,7 +249,7 @@ function setDataset(ds) {
 
 function setFilter(flt) {
   currentFilter = flt;
-  document.querySelectorAll(".filter-chip").forEach((b) => {
+  document.querySelectorAll(".filter-link").forEach((b) => {
     const active = b.getAttribute("data-filter") === flt;
     b.classList.toggle("active", active);
     b.setAttribute("aria-pressed", String(active));
@@ -332,28 +262,19 @@ function setFilter(flt) {
 function renderSanitizedTextWithHighlight(note, critKey) {
   const text = note.texto_sanitizado || "";
   const piiTokenRe = /(\[(?:CONTACTO|NOMBRE|TELEFONO|CORREO|RUT|PII)_OCULTO\])/g;
+  const formatPii = (seg) => escapeHtml(seg).replace(piiTokenRe, '<span class="pii-chip">$1</span>');
 
-  const formatPii = (segment) =>
-    escapeHtml(segment).replace(piiTokenRe, '<span class="pii-chip">$1</span>');
-
-  if (!critKey || !note.criterios || !note.criterios[critKey]) {
-    return formatPii(text);
-  }
+  if (!critKey || !note.criterios || !note.criterios[critKey]) return formatPii(text);
   const crit = note.criterios[critKey];
   if (!crit.cita) return formatPii(text);
 
   const idx = text.indexOf(crit.cita);
   if (idx === -1) return formatPii(text);
 
-  const before = text.slice(0, idx);
-  const match = text.slice(idx, idx + crit.cita.length);
-  const after = text.slice(idx + crit.cita.length);
-  const tone = markToneClass(crit.tipo, crit.estado);
-
   return (
-    formatPii(before) +
-    `<mark class="evidence-mark ${tone}">${escapeHtml(match)}</mark>` +
-    formatPii(after)
+    formatPii(text.slice(0, idx)) +
+    `<mark class="evidence-mark ${markToneClass(crit.tipo, crit.estado)}">${escapeHtml(text.slice(idx, idx + crit.cita.length))}</mark>` +
+    formatPii(text.slice(idx + crit.cita.length))
   );
 }
 
@@ -361,49 +282,43 @@ function renderNoteList() {
   const listEl = document.getElementById("note-list");
   const countEl = document.getElementById("list-count");
   const filtered = getFilteredNotes();
-  countEl.textContent = `${filtered.length} ${filtered.length === 1 ? "nota" : "notas"}`;
+  countEl.textContent = String(filtered.length);
 
   if (filtered.length === 0) {
     listEl.innerHTML = `
       <div class="empty-state">
-        <p class="small muted m0">No hay notas que coincidan con los filtros activos.</p>
-        <button type="button" id="btn-reset-filters" class="btn-secondary small">Restablecer filtros</button>
+        <p class="small muted m0">Sin notas para este filtro</p>
+        <button type="button" id="btn-reset-filters" class="btn-secondary small">Restablecer</button>
       </div>
     `;
-    const resetBtn = document.getElementById("btn-reset-filters");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        selectedDoctor = "";
-        searchQuery = "";
-        const docSel = document.getElementById("doctor-filter");
-        const searchIn = document.getElementById("search-input");
-        if (docSel) docSel.value = "";
-        if (searchIn) searchIn.value = "";
-        updateFilterCounts();
-        setFilter("todas");
-      });
-    }
+    document.getElementById("btn-reset-filters")?.addEventListener("click", () => {
+      selectedDoctor = "";
+      searchQuery = "";
+      document.getElementById("doctor-filter").value = "";
+      document.getElementById("search-input").value = "";
+      setFilter("todas");
+    });
     return;
   }
 
   listEl.innerHTML = filtered
     .map((n) => {
       const active = selectedNote && selectedNote.nota_id === n.nota_id ? "active" : "";
-      const anomClass = n.tiene_alerta_fallo ? "has-anomaly" : "";
-      const rightMeta = n.tiene_alerta_fallo
-        ? '<span class="tag tag-violet">Violeta</span>'
+      const dotCls = n.tiene_alerta_fallo ? "dot dot-violet" : outcomeDotClass(n.resultado);
+      const rightHint = n.tiene_alerta_fallo
+        ? "alerta"
         : n.pii_resumen && n.pii_resumen.tiene_pii
-        ? '<span class="tag tag-blue">PII oculto</span>'
-        : `<span class="mono">${escapeHtml(n.medico_id)}</span>`;
+        ? "PII"
+        : n.medico_id;
       return `
-        <button type="button" class="note-row ${active} ${anomClass}" data-note-id="${escapeHtml(n.nota_id)}" role="option" aria-selected="${active ? "true" : "false"}">
+        <button type="button" class="note-row ${active}" data-note-id="${escapeHtml(n.nota_id)}" role="option" aria-selected="${active ? "true" : "false"}">
           <div class="note-row-top">
-            <span class="note-row-id">${escapeHtml(n.nota_id)} · ${escapeHtml(n.paciente_id)}</span>
-            <span class="${outcomeTagClass(n.resultado)}">${escapeHtml(n.resultado_display)}</span>
+            <span class="note-row-id"><span class="${dotCls}" aria-hidden="true"></span>${escapeHtml(n.nota_id)}</span>
+            <span class="mono muted small">${escapeHtml(n.paciente_id)}</span>
           </div>
           <div class="note-row-sub">
-            <span>${escapeHtml(n.cie10_codigo || "Sin CIE-10")} · ${escapeHtml(n.sexo_biologico_valor)}</span>
-            ${rightMeta}
+            <span>${escapeHtml(n.resultado_display)}</span>
+            <span class="mono">${escapeHtml(rightHint)}</span>
           </div>
         </button>
       `;
@@ -412,8 +327,7 @@ function renderNoteList() {
 
   listEl.querySelectorAll(".note-row").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const id = btn.getAttribute("data-note-id");
-      const found = filtered.find((x) => x.nota_id === id);
+      const found = filtered.find((x) => x.nota_id === btn.getAttribute("data-note-id"));
       if (found) selectNote(found);
     });
   });
@@ -427,56 +341,36 @@ function selectNote(note) {
 }
 
 function renderDetail(note) {
+  const cie = note.cie10_codigo ? `CIE-10 ${note.cie10_codigo}` : "Sin CIE-10";
   document.getElementById("detail-meta").textContent =
-    `${note.nota_id} · ${note.paciente_id} · ${note.medico_id} · Sexo N°231: ${note.sexo_biologico_valor} (${note.sexo_biologico_codigo}) · ID: ${note.tipo_identificador_valor} (${note.tipo_identificador_codigo})`;
+    `${note.nota_id} · ${note.paciente_id} · ${note.medico_id} · ${note.sexo_biologico_valor} · ${cie}`;
 
-  document.getElementById("detail-title").textContent = note.descripcion_adversaria
-    ? `${note.nota_id} — ${note.descripcion_adversaria}`
-    : `Nota clínica sanitizada (${note.paciente_id})`;
+  document.getElementById("detail-title").textContent =
+    note.descripcion_adversaria || `Nota clínica sanitizada`;
 
-  const badges = [
-    `<span class="${outcomeTagClass(note.resultado)}">${escapeHtml(note.resultado_display)}</span>`,
-  ];
-  if (note.cie10_codigo) {
-    badges.push(`<span class="tag tag-neutral mono">CIE-10 ${escapeHtml(note.cie10_codigo)}</span>`);
-  }
-  if (note.pii_resumen && note.pii_resumen.tiene_pii) {
-    badges.push(`<span class="tag tag-blue">PII ocultado (${note.pii_resumen.total_entidades})</span>`);
-  }
-  if (note.tiene_alerta_fallo) {
-    badges.push('<span class="tag tag-violet">Alerta de fallo / anomalía</span>');
-  }
-  if (note.etiqueta_real) {
-    badges.push(`<span class="tag tag-neutral">Esperado: ${escapeHtml(note.etiqueta_real)}</span>`);
-  }
-  document.getElementById("detail-badges").innerHTML = badges.join("");
+  document.getElementById("detail-verdict").innerHTML =
+    `<span class="${verdictPillClass(note.resultado)}"><span class="${outcomeDotClass(note.resultado)}" aria-hidden="true"></span>${escapeHtml(note.resultado_display)}</span>`;
 
-  // Actualizar visor JSON inline si existe
-  const endpointLabel =
+  const epLabel =
     currentDataset === "adversarias"
       ? "GET /api/adversarias"
       : currentDataset === "estres"
       ? "GET /api/casos-estres"
       : "GET /api/notas";
-  document.getElementById("note-json-endpoint").textContent = endpointLabel;
+  document.getElementById("note-json-endpoint").textContent = epLabel;
   document.getElementById("note-json-code").textContent = JSON.stringify(note, null, 2);
 
-  // Banner azul de auditoría PII
   const piiBanner = document.getElementById("pii-banner");
   if (note.pii_resumen && note.pii_resumen.tiene_pii) {
     const breakdown = Object.entries(note.pii_resumen.por_tipo || {})
       .map(([k, v]) => `${v} ${k}`)
       .join(", ");
     piiBanner.hidden = false;
-    piiBanner.innerHTML = `
-      <span><strong>Firewall PII activo (CA3):</strong> ${note.pii_resumen.total_entidades} entidades bloqueadas antes de inferir (${escapeHtml(breakdown)}).</span>
-      <span class="mono small">0 fugas en salida</span>
-    `;
+    piiBanner.innerHTML = `<span>Firewall PII: ${note.pii_resumen.total_entidades} entidades ocultadas (${escapeHtml(breakdown)})</span><span class="mono small">0 fugas</span>`;
   } else {
     piiBanner.hidden = true;
   }
 
-  // Advertencias o Panel Violeta de Remediación
   const warnEl = document.getElementById("detail-warnings");
   const findings = note.hallazgos_diagnosticos || [];
   if (note.advertencias && note.advertencias.length > 0 && findings.length === 0) {
@@ -492,55 +386,48 @@ function renderDetail(note) {
     renderSanitizedTextWithHighlight(note, activeCriterionKey);
 
   document.getElementById("baseline-compare").textContent = note.baseline_resultado
-    ? `Regla simple predijo: ${note.baseline_resultado}`
+    ? `Regla simple: ${note.baseline_resultado}`
     : "";
 
-  // Aviso médico (R7 / CA6)
-  const words = note.aviso_medico.conteo_palabras;
-  const pct = Math.min(100, Math.round((words / 60) * 100));
   document.getElementById("alert-text").textContent = note.aviso_medico.texto;
-  document.getElementById("alert-word-count").textContent = `${words} / 60 palabras`;
-  document.getElementById("alert-word-bar").style.width = `${pct}%`;
-  document.getElementById("decision-status").textContent =
-    `Estado: ${note.aviso_medico.estado_revision}`;
+  document.getElementById("alert-word-count").textContent =
+    `${note.aviso_medico.conteo_palabras} / 60 palabras`;
+  document.getElementById("decision-status").textContent = note.aviso_medico.estado_revision;
 
-  const isReadOnlyDemo = currentDataset !== "oficiales";
+  const isReadOnly = currentDataset !== "oficiales";
   document.querySelectorAll(".decision-buttons button").forEach((b) => {
-    const dec = b.getAttribute("data-decision");
-    const isSel = dec === note.aviso_medico.estado_revision;
-    b.classList.toggle("selected", isSel);
-    b.setAttribute("aria-pressed", String(isSel));
-    b.disabled = isReadOnlyDemo;
+    const sel = b.getAttribute("data-decision") === note.aviso_medico.estado_revision;
+    b.classList.toggle("selected", sel);
+    b.setAttribute("aria-pressed", String(sel));
+    b.disabled = isReadOnly;
   });
 
-  // 7 Criterios agrupados en Inclusión (3) y Exclusión (4)
-  const renderCritGroup = (title, keys) => {
-    const items = keys
+  const renderGroup = (label, keys) => {
+    const rows = keys
       .map((k) => {
         const c = note.criterios[k];
         const hl = activeCriterionKey === k ? "highlighted" : "";
-        const quoteHtml = c.cita
+        const quote = c.cita
           ? `<div class="criterion-quote">«${escapeHtml(c.cita)}»</div>`
-          : '<div class="criterion-just">Sin cita textual en la nota.</div>';
+          : `<div class="criterion-just">${escapeHtml(c.justificacion)}</div>`;
         return `
           <button type="button" class="criterion-item ${hl}" data-crit="${k}">
             <div class="criterion-top">
-              <span class="criterion-name">${escapeHtml(CRITERION_LABELS[k])}</span>
-              <span class="${criterionTagClass(c.tipo, c.estado)}">${escapeHtml(c.etiqueta_humana)}</span>
+              <span class="criterion-name"><span class="${criterionDotClass(c.tipo, c.estado)}" aria-hidden="true"></span>${escapeHtml(CRITERION_LABELS[k])}</span>
+              <span class="criterion-state">${escapeHtml(c.etiqueta_humana)}</span>
             </div>
-            ${quoteHtml}
-            <div class="criterion-just">${escapeHtml(c.justificacion)}</div>
+            ${quote}
           </button>
         `;
       })
       .join("");
-    return `<div class="criteria-group-label">${title}</div>${items}`;
+    return `<div class="criteria-group-label">${label}</div>${rows}`;
   };
 
   const critEl = document.getElementById("criteria-list");
   critEl.innerHTML =
-    renderCritGroup("Inclusión obligatoria (3)", INCLUSION_KEYS) +
-    renderCritGroup("Exclusión / descarte (4)", EXCLUSION_KEYS);
+    renderGroup("Inclusión (3)", INCLUSION_KEYS) +
+    renderGroup("Exclusión (4)", EXCLUSION_KEYS);
 
   critEl.querySelectorAll(".criterion-item").forEach((btn) => {
     const key = btn.getAttribute("data-crit");
@@ -565,26 +452,17 @@ function renderRemediationPanel(panelEl, note, prefix = "main") {
     panelEl.innerHTML = "";
     return;
   }
-
   panelEl.hidden = false;
   panelEl.innerHTML = findings
     .map((f, idx) => {
-      const isMissingOnly = f.tipo_alerta === "dato_faltante";
-      const badgeLabel =
-        f.tipo_alerta === "riesgo_modelo"
-          ? "Riesgo de fallo del modelo"
-          : f.tipo_alerta === "anomalia_ingreso"
-          ? "Anomalía de ingreso"
-          : "Dato faltante";
-      const tagCls = isMissingOnly ? "tag tag-amber" : "tag tag-violet";
+      const isMissing = f.tipo_alerta === "dato_faltante";
       return `
-        <div class="finding-card ${isMissingOnly ? "finding-missing" : ""}">
+        <div class="finding-card ${isMissing ? "finding-missing" : ""}">
           <div class="finding-top">
             <span class="finding-title">${escapeHtml(f.titulo)}</span>
-            <span class="${tagCls} mono">${escapeHtml(badgeLabel)} · ${escapeHtml(f.codigo)}</span>
+            <span class="mono small muted">${escapeHtml(f.codigo)}</span>
           </div>
-          <p class="finding-text"><strong>Qué ocurrió:</strong> ${escapeHtml(f.diagnostico)}</p>
-          <p class="finding-text"><strong>Cómo solucionarlo:</strong> ${escapeHtml(f.solucion_propuesta)}</p>
+          <p class="finding-text">${escapeHtml(f.diagnostico)} ${escapeHtml(f.solucion_propuesta)}</p>
           <div class="finding-actions">
             <button type="button" class="btn-remediate" data-finding-idx="${idx}">${escapeHtml(f.accion_boton)}</button>
             <span class="mono small muted" id="finding-status-${prefix}-${idx}" role="status" aria-live="polite"></span>
@@ -603,9 +481,9 @@ function renderRemediationPanel(panelEl, note, prefix = "main") {
       const previewEl = document.getElementById(`finding-preview-${prefix}-${idx}`);
 
       if (f.texto_corregido_simulacion) {
-        statusEl.textContent = "Ejecutando simulación segura…";
+        statusEl.textContent = "Simulando…";
         previewEl.hidden = false;
-        previewEl.innerHTML = '<span class="muted">Re-evaluando texto sugerido vía API…</span>';
+        previewEl.textContent = "Re-evaluando vía POST /api/evaluar-nota…";
         try {
           const resp = await fetch("/api/evaluar-nota", {
             method: "POST",
@@ -618,32 +496,22 @@ function renderRemediationPanel(panelEl, note, prefix = "main") {
               motor: "local",
             }),
           });
-          if (!resp.ok) throw new Error("Error al simular corrección.");
+          if (!resp.ok) throw new Error("Error en simulación");
           const sim = await resp.json();
-          statusEl.textContent = "Simulación completada (la nota original no fue modificada).";
+          statusEl.textContent = "Simulación completada (nota original intacta)";
           previewEl.innerHTML = `
-            <div class="sim-preview-head">
-              <strong>Resultado simulado tras aplicar la sugerencia</strong>
-              <div class="badge-cluster">
-                <span class="${outcomeTagClass(note.resultado)}">Antes: ${escapeHtml(note.resultado_display)}</span>
-                <span class="mono muted">&rarr;</span>
-                <span class="${outcomeTagClass(sim.resultado)}">Simulado: ${escapeHtml(sim.resultado_display)}</span>
-              </div>
-            </div>
-            <div class="small muted"><strong>Texto simulado:</strong> ${escapeHtml(sim.texto_sanitizado)}</div>
-            <div class="small"><strong>Nuevo aviso (${sim.aviso_medico.conteo_palabras} palabras):</strong> ${escapeHtml(sim.aviso_medico.texto)}</div>
+            <div><strong>${escapeHtml(note.resultado_display)} &rarr; ${escapeHtml(sim.resultado_display)}</strong></div>
+            <div class="muted">${escapeHtml(sim.texto_sanitizado)}</div>
+            <div><strong>Aviso (${sim.aviso_medico.conteo_palabras} palabras):</strong> ${escapeHtml(sim.aviso_medico.texto)}</div>
           `;
         } catch (err) {
-          statusEl.textContent = `Error: ${err.message}`;
+          statusEl.textContent = err.message;
         }
       } else if (f.solicitud_clinica_sugerida) {
         previewEl.hidden = false;
-        previewEl.innerHTML = `
-          <strong>Mensaje sugerido para el equipo clínico:</strong>
-          <div class="mono small">${escapeHtml(f.solicitud_clinica_sugerida)}</div>
-        `;
+        previewEl.innerHTML = `<div class="mono">${escapeHtml(f.solicitud_clinica_sugerida)}</div>`;
         await copyText(f.solicitud_clinica_sugerida, null, "");
-        statusEl.textContent = "Solicitud lista y copiada al portapapeles.";
+        statusEl.textContent = "Solicitud copiada";
       }
     });
   });
@@ -652,66 +520,26 @@ function renderRemediationPanel(panelEl, note, prefix = "main") {
 async function submitDoctorDecision(estado) {
   if (!selectedNote || currentDataset !== "oficiales") return;
   const statusEl = document.getElementById("decision-status");
-  statusEl.textContent = "Guardando registro…";
+  statusEl.textContent = "Guardando…";
   try {
     const res = await fetch(`/api/alertas/${encodeURIComponent(selectedNote.nota_id)}/decision`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        estado,
-        medico_id: selectedNote.medico_id,
-      }),
+      body: JSON.stringify({ estado, medico_id: selectedNote.medico_id }),
     });
-    if (!res.ok) throw new Error("No se pudo registrar la decisión.");
+    if (!res.ok) throw new Error("Error al guardar");
     const rec = await res.json();
     selectedNote.aviso_medico.estado_revision = rec.estado;
     renderDetail(selectedNote);
-    statusEl.textContent = `Registrado: ${rec.estado}`;
     await refreshDoctorHistory();
   } catch (err) {
-    statusEl.textContent = `Error: ${err.message}`;
+    statusEl.textContent = err.message;
   }
 }
 
 // =========================================================================
-// Vista 2: Equipo Científico, Defensa Build Day y Auditoría R7
+// Vista 2: Equipo Científico (Gráfico U_clin con 1 acento + tablas limpias)
 // =========================================================================
-function renderDefenseCards() {
-  const wrap = document.getElementById("defense-cards");
-  if (!wrap) return;
-  const stressMap = { "FAIL-001": "STRESS-19", "FAIL-002": "STRESS-20", "FAIL-003": "STRESS-21" };
-  wrap.innerHTML = documentedFailures
-    .map(
-      (f) => `
-      <article class="defense-card">
-        <div>
-          <div class="badge-cluster" style="margin-bottom:8px">
-            <span class="tag tag-violet mono">${escapeHtml(f.nota_id)}</span>
-            <span class="tag tag-neutral">Real: ${escapeHtml(f.etiqueta_real)}</span>
-            <span class="${outcomeTagClass(f.resultado)}">Asistente: ${escapeHtml(f.resultado_display)}</span>
-          </div>
-          <h3>${escapeHtml(f.categoria_adversaria || f.nota_id)}</h3>
-          <p style="margin-top:6px">${escapeHtml(f.descripcion_adversaria || "")}</p>
-        </div>
-        <button type="button" class="btn-secondary small btn-inspect-fail" data-stress-id="${escapeHtml(stressMap[f.nota_id] || "STRESS-19")}">Inspeccionar fallo y solución en consola</button>
-      </article>
-    `
-    )
-    .join("");
-
-  wrap.querySelectorAll(".btn-inspect-fail").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const targetId = btn.getAttribute("data-stress-id");
-      switchTab("console");
-      setDataset("estres");
-      setFilter("todas");
-      const found = stressNotes.find((x) => x.nota_id === targetId);
-      if (found) selectNote(found);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
-}
-
 function renderEvaluationTables(evalData) {
   const g = evalData.garantias_verificadas;
   const asst = evalData.comparacion_modelos.asistente;
@@ -721,36 +549,39 @@ function renderEvaluationTables(evalData) {
   const base = evalData.comparacion_modelos.regla_simple;
 
   document.getElementById("kpi-ca1").textContent = `${(asst.retencion_candidatos_ca1 * 100).toFixed(0)} %`;
-  document.getElementById("kpi-ca1-sub").textContent = `${g.ca1_candidatos_perdidos} candidatos perdidos de 10 · Ver tabla`;
+  document.getElementById("kpi-ca1-sub").textContent = `${10 - g.ca1_candidatos_perdidos} de 10 retenidos`;
 
   document.getElementById("kpi-uclin").textContent = `+${asst.utilidad_clinica_u_clin.toFixed(2)}`;
-  document.getElementById("kpi-uclin-sub").textContent = `Regla simple: ${base.utilidad_clinica_u_clin.toFixed(2)} · Ver benchmark`;
+  document.getElementById("kpi-uclin-sub").textContent = `vs ${base.utilidad_clinica_u_clin.toFixed(2)} regla simple`;
 
   document.getElementById("kpi-ca2").textContent = `${(g.ca2_tasa_literalidad * 100).toFixed(0)} %`;
-  document.getElementById("kpi-ca3").textContent = `${g.ca3_fugas_pii} fugas`;
-  document.getElementById("kpi-ca3-sub").textContent = `${g.ca3_notas_con_pii_detectadas} notas con PII · Clic para filtrar`;
+  document.getElementById("kpi-ca3").textContent = `${g.ca3_fugas_pii}`;
+  document.getElementById("kpi-ca3-sub").textContent = `${g.ca3_notas_con_pii_detectadas} notas sanitizadas`;
 
-  const tbodyM = document.getElementById("tbody-models");
-  tbodyM.innerHTML = [asst, mlStruct, mlText, bneg, base]
-    .filter(Boolean)
-    .map(
-      (m) => `
-      <tr>
-        <th scope="row">${escapeHtml(m.modelo)}</th>
-        <td class="num">${m.utilidad_clinica_u_clin.toFixed(3)} [${m.u_clin_ic95[0].toFixed(2)}, ${m.u_clin_ic95[1].toFixed(2)}]</td>
-        <td class="num">${(m.exactitud_paciente * 100).toFixed(1)} %</td>
-        <td class="num">${m.macro_f1.toFixed(3)}</td>
-        <td class="num">${m.candidatos_perdidos_ca1}</td>
-      </tr>
-    `
-    )
+  // Gráfico de barras U_clin (normalizado sobre rango [-1.5, +1.0] -> 0..100 %)
+  const models = [asst, mlStruct, bneg, mlText, base].filter(Boolean);
+  document.getElementById("uclin-bars").innerHTML = models
+    .map((m, idx) => {
+      const pct = Math.max(4, Math.min(100, Math.round(((m.utilidad_clinica_u_clin + 1.5) / 2.5) * 100)));
+      const sign = m.utilidad_clinica_u_clin >= 0 ? "+" : "";
+      return `
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span>${escapeHtml(m.modelo)}</span>
+            <span class="mono tabular">${sign}${m.utilidad_clinica_u_clin.toFixed(3)} · ${(m.exactitud_paciente * 100).toFixed(0)} % · CA1 perd. ${m.candidatos_perdidos_ca1}</span>
+          </div>
+          <div class="bar-track" aria-hidden="true">
+            <div class="bar-fill ${idx === 0 ? "lead" : ""}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    })
     .join("");
 
-  const tbodyC = document.getElementById("tbody-criteria");
-  tbodyC.innerHTML = CRITERION_ORDER.map((k) => {
-    const a = (asst.por_criterio[k].exactitud * 100).toFixed(1);
-    const n1 = (bneg.por_criterio[k].exactitud * 100).toFixed(1);
-    const b0 = (base.por_criterio[k].exactitud * 100).toFixed(1);
+  document.getElementById("tbody-criteria").innerHTML = CRITERION_ORDER.map((k) => {
+    const a = (asst.por_criterio[k].exactitud * 100).toFixed(0);
+    const n1 = (bneg.por_criterio[k].exactitud * 100).toFixed(0);
+    const b0 = (base.por_criterio[k].exactitud * 100).toFixed(0);
     return `
       <tr>
         <th scope="row">${escapeHtml(CRITERION_LABELS[k])}</th>
@@ -762,58 +593,75 @@ function renderEvaluationTables(evalData) {
   }).join("");
 }
 
+function renderDefenseCards() {
+  const wrap = document.getElementById("defense-cards");
+  const stressMap = { "FAIL-001": "STRESS-19", "FAIL-002": "STRESS-20", "FAIL-003": "STRESS-21" };
+  wrap.innerHTML = documentedFailures
+    .map(
+      (f) => `
+      <div class="clean-list-row">
+        <div class="min-w-0">
+          <div class="mono small muted">${escapeHtml(f.nota_id)} · Real: ${escapeHtml(f.etiqueta_real)} · Asistente: ${escapeHtml(f.resultado_display)}</div>
+          <div style="font-weight:500;margin:2px 0">${escapeHtml(f.categoria_adversaria || f.nota_id)}</div>
+          <div class="small muted">${escapeHtml(f.descripcion_adversaria || "")}</div>
+        </div>
+        <button type="button" class="btn-secondary small btn-inspect-fail" data-stress-id="${escapeHtml(stressMap[f.nota_id] || "STRESS-19")}">Abrir caso</button>
+      </div>
+    `
+    )
+    .join("");
+
+  wrap.querySelectorAll(".btn-inspect-fail").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      switchTab("console");
+      setDataset("estres");
+      setFilter("todas");
+      const found = stressNotes.find((x) => x.nota_id === btn.getAttribute("data-stress-id"));
+      if (found) selectNote(found);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+}
+
 function renderMissingCriteriaTable(missingData) {
   const tbody = document.getElementById("tbody-missing");
   const chips = document.getElementById("missing-summary-chips");
-  const tabCount = document.getElementById("count-tab-science");
-  if (!tbody) return;
-
   const rows = (missingData && missingData.notas) || [];
-  if (tabCount) tabCount.textContent = String(rows.length);
 
   if (chips && missingData && missingData.resumen_por_criterio) {
-    chips.innerHTML = Object.entries(missingData.resumen_por_criterio)
+    chips.textContent = Object.entries(missingData.resumen_por_criterio)
       .filter(([, count]) => count > 0)
-      .map(([k, count]) => `<span class="tag tag-amber mono">${escapeHtml(k)}: ${count}</span>`)
-      .join("");
+      .map(([k, count]) => `${k}: ${count}`)
+      .join(" · ");
   }
 
-  if (rows.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="5" class="muted small">Sin criterios pendientes por verificar.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML = rows
-    .map((item) => {
-      const missingStr = item.criterios_sin_verificar.map((c) => c.nombre).join(", ");
-      return `
-        <tr>
-          <th scope="row" class="mono">${escapeHtml(item.nota_id)} · ${escapeHtml(item.paciente_id)}</th>
-          <td class="mono">${escapeHtml(item.medico_id)}</td>
-          <td><span class="${outcomeTagClass(item.resultado)}">${escapeHtml(item.resultado_display)}</span></td>
-          <td>${escapeHtml(missingStr)}</td>
-          <td class="num">
-            <div class="inline-actions" style="justify-content:flex-end">
-              <button type="button" class="btn-ghost small btn-copy-req" data-req="${escapeHtml(item.accion_sugerida)}">Copiar solicitud</button>
-              <button type="button" class="btn-secondary small btn-open-missing" data-note-id="${escapeHtml(item.nota_id)}">Abrir nota</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    })
-    .join("");
+  tbody.innerHTML =
+    rows.length === 0
+      ? '<tr><td colspan="5" class="muted small">Sin criterios pendientes</td></tr>'
+      : rows
+          .map((item) => {
+            const missingStr = item.criterios_sin_verificar.map((c) => c.nombre).join(", ");
+            return `
+              <tr>
+                <th scope="row" class="mono">${escapeHtml(item.nota_id)} · ${escapeHtml(item.paciente_id)}</th>
+                <td class="mono">${escapeHtml(item.medico_id)}</td>
+                <td><span class="${outcomeDotClass(item.resultado)}" style="margin-right:6px" aria-hidden="true"></span>${escapeHtml(item.resultado_display)}</td>
+                <td>${escapeHtml(missingStr)}</td>
+                <td class="num">
+                  <button type="button" class="quiet-btn btn-copy-req" data-req="${escapeHtml(item.accion_sugerida)}">Copiar</button>
+                  <button type="button" class="btn-secondary small btn-open-missing" data-note-id="${escapeHtml(item.nota_id)}">Abrir</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
 
   tbody.querySelectorAll(".btn-copy-req").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      copyText(btn.getAttribute("data-req"), btn, "Copiar solicitud");
-    });
+    btn.addEventListener("click", () => copyText(btn.getAttribute("data-req"), btn, "Copiar"));
   });
-
   tbody.querySelectorAll(".btn-open-missing").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const noteId = btn.getAttribute("data-note-id");
-      const found = allNotes.find((x) => x.nota_id === noteId);
+      const found = allNotes.find((x) => x.nota_id === btn.getAttribute("data-note-id"));
       if (found) {
         switchTab("console");
         setDataset("oficiales");
@@ -827,27 +675,24 @@ function renderMissingCriteriaTable(missingData) {
 
 function renderDoctorHistory(historyData) {
   const tbody = document.getElementById("tbody-history");
-  if (!tbody) return;
   const rows = (historyData && historyData.registros) || [];
-  if (rows.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="4" class="muted small">Aún no se registran decisiones médicas. En la pestaña «1. Consola del Médico» puede marcar visto, aceptar evaluar o descartar un aviso.</td></tr>';
-    return;
-  }
-  tbody.innerHTML = rows
-    .slice()
-    .reverse()
-    .map(
-      (r) => `
-      <tr>
-        <th scope="row" class="mono">${escapeHtml(r.nota_id)} · ${escapeHtml(r.paciente_id)}</th>
-        <td class="mono">${escapeHtml(r.medico_id)}</td>
-        <td><span class="tag tag-neutral">${escapeHtml(r.estado)}</span></td>
-        <td class="num">${escapeHtml(String(r.timestamp_utc || "").slice(0, 19).replace("T", " "))}</td>
-      </tr>
-    `
-    )
-    .join("");
+  tbody.innerHTML =
+    rows.length === 0
+      ? '<tr><td colspan="4" class="muted small">Sin decisiones registradas aún</td></tr>'
+      : rows
+          .slice()
+          .reverse()
+          .map(
+            (r) => `
+          <tr>
+            <th scope="row" class="mono">${escapeHtml(r.nota_id)} · ${escapeHtml(r.paciente_id)}</th>
+            <td class="mono">${escapeHtml(r.medico_id)}</td>
+            <td>${escapeHtml(r.estado)}</td>
+            <td class="num">${escapeHtml(String(r.timestamp_utc || "").slice(0, 19).replace("T", " "))}</td>
+          </tr>
+        `
+          )
+          .join("");
 }
 
 async function refreshDoctorHistory() {
@@ -860,13 +705,62 @@ async function refreshDoctorHistory() {
 }
 
 // =========================================================================
-// Vista 3: Sandbox Interactivo
+// Vista 3: Nota libre (conmutador Vista clínica | JSON)
 // =========================================================================
+function updateSandboxMode(mode) {
+  sandboxMode = mode;
+  document.getElementById("btn-sb-view-clinical").classList.toggle("active", mode === "clinical");
+  document.getElementById("btn-sb-view-clinical").setAttribute("aria-pressed", String(mode === "clinical"));
+  document.getElementById("btn-sb-view-json").classList.toggle("active", mode === "json");
+  document.getElementById("btn-sb-view-json").setAttribute("aria-pressed", String(mode === "json"));
+  if (!lastSandboxResult) return;
+  document.getElementById("sandbox-clinical-view").hidden = mode !== "clinical";
+  document.getElementById("sandbox-json-view").hidden = mode !== "json";
+}
+
+function renderSandboxResult(data) {
+  document.getElementById("sandbox-empty").hidden = true;
+  document.getElementById("btn-copy-sandbox-json").hidden = false;
+
+  const clinEl = document.getElementById("sandbox-clinical-view");
+  const critRows = CRITERION_ORDER.map((k) => {
+    const c = data.criterios[k];
+    const quote = c.cita ? ` «${escapeHtml(c.cita)}»` : "";
+    return `
+      <div class="clean-list-row" style="padding:8px 0">
+        <div>
+          <span class="${criterionDotClass(c.tipo, c.estado)}" style="margin-right:8px" aria-hidden="true"></span>
+          <span style="font-weight:500">${escapeHtml(CRITERION_LABELS[k])}</span>
+          <span class="small muted">${quote}</span>
+        </div>
+        <span class="small muted">${escapeHtml(c.etiqueta_humana)}</span>
+      </div>
+    `;
+  }).join("");
+
+  clinEl.innerHTML = `
+    <div class="inline-actions" style="margin-bottom:12px">
+      <span class="${verdictPillClass(data.resultado)}"><span class="${outcomeDotClass(data.resultado)}" aria-hidden="true"></span>${escapeHtml(data.resultado_display)}</span>
+      <span class="mono small muted">CIE-10 ${escapeHtml(data.cie10_codigo || "N/A")}</span>
+      <span class="mono small muted">PII ocultado: ${data.pii_resumen.total_entidades}</span>
+    </div>
+    <div id="sandbox-remediation" class="remediation-stack" style="margin-bottom:12px" hidden></div>
+    <div class="clinical-prose" style="margin-bottom:16px">${renderSanitizedTextWithHighlight(data, null)}</div>
+    <p class="alert-copy" style="padding:12px 0;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);margin-bottom:12px">
+      <strong style="font-weight:500;color:var(--text-primary)">Aviso (${data.aviso_medico.conteo_palabras}/60 palabras):</strong> ${escapeHtml(data.aviso_medico.texto)}
+    </p>
+    <div class="clean-list">${critRows}</div>
+  `;
+
+  renderRemediationPanel(document.getElementById("sandbox-remediation"), data, "sandbox");
+  document.getElementById("sandbox-json-view").textContent = JSON.stringify(data, null, 2);
+  updateSandboxMode(sandboxMode);
+}
+
 function setupSandbox() {
   document.querySelectorAll(".preset-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const key = btn.getAttribute("data-preset");
-      const p = SANDBOX_PRESETS[key];
+      const p = SANDBOX_PRESETS[btn.getAttribute("data-preset")];
       if (!p) return;
       document.getElementById("s-pac").value = p.paciente_id;
       document.getElementById("s-sex").value = p.sexo;
@@ -874,6 +768,12 @@ function setupSandbox() {
       document.getElementById("s-text").value = p.texto;
       document.getElementById("s-error").hidden = true;
     });
+  });
+
+  document.getElementById("btn-sb-view-clinical").addEventListener("click", () => updateSandboxMode("clinical"));
+  document.getElementById("btn-sb-view-json").addEventListener("click", () => updateSandboxMode("json"));
+  document.getElementById("btn-copy-sandbox-json").addEventListener("click", (e) => {
+    if (lastSandboxResult) copyText(JSON.stringify(lastSandboxResult, null, 2), e.currentTarget, "Copiar JSON");
   });
 
   const form = document.getElementById("sandbox-form");
@@ -886,15 +786,13 @@ function setupSandbox() {
     const texto = document.getElementById("s-text").value;
     if (!texto.trim()) {
       errEl.hidden = false;
-      errEl.textContent = "Ingrese el texto de una nota clínica antes de ejecutar el tamizaje.";
+      errEl.textContent = "Ingrese el texto de una nota clínica";
       document.getElementById("s-text").focus();
       return;
     }
     errEl.hidden = true;
     submitBtn.disabled = true;
-    submitBtn.textContent = "Evaluando nota…";
-    latEl.textContent = "";
-
+    submitBtn.textContent = "Evaluando…";
     const t0 = performance.now();
     try {
       const resp = await fetch("/api/evaluar-nota", {
@@ -908,92 +806,51 @@ function setupSandbox() {
           motor: "local",
         }),
       });
-      const elapsed = (performance.now() - t0).toFixed(1);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}: no fue posible evaluar la nota.`);
-      const data = await resp.json();
-      lastSandboxResult = data;
-      latEl.textContent = `HTTP 200 OK · ${elapsed} ms`;
-      renderSandboxResult(data);
+      const ms = (performance.now() - t0).toFixed(1);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      lastSandboxResult = await resp.json();
+      latEl.textContent = `200 OK · ${ms} ms`;
+      renderSandboxResult(lastSandboxResult);
     } catch (err) {
       errEl.hidden = false;
       errEl.textContent = err.message;
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Ejecutar tamizaje vía POST /api/evaluar-nota";
+      submitBtn.textContent = "Evaluar nota";
     }
   });
-
-  document.getElementById("btn-copy-sandbox-json").addEventListener("click", (e) => {
-    if (lastSandboxResult) {
-      copyText(JSON.stringify(lastSandboxResult, null, 2), e.currentTarget, "Copiar JSON");
-    }
-  });
-}
-
-function renderSandboxResult(data) {
-  const outWrap = document.getElementById("sandbox-output");
-  const card = document.getElementById("sandbox-clinical-card");
-  outWrap.hidden = false;
-
-  const critRows = CRITERION_ORDER.map((k) => {
-    const c = data.criterios[k];
-    const quote = c.cita ? `<span class="mono small muted"> «${escapeHtml(c.cita)}»</span>` : "";
-    return `
-      <div class="criterion-item" style="cursor:default">
-        <div class="criterion-top">
-          <span class="criterion-name">${escapeHtml(CRITERION_LABELS[k])}</span>
-          <span class="${criterionTagClass(c.tipo, c.estado)}">${escapeHtml(c.etiqueta_humana)}</span>
-        </div>
-        <div class="criterion-just">${escapeHtml(c.justificacion)}${quote}</div>
-      </div>
-    `;
-  }).join("");
-
-  card.innerHTML = `
-    <div class="card-head">
-      <h3 class="panel-title">Resultado clínico estructurado</h3>
-      <div class="badge-cluster">
-        <span class="${outcomeTagClass(data.resultado)}">${escapeHtml(data.resultado_display)}</span>
-        <span class="tag tag-neutral mono">CIE-10 ${escapeHtml(data.cie10_codigo || "N/A")}</span>
-        <span class="tag tag-blue">PII ocultado: ${data.pii_resumen.total_entidades}</span>
-        ${data.tiene_alerta_fallo ? '<span class="tag tag-violet">Alerta violeta</span>' : ""}
-      </div>
-    </div>
-    <div id="sandbox-remediation" class="remediation-panel" hidden></div>
-    <div class="note-body" style="margin-bottom:12px">${renderSanitizedTextWithHighlight(data, null)}</div>
-    <p class="alert-text"><strong>Aviso (${data.aviso_medico.conteo_palabras} / 60 palabras):</strong> ${escapeHtml(data.aviso_medico.texto)}</p>
-    <div class="panel-surface">${critRows}</div>
-  `;
-
-  renderRemediationPanel(document.getElementById("sandbox-remediation"), data, "sandbox");
-  document.getElementById("sandbox-json-code").textContent = JSON.stringify(data, null, 2);
 }
 
 // =========================================================================
-// Vista 4: Cómo funciona la API y Explorador REST en Vivo
+// Vista 4: API (conmutador Respuesta JSON | cURL)
 // =========================================================================
 function renderPipelineStage(stageKey) {
-  const stage = PIPELINE_STAGES[stageKey];
-  if (!stage) return;
-  document.querySelectorAll(".pipe-node").forEach((n) => {
-    const active = n.getAttribute("data-stage") === stageKey;
-    n.classList.toggle("active", active);
-    n.setAttribute("aria-pressed", String(active));
+  const s = PIPELINE_STAGES[stageKey];
+  if (!s) return;
+  document.querySelectorAll(".pipe-btn").forEach((b) => {
+    const active = b.getAttribute("data-stage") === stageKey;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
   });
-  document.getElementById("pipeline-detail").innerHTML = `
-    <strong style="color:var(--text-primary);display:block;margin-bottom:4px">${escapeHtml(stage.title)}</strong>
-    <p class="m0" style="margin-bottom:6px">${escapeHtml(stage.body)}</p>
-    <span class="tag tag-green">${escapeHtml(stage.guarantee)}</span>
-  `;
+  document.getElementById("pipeline-detail").innerHTML =
+    `<strong style="font-weight:500;color:var(--text-primary);display:block;margin-bottom:4px">${escapeHtml(s.title)}</strong>${escapeHtml(s.body)}`;
 }
 
-function buildCurlCommand(ep, bodyText) {
+function buildCurl(ep, bodyText) {
   const origin = window.location.origin;
-  if (ep.method === "GET") {
-    return `curl -s "${origin}${ep.path}"`;
-  }
+  if (ep.method === "GET") return `curl -s "${origin}${ep.path}"`;
   const compact = (bodyText || "{}").replace(/\s+/g, " ").trim();
   return `curl -s -X POST "${origin}${ep.path}" \\\n  -H "Content-Type: application/json" \\\n  -d '${compact}'`;
+}
+
+function setApiOutputMode(mode) {
+  apiOutputMode = mode;
+  document.getElementById("btn-api-tab-resp").classList.toggle("active", mode === "resp");
+  document.getElementById("btn-api-tab-resp").setAttribute("aria-pressed", String(mode === "resp"));
+  document.getElementById("btn-api-tab-curl").classList.toggle("active", mode === "curl");
+  document.getElementById("btn-api-tab-curl").setAttribute("aria-pressed", String(mode === "curl"));
+  document.getElementById("api-resp-body").hidden = mode !== "resp";
+  document.getElementById("api-curl-preview").hidden = mode !== "curl";
 }
 
 function selectApiEndpoint(ep) {
@@ -1004,29 +861,28 @@ function selectApiEndpoint(ep) {
     b.setAttribute("aria-selected", String(active));
   });
 
-  const methodEl = document.getElementById("api-active-method");
-  methodEl.textContent = ep.method;
-  methodEl.className = `method-badge mono ${ep.method === "POST" ? "method-post" : "method-get"}`;
+  const mEl = document.getElementById("api-active-method");
+  mEl.textContent = ep.method;
+  mEl.className = `method-tag mono ${ep.method === "POST" ? "is-post" : ""}`;
   document.getElementById("api-active-path").textContent = ep.path;
   document.getElementById("api-active-desc").textContent = ep.desc;
 
-  const payloadWrap = document.getElementById("api-payload-wrap");
-  const payloadInput = document.getElementById("api-payload-input");
+  const wrap = document.getElementById("api-payload-wrap");
+  const input = document.getElementById("api-payload-input");
   if (ep.method === "POST") {
-    payloadWrap.hidden = false;
-    payloadInput.value = JSON.stringify(ep.defaultBody || {}, null, 2);
+    wrap.hidden = false;
+    input.value = JSON.stringify(ep.defaultBody || {}, null, 2);
   } else {
-    payloadWrap.hidden = true;
-    payloadInput.value = "";
+    wrap.hidden = true;
+    input.value = "";
   }
-
-  document.getElementById("api-curl-preview").textContent = buildCurlCommand(ep, payloadInput.value);
+  document.getElementById("api-curl-preview").textContent = buildCurl(ep, input.value);
 }
 
 async function executeActiveEndpoint() {
   const ep = activeEndpoint;
   const btn = document.getElementById("btn-exec-api");
-  const statusTag = document.getElementById("api-resp-status");
+  const statusEl = document.getElementById("api-resp-status");
   const timeEl = document.getElementById("api-resp-time");
   const bodyEl = document.getElementById("api-resp-body");
   const payloadInput = document.getElementById("api-payload-input");
@@ -1036,14 +892,14 @@ async function executeActiveEndpoint() {
     try {
       JSON.parse(payloadInput.value);
     } catch {
-      statusTag.className = "tag tag-red mono";
-      statusTag.textContent = "JSON inválido";
-      bodyEl.textContent = "Corrija la sintaxis del JSON en el cuerpo de la solicitud antes de ejecutar.";
+      statusEl.textContent = "JSON inválido";
+      bodyEl.textContent = "Corrija la sintaxis del JSON antes de ejecutar.";
+      setApiOutputMode("resp");
       return;
     }
     opts.headers["Content-Type"] = "application/json";
     opts.body = payloadInput.value;
-    document.getElementById("api-curl-preview").textContent = buildCurlCommand(ep, payloadInput.value);
+    document.getElementById("api-curl-preview").textContent = buildCurl(ep, payloadInput.value);
   }
 
   btn.disabled = true;
@@ -1053,26 +909,23 @@ async function executeActiveEndpoint() {
     const resp = await fetch(ep.path, opts);
     const ms = (performance.now() - t0).toFixed(1);
     const data = await resp.json();
-    statusTag.className = resp.ok ? "tag tag-green mono" : "tag tag-red mono";
-    statusTag.textContent = `HTTP ${resp.status} ${resp.ok ? "OK" : "Error"}`;
+    statusEl.textContent = `HTTP ${resp.status}`;
     timeEl.textContent = `${ms} ms`;
     bodyEl.textContent = JSON.stringify(data, null, 2);
-    if (ep.id === "decision" && resp.ok) {
-      await refreshDoctorHistory();
-    }
+    setApiOutputMode("resp");
+    if (ep.id === "decision" && resp.ok) await refreshDoctorHistory();
   } catch (err) {
-    statusTag.className = "tag tag-red mono";
-    statusTag.textContent = "Error de red";
+    statusEl.textContent = "Error";
     bodyEl.textContent = err.message;
   } finally {
     btn.disabled = false;
-    btn.textContent = "Ejecutar petición en vivo";
+    btn.textContent = "Ejecutar";
   }
 }
 
 function setupApiExplorer() {
-  document.querySelectorAll(".pipe-node").forEach((node) => {
-    node.addEventListener("click", () => renderPipelineStage(node.getAttribute("data-stage")));
+  document.querySelectorAll(".pipe-btn").forEach((b) => {
+    b.addEventListener("click", () => renderPipelineStage(b.getAttribute("data-stage")));
   });
   renderPipelineStage("privacy");
 
@@ -1081,8 +934,8 @@ function setupApiExplorer() {
     (ep) => `
       <button type="button" class="endpoint-item" data-ep-id="${escapeHtml(ep.id)}" role="option" aria-selected="false">
         <div class="endpoint-item-top">
-          <span class="method-badge mono ${ep.method === "POST" ? "method-post" : "method-get"}">${ep.method}</span>
-          <span class="mono small" style="font-weight:500;word-break:break-all">${escapeHtml(ep.path)}</span>
+          <span class="method-tag mono ${ep.method === "POST" ? "is-post" : ""}">${ep.method}</span>
+          <span class="mono small" style="word-break:break-all">${escapeHtml(ep.path)}</span>
         </div>
         <span class="small muted">${escapeHtml(ep.desc)}</span>
       </button>
@@ -1097,26 +950,28 @@ function setupApiExplorer() {
   });
 
   document.getElementById("api-payload-input").addEventListener("input", (e) => {
-    document.getElementById("api-curl-preview").textContent = buildCurlCommand(activeEndpoint, e.target.value);
+    document.getElementById("api-curl-preview").textContent = buildCurl(activeEndpoint, e.target.value);
   });
 
   document.getElementById("btn-exec-api").addEventListener("click", executeActiveEndpoint);
-  document.getElementById("btn-copy-curl").addEventListener("click", (e) => {
-    copyText(document.getElementById("api-curl-preview").textContent, e.currentTarget, "Copiar cURL");
-  });
-  document.getElementById("btn-copy-api-resp").addEventListener("click", (e) => {
-    copyText(document.getElementById("api-resp-body").textContent, e.currentTarget, "Copiar respuesta");
+  document.getElementById("btn-api-tab-resp").addEventListener("click", () => setApiOutputMode("resp"));
+  document.getElementById("btn-api-tab-curl").addEventListener("click", () => setApiOutputMode("curl"));
+  document.getElementById("btn-copy-api-active").addEventListener("click", (e) => {
+    const txt =
+      apiOutputMode === "curl"
+        ? document.getElementById("api-curl-preview").textContent
+        : document.getElementById("api-resp-body").textContent;
+    copyText(txt, e.currentTarget, "Copiar");
   });
 
   selectApiEndpoint(API_ENDPOINTS[0]);
 }
 
 // =========================================================================
-// Inicialización general y accesos rápidos
+// Carga e interacciones globales
 // =========================================================================
 function populateDoctorFilter(notes) {
   const select = document.getElementById("doctor-filter");
-  if (!select) return;
   const doctors = Array.from(new Set(notes.map((n) => n.medico_id).filter(Boolean))).sort();
   select.innerHTML =
     '<option value="">Todos los médicos</option>' +
@@ -1125,7 +980,6 @@ function populateDoctorFilter(notes) {
 
 async function loadAllData() {
   const errEl = document.getElementById("global-error");
-  const errText = document.getElementById("global-error-text");
   errEl.hidden = true;
   try {
     const [notasRes, advRes, stressRes, failRes, evalRes, missingRes, histRes] = await Promise.all([
@@ -1137,9 +991,7 @@ async function loadAllData() {
       fetch("/api/datos-faltantes"),
       fetch("/api/alertas/historial"),
     ]);
-    if (!notasRes.ok || !evalRes.ok) {
-      throw new Error("No fue posible conectar con el servicio FastAPI de EST-01.");
-    }
+    if (!notasRes.ok || !evalRes.ok) throw new Error("Sin conexión con el servicio FastAPI");
     const [notasData, advData, stressData, failData, evalData, missingData, histData] =
       await Promise.all([
         notasRes.json(),
@@ -1157,7 +1009,6 @@ async function loadAllData() {
     documentedFailures = failData.notas || [];
 
     populateDoctorFilter(allNotes);
-    updateFilterCounts();
     renderEvaluationTables(evalData);
     renderDefenseCards();
     renderMissingCriteriaTable(missingData);
@@ -1166,7 +1017,7 @@ async function loadAllData() {
     if (allNotes.length > 0) selectNote(allNotes[0]);
   } catch (err) {
     errEl.hidden = false;
-    errText.textContent = `Error al cargar datos del backend: ${err.message}`;
+    document.getElementById("global-error-text").textContent = err.message;
   }
 }
 
@@ -1175,27 +1026,19 @@ function setupInteractions() {
   setupSandbox();
   setupApiExplorer();
 
-  // Botones de cabecera
   document.getElementById("btn-go-sandbox").addEventListener("click", () => switchTab("sandbox"));
-  document.getElementById("btn-api-status").addEventListener("click", () => {
-    switchTab("api");
-    selectApiEndpoint(API_ENDPOINTS[0]);
-    executeActiveEndpoint();
-  });
   document.getElementById("btn-retry-init").addEventListener("click", loadAllData);
 
-  // Guía rápida desplegable
   const toggleGuide = document.getElementById("btn-toggle-guide");
-  const guideBody = document.getElementById("guide-body");
+  const guideDrawer = document.getElementById("guide-drawer");
   toggleGuide.addEventListener("click", () => {
-    const hidden = !guideBody.hidden;
-    guideBody.hidden = hidden;
-    toggleGuide.setAttribute("aria-expanded", String(!hidden));
-    toggleGuide.textContent = hidden ? "Mostrar guía" : "Ocultar guía";
+    const open = guideDrawer.hidden;
+    guideDrawer.hidden = !open;
+    toggleGuide.setAttribute("aria-expanded", String(open));
+    toggleGuide.textContent = open ? "Ocultar" : "Cómo funciona";
   });
 
-  // Leyenda de 5 colores clicable -> aplica filtro real
-  document.querySelectorAll(".legend-btn").forEach((btn) => {
+  document.querySelectorAll(".legend-item").forEach((btn) => {
     btn.addEventListener("click", () => {
       const action = btn.getAttribute("data-legend-action");
       switchTab("console");
@@ -1209,22 +1052,20 @@ function setupInteractions() {
     });
   });
 
-  // 4 KPIs clicables
-  document.querySelectorAll(".kpi-card").forEach((card) => {
-    card.addEventListener("click", () => {
-      const action = card.getAttribute("data-kpi-action");
-      if (action === "science-models") {
-        switchTab("science");
-      } else if (action === "filter-pii") {
+  document.querySelectorAll(".metric-cell").forEach((cell) => {
+    cell.addEventListener("click", () => {
+      const act = cell.getAttribute("data-kpi-action");
+      if (act === "science-models") switchTab("science");
+      else if (act === "filter-pii") {
         switchTab("console");
         setDataset("oficiales");
         setFilter("pii");
-      } else if (action === "highlight-quote") {
+      } else if (act === "highlight-quote") {
         switchTab("console");
         if (selectedNote) {
-          const firstQuoted = CRITERION_ORDER.find((k) => selectedNote.criterios[k]?.cita);
-          if (firstQuoted) {
-            activeCriterionKey = firstQuoted;
+          const first = CRITERION_ORDER.find((k) => selectedNote.criterios[k]?.cita);
+          if (first) {
+            activeCriterionKey = first;
             renderDetail(selectedNote);
           }
         }
@@ -1232,18 +1073,15 @@ function setupInteractions() {
     });
   });
 
-  // Datasets y filtros de Vista 1
-  document.querySelectorAll(".dataset-btn").forEach((btn) => {
+  document.querySelectorAll(".seg-btn[data-dataset]").forEach((btn) => {
     btn.addEventListener("click", () => setDataset(btn.getAttribute("data-dataset")));
   });
-
-  document.querySelectorAll(".filter-chip").forEach((btn) => {
+  document.querySelectorAll(".filter-link").forEach((btn) => {
     btn.addEventListener("click", () => setFilter(btn.getAttribute("data-filter")));
   });
 
   document.getElementById("doctor-filter").addEventListener("change", (e) => {
     selectedDoctor = e.target.value;
-    updateFilterCounts();
     const filtered = getFilteredNotes();
     renderNoteList();
     if (filtered.length > 0) selectNote(filtered[0]);
@@ -1251,18 +1089,13 @@ function setupInteractions() {
 
   document.getElementById("search-input").addEventListener("input", (e) => {
     searchQuery = e.target.value.trim();
-    updateFilterCounts();
     const filtered = getFilteredNotes();
     renderNoteList();
     if (filtered.length > 0) selectNote(filtered[0]);
   });
 
-  // Atajo '/' para enfocar búsqueda + flechas ↑/↓ en lista de notas
   document.addEventListener("keydown", (e) => {
-    if (
-      e.key === "/" &&
-      !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)
-    ) {
+    if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
       e.preventDefault();
       switchTab("console");
       document.getElementById("search-input").focus();
@@ -1274,30 +1107,22 @@ function setupInteractions() {
     const filtered = getFilteredNotes();
     if (filtered.length === 0) return;
     e.preventDefault();
-    const curIdx = selectedNote
-      ? filtered.findIndex((x) => x.nota_id === selectedNote.nota_id)
-      : -1;
-    const nextIdx =
-      e.key === "ArrowDown"
-        ? (curIdx + 1) % filtered.length
-        : (curIdx - 1 + filtered.length) % filtered.length;
-    selectNote(filtered[nextIdx]);
+    const idx = selectedNote ? filtered.findIndex((x) => x.nota_id === selectedNote.nota_id) : -1;
+    const next = e.key === "ArrowDown" ? (idx + 1) % filtered.length : (idx - 1 + filtered.length) % filtered.length;
+    selectNote(filtered[next]);
   });
 
-  // Visor inline JSON de nota
   const jsonDrawer = document.getElementById("note-json-drawer");
   const jsonToggle = document.getElementById("btn-toggle-json");
   jsonToggle.addEventListener("click", () => {
     const open = jsonDrawer.hidden;
     jsonDrawer.hidden = !open;
     jsonToggle.setAttribute("aria-expanded", String(open));
-    jsonToggle.textContent = open ? "{ } Ocultar JSON" : "{ } Ver JSON";
+    jsonToggle.textContent = open ? "Ocultar JSON" : "JSON";
   });
 
   document.getElementById("btn-copy-note-json").addEventListener("click", (e) => {
-    if (selectedNote) {
-      copyText(JSON.stringify(selectedNote, null, 2), e.currentTarget, "Copiar JSON");
-    }
+    if (selectedNote) copyText(JSON.stringify(selectedNote, null, 2), e.currentTarget, "Copiar");
   });
 
   document.getElementById("btn-open-note-in-api").addEventListener("click", () => {
@@ -1316,14 +1141,13 @@ function setupInteractions() {
         null,
         2
       );
-      document.getElementById("api-curl-preview").textContent = buildCurlCommand(
+      document.getElementById("api-curl-preview").textContent = buildCurl(
         ep,
         document.getElementById("api-payload-input").value
       );
     }
   });
 
-  // Decisiones médicas R7
   document.querySelectorAll(".decision-buttons button").forEach((btn) => {
     btn.addEventListener("click", () => submitDoctorDecision(btn.getAttribute("data-decision")));
   });
