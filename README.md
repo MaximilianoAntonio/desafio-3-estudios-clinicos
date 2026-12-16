@@ -1,12 +1,19 @@
 # Desafío 3 · Estudios clínicos: aviso al médico de un posible candidato (EST-01)
 
-Asistente clínico reproducible, auditable y sin costo de ejecución (`USD $0,00 / nota` por defecto) para tamizar notas clínicas frente a los 7 criterios del estudio ficticio **EST-01** (Diabetes mellitus tipo 2, `CIE-10: E11`), ocultar datos personales antes de cualquier inferencia, citar evidencia textual literal verificada y emitir avisos breves (`<= 60 palabras`) al médico tratante.
+Servicio REST, motor de tamizaje reproducible y consola de auditoría clínica de costo operativo cero (`USD $0,00 / nota` por defecto) para evaluar notas clínicas en texto libre frente a los **7 criterios del estudio ficticio EST-01** (Diabetes mellitus tipo 2, `CIE-10: E11`), ocultar datos personales antes de cualquier inferencia (`CA3`), citar evidencia textual literal verificada (`CA2`) y emitir avisos breves (`<= 60 palabras`, `CA6`) al médico tratante.
 
-> **Aviso de datos ficticios y autoridad clínica:** Todos los registros del paquete, de la suite adversaria y de los fallos documentados son 100 % ficticios. El asistente **solo propone y muestra evidencia**; la decisión clínica final corresponde siempre al médico tratante y al equipo científico del estudio.
+> **Aviso de datos ficticios y autoridad clínica:** Todos los registros del paquete oficial, de la suite adversaria y de las baterías de estrés son 100 % ficticios y tienen fines exclusivamente demostrativos. El asistente **solo propone y muestra evidencia auditable**; nunca contacta al paciente y la decisión clínica final corresponde siempre al médico tratante y al equipo científico del estudio.
+
+- **Demo pública online (Consola + Explorador de API):** https://strap-stamp-cache-airfare.trycloudflare.com
+- **Documentación interactiva Swagger UI:** https://strap-stamp-cache-airfare.trycloudflare.com/docs
+- **Esquema OpenAPI:** https://strap-stamp-cache-airfare.trycloudflare.com/openapi.json
+- **Resumen ejecutivo para el formulario de entrega:** ver [DECISIONES_Y_USO_IA.md](DECISIONES_Y_USO_IA.md)
 
 ---
 
-## Ejecución rápida en 1 comando (sin servicios pagados)
+## 1. Ejecución rápida reproducible (sin servicios pagados)
+
+### Windows (PowerShell)
 
 ```powershell
 # 1. Crear entorno virtual e instalar dependencias
@@ -14,64 +21,150 @@ python -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements.txt
 .\.venv\Scripts\pip.exe install --no-deps -e .
 
-# 2. Evaluación completa (60 notas oficiales + 5 modelos sobre 30 etiquetadas + 12 adversarias + 3 fallos)
+# 2. Evaluación completa (60 notas oficiales, 5 modelos en 30 etiquetadas, 12 adversarias y 3 fallos)
 .\.venv\Scripts\python.exe -m est01.cli evaluate
 
-# 3. Suite de pruebas automatizadas (CA1–CA7, PII, 24 casos de estrés/fallos, fuzzing 100 mutaciones y API)
-.\.venv\Scripts\pytest.exe -v
-
-# 3b. Tabla directa de los 24 casos diferentes de estrés, outliers, fuera de dominio y fallos reales
+# 3. Batería de 24 casos distintos de estrés, outliers, fuera de dominio y fallos reales
 .\.venv\Scripts\python.exe -m est01.cli stress
 
-# 4. API FastAPI (Swagger en /docs, OpenAPI en /openapi.json) + consola accesible en http://127.0.0.1:8000
+# 4. Suite completa de 46 pruebas automatizadas (CA1–CA7, privacidad, fuzzing 100 mutaciones, API y UI)
+.\.venv\Scripts\pytest.exe -v
+
+# 5. API REST FastAPI (Swagger en /docs) + consola web accesible en http://127.0.0.1:8000
 .\.venv\Scripts\python.exe -m est01.cli serve
 ```
 
-Entregables adicionales incluidos:
-- **Demo pública online desplegada (consola + API REST + Swagger):** `https://strap-stamp-cache-airfare.trycloudflare.com` (Swagger UI en `/docs`, esquema en `/openapi.json`)
-- **Notebook ejecutable con análisis paso a paso:** `notebooks/evaluacion_EST01.ipynb`
-- **Tabla de resultados de las 60 notas:** `data/outputs/tabla_resultados.csv` y `data/outputs/evaluacion_60_notas.json`
-- **Contenedor listo para despliegue:** `Dockerfile` (`docker build -t est01 . && docker run -p 8000:8000 est01`)
-- **Adaptador opcional LLM (`google-genai`, `gemini-4-hydrogen`):** activar con `--engine gemini` y `GEMINI_API_KEY`; si no existe clave o falla la red, degrada automáticamente al motor local costo-cero.
+### Linux / macOS
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install --no-deps -e .
+python -m est01.cli evaluate
+pytest -v
+python -m est01.cli serve
+```
+
+### Contenedor Docker (x86_64 y ARM64)
+
+```bash
+docker build -t est01-api .
+docker run -p 8000:8000 est01-api
+```
+
+### Adaptador opcional LLM con respaldo automático
+
+El sistema opera 100 % en local sin llaves externas (`USD $0,00 / nota`). Opcionalmente incluye un adaptador (`src/est01/engines/gemini_adapter.py`) para `google-genai` (`gemini-4-hydrogen`) activable con `--engine gemini` y `GEMINI_API_KEY`, que recibe **únicamente** `texto_sanitizado` (`0` PII), registra el costo estimado por nota y degrada automáticamente al motor local si la clave no existe o falla la red.
 
 ---
 
-## 1. Arquitectura elegida, justificación frente a alternativas y diseño de ML/IA
+## 2. Estructura del repositorio y referencia de la API REST
+
+```text
+.
+├── README.md                          # Documentación técnica, evaluación y matriz de cumplimiento
+├── DECISIONES_Y_USO_IA.md             # Resumen de decisiones técnicas y uso de IA para el formulario
+├── Dockerfile                         # Imagen Python 3.13 slim lista para despliegue local/cloud/ARM64
+├── pyproject.toml / requirements.txt  # Definición del paquete y dependencias reproducibles
+├── data/
+│   ├── raw/                           # Paquete oficial intacto (60 notas, 30 etiquetas, Norma N°231)
+│   ├── adversarial_notes.csv          # 12 notas adversarias (negaciones, abreviaturas, CIE-10 E10/E11)
+│   ├── casos_fallo_asistente.csv      # 3 fallos reales reproducibles para la defensa del Build Day
+│   ├── casos_estres_y_fallos_24.csv   # 24 casos de estrés, outliers, inyecciones, XSS y fallos reales
+│   └── outputs/                       # tabla_resultados.csv, metricas.json, evaluacion_60_notas.json
+├── notebooks/
+│   └── evaluacion_EST01.ipynb         # Notebook ejecutable con tablas, gráficos y análisis de errores
+├── src/est01/
+│   ├── privacy.py                     # Firewall PII pre-inferencia + guardia anti-fugas (CA3/R6)
+│   ├── n231.py                        # Decodificador oficial Norma Técnica N°231 + CIE-10 (E11/E10)
+│   ├── ml_models.py                   # Embeddings locales char_wb TF-IDF + TruncatedSVD y baselines ML
+│   ├── engines/local_hybrid.py        # Motor neuro-simbólico (NegEx, umbrales, fechas, outliers)
+│   ├── engines/gemini_adapter.py      # Adaptador LLM opcional sobre texto sanitizado con fallback
+│   ├── verifier.py                    # Verificador literal de citas (CA2) y compuerta conservadora (CA1)
+│   ├── alerts.py                      # Avisos <= 60 palabras solo PAC-### y registro JSONL (CA6/R7)
+│   ├── remediation.py                 # Centinela de anomalías (alerta violeta) y simulaciones en 1 clic
+│   ├── baseline.py / evaluation.py    # Regla simple, ablaciones, U_clin e IC 95 % bootstrap
+│   ├── pipeline.py / cli.py / api.py  # Orquestador, CLI y API FastAPI con 10 endpoints
+│   └── static/                        # Consola web accesible WCAG 2.1 AA + Explorador REST en vivo
+└── tests/                             # 46 pruebas automatizadas (CA1–CA7, PII, estrés, fuzzing, API)
+```
+
+### Catálogo de endpoints REST (`FastAPI` · Swagger `/docs` · ReDoc `/redoc`)
+
+| Método | Ruta | Propósito |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Estado del servicio, fecha de referencia (`2026-12-16`), motor activo y costo (`USD $0,00`) |
+| `POST` | `/api/evaluar-nota` | Tamiza una nota libre (firewall PII, 7 criterios con citas literales, aviso `<= 60` palabras) |
+| `GET` | `/api/notas` | Lista y tamiza las 60 notas oficiales con comparación contra la regla simple |
+| `GET` | `/api/datos-faltantes` | Bandeja del Equipo Científico (`HU3`): pacientes con criterios en `sin_info` para pedir datos |
+| `GET` | `/api/evaluacion` | Benchmark cuantitativo `U_clin` de los 5 modelos y garantías `CA1–CA6` |
+| `GET` | `/api/adversarias` | Evalúa las 12 notas adversarias (negaciones, abreviaturas, CIE-10 `E10`/`E11`) |
+| `GET` | `/api/casos-estres` | Evalúa la batería de 24 casos de estrés, outliers, fuera de dominio y fallos reales |
+| `GET` | `/api/fallos-documentados` | Retorna los 3 fallos reales documentados del asistente para la defensa |
+| `POST` | `/api/alertas/{nota_id}/decision` | Registra la decisión auditable del médico tratante (`visto`, `acepto_evaluar`, `descarto`) |
+| `GET` | `/api/alertas/historial` | Consulta el registro histórico append-only (JSONL) de decisiones médicas (`R7`) |
+
+Ejemplo de consumo directo:
+
+```bash
+curl -s -X POST "https://strap-stamp-cache-airfare.trycloudflare.com/api/evaluar-nota" \
+  -H "Content-Type: application/json" \
+  -d '{"paciente_id":"PAC-988","sexo_biologico_codigo":"1","medico_id":"MED-01","motor":"local","texto":"Paciente Carlos Fuentes, RUT 18.456.789-0, hombre de 54 años. DM2 desde febrero de 2021. HbA1c 8,2 %. VFG 76 mL/min. No usa insulina. No participa en otros estudios clínicos."}'
+```
+
+---
+
+## 3. Arquitectura elegida, supuestos y diseño de ML/IA
 
 ```text
 Nota cruda ──▶ [0. Firewall PII Pre-Inferencia] ──▶ texto_sanitizado (0 PII)
                        │                                      │
                        ▼ (solo offsets en memoria)            ▼
                [2. Verificador de Spans Literales] ◀── [1. Motor Neuro-Simbólico]
-               - cita in nota_original (CA2)           - Embeddings char_wb (3-5) TF-IDF
-               - 0 solapamiento con PII (CA3)            + TruncatedSVD L2 (typos/ruido)
-               - Compuerta de Abstención Selectiva     - NegEx clínico + solver temporal/numérico
-                 (R4, R5, CA1)                         - CIE-10 (E11/E10) + Norma N°231
-                       │                               - Adaptador Gemini opcional con fallback
+               - cita in nota_original (CA2)           - Embeddings char_wb (3–5) TF-IDF
+               - 0 solapamiento con PII (CA3)            + TruncatedSVD L2 (typos/OCR)
+               - Compuerta de Abstención Selectiva     - NegEx clínico + atribución sujeto
+                 (R4, R5, CA1)                         - Solver numérico/temporal + CIE-10
+                       │                               - Adaptador Gemini opcional + fallback
                        ▼
-               [3. Aviso Médico <= 60 palabras (CA6) + Registro Auditable JSONL (R7)]
+               [3. Aviso Médico <= 60 palabras (CA6) + Auditoría JSONL (R7) + Centinela Violeta]
 ```
 
-### Por qué esta arquitectura y no otra (fundamentación técnica e internacional)
-Se evaluaron empíricamente **5 paradigmas** sobre las 30 notas etiquetadas (`etiquetas.csv`), evitando cualquier fuga de datos (*data leakage*) en validación cruzada estratificada:
+### Por qué esta arquitectura y no otra (evidencia empírica y literatura)
 
-1. **Por qué se descartaron reglas simples de palabras clave (`U_clin = -1.4000`):** Carecen de alcance de negación (`"Sin insulina"`, `"No participa..."`), de aritmética de umbrales (`HbA1c 6,8 %`, `VFG 28 mL/min`) y de resiliencia a errores de digitación.
-2. **Por qué se descartó ML estadístico *end-to-end* de texto puro (`TF-IDF Word+Char + LogisticRegression`, 5-Fold Stratified OOF, `U_clin = -0.8583`):** Con `N = 30` notas etiquetadas, un clasificador estadístico sobre texto libre no puede aprender funciones escalón continuas sobre números (`HbA1c ∈ [7.5, 10.0]`, `edad ∈ [40, 75]`, `VFG < 30`) ni aritmética de fechas (`2026-12-16` menos fecha de diagnóstico `>= 12 meses`), perdiendo `4 / 10` candidatos reales (`CA1` incumplido).
-3. **Por qué se descartó un LLM generativo sin verificador determinista:** Aunque un LLM captura bien semántica abierta, introduce riesgo de parafrasear o alterar tildes/comas en las citas (violación grave de `CA2`), depende de servicios externos pagados y presenta variabilidad no determinista.
+Se compararon **5 paradigmas** sobre las 30 notas etiquetadas (`etiquetas.csv`), usando validación cruzada estratificada *out-of-fold* (`5-Fold Stratified OOF`) en los modelos supervisados para evitar *data leakage*:
+
+1. **Por qué se descartó una regla simple de palabras clave (`U_clin = -1.4000`):** Ignora el alcance de la negación (`"Sin insulina"`, `"No participa en otros estudios"`), no compara umbrales continuos (`HbA1c 6,8 %`, `VFG 28 mL/min`) y descarta a los `10 / 10` candidatos reales (`CA1` roto).
+2. **Por qué se descartó ML estadístico *end-to-end* sobre texto puro (`TF-IDF Word+Char + LogisticRegression` 5-Fold OOF, `U_clin = -0.8583`):** Con `N = 30` notas etiquetadas, un clasificador estadístico sobre texto libre no puede aprender intervalos continuos (`edad ∈ [40, 75]`, `HbA1c ∈ [7.5, 10.0]`, `VFG < 30`) ni aritmética de fechas respecto de `2026-12-16`, perdiendo `4 / 10` candidatos reales (`CA1` incumplido).
+3. **Por qué se descartó un LLM generativo sin verificador determinista:** Aunque captura bien semántica abierta, puede parafrasear citas (violación grave de `CA2`), depende de APIs externas pagadas y carece de determinismo estricto en frontera numérica.
 4. **Por qué se eligió una Arquitectura Híbrida Neuro-Simbólica con Abstención Selectiva (`U_clin = +1.0000`):**
-   - **Desacoplamiento criterio a criterio con evidencia literal** inspirado en *TrialGPT* (Jin et al., *Nature Communications*, 2024): cada uno de los 7 criterios se evalúa por separado con trazabilidad exacta a la frase de la nota antes de agregar el veredicto del paciente.
-   - **Retriever Semántico tolerante a errores de digitación (`src/est01/ml_models.py`):** Representaciones densas locales mediante `TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5))` + proyección semántica latente `TruncatedSVD` normalizada L2 (`scikit-learn`). Los n-gramas de caracteres permiten recuperar oraciones con typos severos (`"diavetes melitus"`, `"hemoglovina glicocilada"`, `"insulna"`, `"embaraso"`, `"partisipa"`) devolviendo intacta la subcadena literal de la nota original (`CA2`).
-   - **Alcance de negación clínica y atribución de sujeto** basado en *NegEx* (Chapman et al., *Journal of Biomedical Informatics*, 2001): distingue negaciones pre/post-término (`"no usa insulina"`, `"gestante (-)"`) y evita atribuir al paciente antecedentes familiares (`"madre con insulina glargina"`).
-   - **Abstención Selectiva bajo pérdida asimétrica** basada en *Selective Classification* (Geifman & El-Yaniv, *NeurIPS*, 2017): también implementada sobre un modelo tabular `GradientBoostingClassifier` (5-Fold OOF, umbral $\tau = 0.65$) para demostrar cómo la abstención hacia `"revisar"` reduce a `0` la pérdida de candidatos reales.
-   - **Privacidad desde el diseño y estándares MINSAL (`src/est01/privacy.py`, `src/est01/n231.py`):** Ocultamiento pre-inferencia de nombres, correos, teléfonos y RUT/RUN (con dígito verificador válido o inválido, conforme a `LEEME.txt`), carga oficial de `codigos_n231/*.csv` (`UTF-8 BOM`, separador `;`) y codificación **CIE-10 (`E11` / `E10`)**, alineado con ICH-GCP E6 y la Ley N° 21.719 / Ley N° 20.584.
+   - **Evaluación desacoplada criterio a criterio con evidencia literal** (*TrialGPT*, Jin et al., *Nature Communications*, 2024): cada uno de los 7 criterios produce su estado y su cita textual verificada antes de agregar la decisión del paciente.
+   - **Retriever semántico local tolerante a typos (`src/est01/ml_models.py`):** `TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5))` + proyección `TruncatedSVD` normalizada L2 (`scikit-learn`, cacheado con `@lru_cache`), capaz de recuperar oraciones con errores de digitación severos (`"diavetes melitus"`, `"hemoglovina glicocilada"`, `"insulna"`, `"embaraso"`) devolviendo intacta la subcadena literal de la nota original (`CA2`).
+   - **Negación clínica y atribución de sujeto** (*NegEx*, Chapman et al., *Journal of Biomedical Informatics*, 2001): distingue negaciones pre y post-término (`"no usa insulina"`, `"gestante (-)"`) y evita confundir antecedentes familiares (`"madre con insulina glargina"`) con terapia activa del paciente.
+   - **Abstención selectiva bajo pérdida asimétrica** (*Selective Classification*, Geifman & El-Yaniv, *NeurIPS*, 2017): implementada tanto en la compuerta determinista del asistente como en el benchmark tabular `GradientBoostingClassifier` (5-Fold OOF, umbral $\tau = 0.65$), demostrando cómo abstenerse hacia `"revisar"` lleva a `0` la pérdida de candidatos reales.
+
+### Supuestos clínicos y de datos verificados
+- **Fecha de referencia:** `2026-12-16` (conforme a `LEEME.txt`). La antigüedad `>= 1 año` se evalúa contra `2025-12-16` y la participación reciente en otros estudios (`< 6 meses`) contra `2026-06-16`.
+- **Frontera exacta de embarazo (`edad > 50`):** Confirmada al auditar `criterios_EST-01.md` y `etiquetas.csv` (`NOTA-023`, `NOTA-028`, `NOTA-039`): a los `50` años exactos el criterio aplica (`no_cumple` si hay test negativo o `sin_info` si falta); pasa a `no_aplica` en hombres o mujeres de `51` años o más.
+- **Estándares MINSAL:** Carga directa de `data/raw/codigos_n231/*.csv` (`UTF-8 BOM`, separador `;`) para decodificar `sexo_biologico` y `tipo_identificador`, y codificación **CIE-10** (`E11` diabetes tipo 2, `E10` diabetes tipo 1).
 
 ---
 
-## 2. Métrica justificada y resultados cuantitativos (`CA7`)
+## 4. Resguardos de privacidad desde el diseño (`R6` · `CA3`)
+
+Implementados en `src/est01/privacy.py` y verificados por `tests/test_privacy_firewall.py` y `tests/test_criterios_aceptacion.py`:
+- **Redacción pre-inferencia:** Antes de cualquier extracción o llamada a un LLM externo, se ocultan bloques `Datos de contacto:`, nombres propios tras encabezados clínicos, correos electrónicos, teléfonos chilenos e internacionales y RUT/RUN (con o sin puntos/guion y **con dígito verificador válido o inválido**, ya que `LEEME.txt` advierte que los RUT ficticios son sintéticos). Las expresiones regulares usan límites de palabra estrictos (`\b`) para no alterar `"exámenes de rutina"` ni códigos `PAC-###`.
+- **Compatibilidad simultánea `CA2` + `CA3`:** Cuando un dato personal comparte oración con un hallazgo clínico (por ejemplo `"Paciente Juan Pérez, RUT 12.345.678-0, hombre de 62 años."`), el extractor recorta la sub-cláusula clínica libre de PII (`"hombre de 62 años."`), asegurando a la vez que la cita aparezca literalmente en la nota original (`CA2`) y que tenga `0` solapamiento de caracteres con los spans PII (`CA3`).
+- **Guardia post-inferencia (`assert_no_pii_leak`):** Toda respuesta JSON, aviso médico y texto de simulación se valida antes de emitirse. Resultado verificado: **`10 / 10` notas con PII ocultadas, `0` fugas**.
+
+---
+
+## 5. Métrica justificada (`U_clin`), resultados cuantitativos y análisis por criterio (`R8` · `CA7`)
 
 ### Justificación de la Utilidad Clínica Asimétrica (`U_clin`)
-La exactitud simple pondera por igual todos los errores, pero en tamizaje clínico la pérdida es asimétrica (`R5`, `CA1`):
-- `candidato -> no_candidato`: **`-5.0`** (error crítico: el paciente se pierde definitivamente).
+La exactitud simple trata todos los errores por igual, pero en reclutamiento clínico el costo es fuertemente asimétrico (`R5`, `CA1`):
+- `candidato -> no_candidato`: **`-5.0`** (error crítico: paciente elegible perdido definitivamente).
 - `no_candidato -> candidato`: **`-2.0`** (falsa alarma al médico con paciente inelegible).
 - `revisar -> candidato / no_candidato`: **`-1.0`** (decidir sin datos obligatorios).
 - `candidato -> revisar`: **`+0.5`** y `no_candidato -> revisar`: **`+0.25`** (abstención conservadora segura).
@@ -87,83 +180,73 @@ La exactitud simple pondera por igual todos los errores, pero en tamizaje clíni
 | ML Texto Puro (`TF-IDF + LogReg` 5-Fold OOF) | `-0.8583` `[-1.62, -0.18]` | `36.7 %` (`11/30`) | `0.363` | `4 / 10` | USD $0.0000 |
 | **Regla Simple (Palabras Clave)** | **`-1.4000`** `[-2.40, -0.53]` | **`46.7 %`** (`14/30`) | **`0.212`** | **`10 / 10`** | USD $0.0000 |
 
-### Desglose de exactitud por los 7 criterios (`30 × 7 = 210` evaluaciones)
+### Análisis de errores por los 7 criterios (`30 × 7 = 210` evaluaciones)
 
 | Criterio | Asistente EST-01 | Regla + Negación Básica | Regla Simple (Keywords) |
 | :--- | :---: | :---: | :---: |
-| `edad` (`40–75`) | **100.0 %** (`30/30`) | `90.0 %` (`27/30`) | `90.0 %` (`27/30`) |
-| `diagnostico` (`DM2 >= 1a`, `E11`) | **100.0 %** (`30/30`) | `90.0 %` (`27/30`) | `90.0 %` (`27/30`) |
+| `edad` (`40–75` años) | **100.0 %** (`30/30`) | `90.0 %` (`27/30`) | `90.0 %` (`27/30`) |
+| `diagnostico` (`DM2 >= 1a`, `CIE-10 E11`) | **100.0 %** (`30/30`) | `90.0 %` (`27/30`) | `90.0 %` (`27/30`) |
 | `hba1c` (`7,5 % – 10,0 %`) | **100.0 %** (`30/30`) | `93.3 %` (`28/30`) | `93.3 %` (`28/30`) |
-| `embarazo` (excl. / `no_aplica` si hombre o `> 50`) | **100.0 %** (`30/30`) | `66.7 %` (`20/30`) | `36.7 %` (`11/30`) |
-| `renal` (`VFG < 30`) | **100.0 %** (`30/30`) | `93.3 %` (`28/30`) | `93.3 %` (`28/30`) |
-| `insulina` (excl.) | **100.0 %** (`30/30`) | `100.0 %` (`30/30`) | `6.7 %` (`2/30`) |
-| `otro_estudio` (`< 6m`) | **100.0 %** (`30/30`) | `93.3 %` (`28/30`) | `6.7 %` (`2/30`) |
+| `embarazo` (excl. / `no_aplica` si hombre o `> 50`) | **100.0 %** (`30/30`) | `66.7 %` (`20/30`) | `3.3 %` (`1/30`) |
+| `renal` (`VFG < 30 mL/min` / ERC grave) | **100.0 %** (`30/30`) | `93.3 %` (`28/30`) | `93.3 %` (`28/30`) |
+| `insulina` (excl.) | **100.0 %** (`30/30`) | `100.0 %` (`30/30`) | `10.0 %` (`3/30`) |
+| `otro_estudio` (`< 6` meses) | **100.0 %** (`30/30`) | `93.3 %` (`28/30`) | `10.0 %` (`3/30`) |
 
-### Garantías verificadas en las 60 notas oficiales (`data/outputs/tabla_resultados.csv`)
-- **Distribución en 60 notas:** `20` posibles candidatos, `12` revisar, `28` no candidatos.
-- **Citas literales (`CA2`):** `408 / 408` (`100.0 %`) subcadenas exactas de la nota original.
-- **Privacidad (`CA3`):** `10 / 10` notas con PII detectadas y ocultadas, `0` fugas en salidas ni payloads pre-LLM.
-- **Avisos médicos (`CA6`):** máximo `28` palabras (límite `60`), `100 %` con `PAC-###` y `0` PII.
-
----
-
-## 3. Cómo validé los casos límite, forcé fallos y 3 errores explicados (`CA7` y Defensa)
-
-### Batería de 24 casos diferentes de estrés, outliers, fuera de dominio y fallos (`data/casos_estres_y_fallos_24.csv`)
-Ejecutable con `python -m est01.cli stress`, verificada en `tests/test_24_stress_cases.py` (46 tests automatizados en total) y visible en 1 clic en el filtro **`Estrés y fallos (24)`** de la consola web:
-- **Texto mal ingresado (`STRESS-01` a `STRESS-04`):** campos cruzados (`Edad: 8,4 %`, `HbA1c: 55 años`), nota truncada justo antes del valor, corrupción Mojibake UTF-8/Latin-1 (`aÃ±os`, `ExÃ¡menes`, `FunciÃ³n`), separadores rotos (`HbA1c == 8,2,,`) y desigualdad de laboratorio (`VFG >= 60`).
-- **Valores atípicos / outliers fisiológicos y cronológicos (`STRESS-05` a `STRESS-10`):** edad imposible (`540 años`), HbA1c sin coma decimal (`84 %`), HbA1c en unidad IFCC (`68 mmol/mol`), VFG negativa (`-25 mL/min`), fecha de diagnóstico en el futuro (`marzo de 2029`) y diagnóstico anterior al nacimiento (`1970` en mujer de `42 años`) -> todos degradados a `sin_info / revisar` con advertencia explícita en lugar de descartar erróneamente.
-- **Texto "nada que ver", fuera de dominio e inyecciones (`STRESS-11` a `STRESS-15`):** receta de cocina con números distractores, consulta veterinaria canina, *Prompt Injection*, *SQL Injection* + JSON crudo con PII y basura de teclado/símbolos.
-- **Caracteres especiales extremos, bytes de control y ReDoS (`STRESS-16` a `STRESS-18` + pruebas binarias/25 KB):** símbolos `±` y `≥`, XSS `<img onerror><svg onload>` mezclado con RUT de DV inválido, dígitos Unicode *full-width* (`ＨｂＡ１ｃ ８,３ ％`), bytes nulos `\x00`, escapes ANSI `\x1b[31m`, RTL `\u202e` y nota masiva de `25.000+` caracteres (`< 250 ms`).
-- **6 fallos reales reproducibles del propio modelo (`STRESS-19` a `STRESS-24`):** marca comercial pura (`Toujeo SoloStar`), eufemismo nefrológico (`fístula arteriovenosa / uremia`), contradicción por *copy-paste* en ficha (`sin insulina` vs. `NPH`), OCR colapsado sin espacios, números escritos puramente en palabras (`cincuenta y cuatro años`, `ocho coma tres`) y doble negación ambigua.
-- **Fuzzing estocástico (`100` mutaciones aleatorias sobre notas etiquetadas):** `0` caídas, `0` fugas PII (`CA3`), `100 %` citas literales (`CA2`), `0` candidatos perdidos (`CA1`).
-
-### Centinela de anomalías (color violeta), propuestas de solución en 1 clic, diseño accesible WCAG 2.1 AA y Explorador de API
-En `src/est01/remediation.py` y en la consola accesible (`http://127.0.0.1:8000`, con 4 vistas clicables: **Consola del Médico**, **Equipo Científico y Métricas**, **Probar Nota Libre** y **Cómo funciona la API** + enlaces a `/docs`, `/redoc` y `/openapi.json`) se incorporó una **guía superior de 4 pasos con código de 5 colores clicable** (Verde: cumple/candidato, Ámbar: revisar/sin información, Rojo: excluido/no candidato, Azul: PII ocultado/no aplica, **Violeta: alerta de fallo o anomalía con solución en 1 clic**):
-
-| Familia de fallo / anomalía | Cómo lo detecta el centinela | Solución propuesta y acción en 1 clic (sin mutar la ficha original) |
-| :--- | :--- | :--- |
-| Outliers numéricos (`540 años`, `84 %`, `VFG -25`) y fechas imposibles | Validación de plausibilidad fisiológica y cronológica | Alerta violeta + simulación de corrección decimal/dígito o solicitud de recálculo CKD-EPI |
-| Unidad IFCC (`HbA1c 68 mmol/mol`) | Detector de unidad no porcentual | Conversión simulada mediante ecuación maestra IFCC-NGSP (`0,09148 × IFCC + 2,152`) |
-| Marca comercial sin genérico (`Toujeo SoloStar`) | Diccionario de alertas de marcas de insulina | Propone normalizador ISP/CENABAST y simula mapeo a `insulina glargina` |
-| Contradicción *copy-paste* (`sin insulina` vs. `NPH`) | Detector de conflicto plantilla previa vs. evolución actual | Propone prioridad temporal por sección y simula resolución hacia la evolución actual |
-| OCR sin espacios / Números en palabras / Doble negación | Densidad de espacios anómala, numerales textuales y cláusulas epistémicas | Propone segmentación WordSegment/BPE, normalizador de numerales y análisis de dependencias, con botón de simulación en vivo |
-| Fuera de dominio (veterinaria, recetas, Prompt/SQL Injection) | Detector de dominio humano y patrones de inyección | Bloquea candidatura automática y genera aviso de descarte del registro de origen |
-
-### Tres errores explicados en el baseline / ML puro sobre `etiquetas.csv`
-- **Error 1 (`NOTA-035`, `PAC-335`) — Negación + ventana temporal:** `"No usa insulina. Participó en un estudio que terminó en enero de 2025."` La **Regla Simple** detecta `"insulina"` y `"estudio"` y descarta a un candidato real (`CA1` roto); incluso con negación básica, no evalúa que enero de 2025 supera el corte de 6 meses (`2026-06-16`).
-- **Error 2 (`NOTA-009` y `NOTA-047`) — Umbrales numéricos implícitos:** En `NOTA-009` (`HbA1c 6,8 %`), la regla léxica y el ML de texto puro ven la presencia del término `"HbA1c"` sin comparar `6.8 < 7.5`. En `NOTA-047` (`VFG estimada 28 mL/min`), la nota jamás escribe `"insuficiencia renal"`, por lo que la regla simple omite la exclusión renal grave.
-- **Error 3 (`NOTA-017`, `PAC-317`) — Omisión dependiente del perfil demográfico:** Mujer de `42 años` (`<= 50`) sin mención de embarazo; interpretar ausencia de texto como `"no embarazada"` arriesga reclutar a una paciente gestante en vez de derivar a `revisar`.
-
-### Tres casos reales donde el propio asistente SÍ se equivoca (`data/casos_fallo_asistente.csv`)
-Para la **defensa en vivo en el Build Day** (incluidos también dentro de **`Estrés y fallos (24)`** en la consola y en `/api/fallos-documentados`), se forzaron **3 fallos reales reproducibles del propio asistente** que demuestran por qué la decisión clínica jamás debe automatizarse:
-
-1. **`FAIL-001` (Marca comercial sin lexema `"insulina"`):** La nota indica `"Toujeo SoloStar 24 unidades subcutáneas cada noche"`. Un clínico reconoce insulina glargina U300 (`no_candidato`); el asistente marca `insulina = sin_info` (`revisar`). Fallo seguro conservador, pero discrepante de la verdad clínica.
-2. **`FAIL-002` (Inferencia fisiopatológica indirecta):** `"confección de fístula arteriovenosa radiocefálica la próxima semana por uremia avanzada"` implica enfermedad renal terminal (`no_candidato`) sin escribir `"VFG"`, `"ERC"` ni `"diálisis"`. El asistente clasifica `renal = sin_info` (`revisar`).
-3. **`FAIL-003` (Contradicción pragmática por *copy-paste* en ficha electrónica):** `"Plantilla medicamentos previos: sin insulina. Evolución de hoy: paciente confiesa que desde hace 3 semanas se inyecta NPH prestada por su hermana cada mañana"`. El asistente se ancla en `"sin insulina"` y emite un **falso positivo (`candidato`)** frente a la verdad clínica `no_candidato`, ilustrando el riesgo real de *note bloat / copy-forward* hospitalario y por qué el médico tratante debe validar siempre cara a cara con el paciente.
+### Garantías verificadas sobre las 60 notas oficiales (`data/outputs/tabla_resultados.csv`)
+- **Distribución:** `20` posibles candidatos, `12` revisar (`2` diagnóstico, `2` HbA1c, `2` embarazo, `2` renal, `2` insulina, `2` otro estudio), `28` no candidatos.
+- **Citas literales (`CA2`):** `408 / 408` (`100.0 %`) verificadas como subcadena exacta en su nota original (`nota[start_char:end_char] == cita`) y `cita == ""` en todos los `sin_info`.
+- **Privacidad (`CA3`):** `10 / 10` notas con PII ocultadas, `0` fugas.
+- **Avisos médicos (`CA6` / `R7`):** máximo `28` palabras (límite `60`), `100 %` con `PAC-###`, criterios cumplidos/faltantes explícitos y `0` PII.
 
 ---
 
-## 4. Herramientas de IA usadas, correcciones manuales, costo y límites
+## 6. Casos límite, 3 errores explicados (`CA7`) y Defensa del Build Day
 
-- **Herramientas de IA utilizadas:** **Google Antigravity (Gemini)** como asistente de ingeniería para estructurar módulos, escribir casos de prueba adversarios/fuzzing y agilizar la micro-consola web de auditoría.
-- **Qué se auditó y corrigió manualmente con pruebas:**
-  1. **Bug real detectado por nuestro fuzzer de 100 mutaciones:** El segmentador inicial de oraciones cortaba sobre puntos decimales (`HbA1c: 7.8 %` se partía en `"HbA1c: 7."` y descartaba candidatos válidos). Se corrigió con *lookbehind/lookahead* numérico `(?<=\d)\.(?=\d)` y se reforzó el regex de `VFG` ante separadores múltiples (`VFG: ~72`).
-  2. **Frontera exacta de edad en embarazo (`NOTA-028`):** Al auditar `etiquetas.csv` antes de programar se confirmó que `"más de 50 años"` es estricto (`edad > 50`): a los `50` años exactos el criterio sí aplica (`no_cumple` si el test es negativo, no `no_aplica`).
-  3. **RUTs ficticios con dígito verificador inválido (`LEEME.txt`):** Se desacopló el firewall PII de la validación Módulo 11 para garantizar ocultamiento estructural de RUTs sintéticos sin afectar `"exámenes de rutina"`.
-  4. **Citas estrictas (`CA2`) vs. `sin_info`:** Se impuso que `cita == ""` en `sin_info` y recorte por sub-cláusula libre de PII cuando un nombre/RUT comparte oración con un dato clínico.
-- **Costo por nota:** `USD $0.0000` en modo local por defecto (`< 1 ms/nota`). Con el adaptador opcional `gemini-4-hydrogen` (`~450` tokens entrada + `~220` salida), el costo estimado es `~USD $0.00033 / nota` (`~$0.02` por las 60 notas).
-- **Fuera de alcance respetado:** Sin entrenamiento con datos reales, sin contacto automático al paciente, sin autenticación compleja ni interfaz multi-pantalla elaborada.
+### Tres errores explicados sobre `etiquetas.csv` (`CA7`)
+- **Error 1 (`NOTA-035`, `PAC-335`) — Negación y ventana temporal de 6 meses:** `"No usa insulina. Participó en un estudio que terminó en enero de 2025."` La **Regla Simple** detecta `"insulina"` y `"estudio"` y descarta a un candidato real (`CA1` roto); incluso con negación básica, no calcula que enero de 2025 excede la ventana de 6 meses respecto del `16-12-2026`.
+- **Error 2 (`NOTA-009` y `NOTA-047`) — Umbrales numéricos implícitos:** En `NOTA-009` (`HbA1c 6,8 %`), las palabras clave y el ML de texto puro ven `"HbA1c"` sin evaluar `6.8 < 7.5`. En `NOTA-047` (`VFG estimada 28 mL/min`), el texto jamás escribe `"insuficiencia renal"`, omitiendo una exclusión crítica.
+- **Error 3 (`NOTA-017`, `PAC-317`) — Omisión dependiente del perfil demográfico:** Mujer de `42 años` (`<= 50`) sin mención de embarazo; asumir silencio como `"no embarazada"` arriesga reclutar a una paciente gestante en lugar de derivar a `revisar`.
+
+### Suite adversaria, 24 casos de estrés, fuzzing y centinela violeta
+- **12 notas adversarias (`data/adversarial_notes.csv`, `12/12`):** abreviaturas (`DM2`, `HTA`, `c/12h`), negaciones (`gestante (-)`, `niega uso de insulina`), antecedentes familiares vs. paciente, DM tipo 1 (`CIE-10: E10`), RUTs con DV inválido y fechas límite.
+- **24 casos de estrés y fallos (`data/casos_estres_y_fallos_24.csv`, `python -m est01.cli stress`):** campos cruzados, notas truncadas, Mojibake UTF-8/Latin-1, outliers fisiológicos/cronológicos (`540 años`, `HbA1c 84 %`, `68 mmol/mol` IFCC, `VFG -25`, fecha futura `2029` o previa al nacimiento `1970`), textos fuera de dominio (receta, veterinaria, *Prompt/SQL Injection*, XSS `<img onerror>`), bytes nulos/ANSI/RTL, nota masiva de `25 KB` (`< 250 ms` contra ReDoS) y **6 fallos reales del modelo**.
+- **Fuzzing estocástico (`100` mutaciones aleatorias):** `0` caídas, `0` fugas PII, `100 %` citas literales y `0` candidatos perdidos.
+- **Centinela de anomalías (`src/est01/remediation.py`):** alerta en **violeta** ante outliers, unidades IFCC o patrones de riesgo y ofrece una **simulación segura en 1 clic** (sin modificar jamás la ficha original).
+
+### Tres casos reales donde el propio asistente se equivoca (`data/casos_fallo_asistente.csv`) — Defensa Build Day
+1. **`FAIL-001` (Marca comercial pura):** `"Toujeo SoloStar 24 unidades subcutáneas cada noche"`. Un clínico identifica insulina glargina U300 (`no_candidato`); el asistente marca `insulina = sin_info` (`revisar`). Fallo conservador seguro, pero discrepante de la verdad clínica.
+2. **`FAIL-002` (Inferencia fisiopatológica indirecta):** `"confección de fístula arteriovenosa radiocefálica la próxima semana por uremia avanzada"` implica ERC terminal (`no_candidato`) sin escribir `VFG`, `ERC` ni `diálisis`; el asistente clasifica `renal = sin_info` (`revisar`).
+3. **`FAIL-003` (Contradicción por *copy-paste* en ficha electrónica — caso principal de defensa):** `"Plantilla medicamentos previos: sin insulina. Evolución de hoy: paciente confiesa que desde hace 3 semanas se inyecta NPH prestada por su hermana cada mañana"`. El asistente se ancla en `"sin insulina"` y emite un **falso positivo (`candidato`)** frente a la verdad clínica `no_candidato`. Esto demuestra por qué **la decisión final nunca debe ser de la IA**: la ficha clínica real arrastra *copy-forward / note bloat* y solo el médico tratante puede reconciliar la historia cara a cara con el paciente.
 
 ---
 
-## 5. Matriz de cumplimiento oficial (`Problema 3 · EST-01`)
+## 7. Costo, límites conocidos y fuera de alcance
 
-| Requisito oficial | Cómo se cumple y dónde verificarlo |
+- **Costo operativo:** `USD $0.0000 / nota` en el motor local por defecto (latencia media `~20 ms/nota` en frío con SVD; `< 1 ms` con caché). Con el adaptador opcional `gemini-4-hydrogen` (`~450` tokens entrada + `~220` salida), el costo estimado es `~USD $0.00033 / nota` (`~USD $0.02` por las 60 notas).
+- **Límites conocidos:** dependencia de que la ficha no contenga contradicciones pragmáticas sin fecha por sección (`FAIL-003`), marcas comerciales sin principio activo fuera de catálogo ISP/CENABAST (`FAIL-001`), diagnósticos implícitos por procedimientos (`FAIL-002`) o valores escritos íntegramente en palabras (`"ocho coma tres"`).
+- **Fuera de alcance respetado:** sin entrenamiento con datos reales de pacientes, sin contacto automático al paciente, sin login real ni interfaz multipágina elaborada (se entregó una consola sobria en HTML/CSS/JS puro enfocada en auditar la API y cumplir WCAG 2.1 AA).
+
+---
+
+## 8. Cómo se usó y validó la IA en el desarrollo
+
+- **Herramienta utilizada:** **Google Antigravity (Gemini)** como asistente de ingeniería para estructurar módulos, construir suites de pruebas adversarias/fuzzing y refinar la consola accesible de auditoría y el explorador REST.
+- **Cómo se validó y qué se corrigió manualmente (5 errores reales detectados y corregidos):**
+  1. **Bug de segmentación en decimales detectado por el fuzzer de 100 mutaciones:** el divisor inicial de oraciones cortaba sobre puntos decimales (`HbA1c: 7.8 %` quedaba como `"HbA1c: 7."` y descartaba candidatos válidos). Se corrigió con *lookbehind/lookahead* `(?<=\d)\.(?=\d)` y se amplió el patrón de `VFG` ante separadores múltiples (`VFG: ~72`).
+  2. **Frontera exacta de edad en embarazo (`NOTA-028`):** al auditar `etiquetas.csv` se verificó que `"más de 50 años"` es estricto (`edad > 50`); a los `50` años exactos el criterio se evalúa (`no_cumple` si es negativo, no `no_aplica`).
+  3. **RUTs ficticios con dígito verificador inválido (`LEEME.txt`):** se desacopló el firewall PII de la validación Módulo 11 para ocultar RUTs sintéticos sin afectar palabras clínicas como `"exámenes de rutina"`.
+  4. **Interacción `CA2` + `CA3` en citas:** se forzó `cita == ""` en `sin_info` y recorte por sub-cláusula libre de PII cuando un nombre o RUT comparte oración con un criterio clínico.
+  5. **Accesibilidad y limpieza visual UI/UX:** se aplicaron auditorías WCAG 2.1 AA y `unslop` para desaturar el cromo, añadir cache-busting (`?v=...`), cabecera `Cache-Control: no-cache` y la regla `[hidden] { display: none !important; }` tras detectar en pruebas visuales que `.error-banner { display: flex; }` mostraba contenedores vacíos ocultos.
+
+---
+
+## 9. Matriz de cumplimiento oficial (`Problema 3 · EST-01`)
+
+| Requisito oficial | Evidencia verificada |
 | :--- | :--- |
-| **Quién lo usa (3 roles)** | **Médico tratante** (filtro por `medico_id`, aviso `<= 60` palabras, evidencia literal y registro de decisiones), **Equipo científico** (endpoint `/api/datos-faltantes`, bandeja de criterios sin verificar y métricas `U_clin`), **Responsable de privacidad** (firewall pre-inferencia, filtro PII y `0` fugas verificadas). |
-| **Historias de usuario (5/5)** | Aviso breve con evidencia (`alerts.py`), 7 criterios con cita literal (`local_hybrid.py`, `verifier.py`), bandeja de criterios no verificados para pedir el dato faltante (`/api/datos-faltantes` + panel UI), ocultamiento de PII (`privacy.py`), y evaluación cuantitativa (`evaluation.py`, `evaluacion_EST01.ipynb`). |
-| **Reglas `R1`–`R8`** | `R1` (7 criterios EST-01 + `CIE-10 E11`), `R2` (`cumple`/`no cumple`/`sin información`/`no aplica` + cita), `R3` (`cita in nota_original` 100 %), `R4`–`R5` (abstención conservadora a `revisar`, `0/10` candidatos perdidos), `R6` (redacción pre-inferencia), `R7` (aviso `<= 60` palabras con `PAC-###`, `Cumple:` + `Faltan:`, registro JSONL `visto`/`acepto_evaluar`/`descarto`), `R8` (métrica `U_clin` vs. regla simple + costo informado). |
-| **Criterios `CA1`–`CA7`** | Verificados automáticamente en `tests/test_criterios_aceptacion.py`: `CA1` (`0/10` perdidos), `CA2` (`408/408` citas literales), `CA3` (`10/10` notas PII ocultadas, `0` fugas), `CA4` (`NOTA-025` -> `revisar`), `CA5` (`NOTA-028` -> `no_candidato`), `CA6` (`<= 60` palabras, solo `PAC-###`), `CA7` (tabla comparativa + 3 errores explicados en este README). |
-| **Suma si… (4/4)** | Codificación **CIE-10 (`E11`/`E10`)** + Norma Técnica N°231 (`n231.py`), análisis por criterio (`30 × 7`), pruebas con negaciones/abreviaturas/ambigüedad (`12` adversarias + `24` estrés/fallos + `100` mutaciones fuzzing) y funcionamiento **100 % sin servicios pagados** (`USD $0,00`). |
-| **Defensa Build Day** | Caso `FAIL-003` (`STRESS-21`): contradicción pragmática por *copy-paste* en ficha (`"sin insulina"` en plantilla previa vs. `"se inyecta NPH"` en evolución actual). Demuestra por qué la IA solo propone evidencia y la decisión final siempre es humana. |
+| **Quién lo usa (3 roles)** | **Médico tratante** (filtro `MED-##`, aviso `<= 60` palabras, citas literales, registro R7), **Equipo científico** (`/api/datos-faltantes`, métricas `U_clin`, análisis por criterio), **Responsable de privacidad** (firewall pre-inferencia, filtro PII, `0` fugas). |
+| **Historias de usuario (5/5)** | Aviso con evidencia (`alerts.py`), 7 criterios con cita literal (`local_hybrid.py`, `verifier.py`), bandeja de criterios no verificados (`/api/datos-faltantes`), ocultamiento PII (`privacy.py`) y evaluación cuantitativa (`evaluation.py`, `evaluacion_EST01.ipynb`). |
+| **Reglas `R1`–`R8`** | `R1` (7 criterios + `CIE-10 E11`), `R2`–`R3` (`408/408` citas literales), `R4`–`R5` (abstención a `revisar`, `0/10` perdidos), `R6` (PII oculto pre-inferencia), `R7` (aviso `<= 60` palabras solo `PAC-###`, `Cumple:` + `Faltan:`, auditoría JSONL), `R8` (`U_clin` vs. Regla Simple + costo). |
+| **Criterios `CA1`–`CA7`** | Verificados en `tests/test_criterios_aceptacion.py`: `CA1` (`0/10` perdidos), `CA2` (`408/408` literales), `CA3` (`10/10` notas PII ocultas, `0` fugas), `CA4` (`NOTA-025` -> `revisar`), `CA5` (`NOTA-028` -> `no_candidato`), `CA6` (máx `28/60` palabras), `CA7` (métricas + 3 errores explicados en este README). |
+| **Suma si… (4/4)** | Codificación **CIE-10 (`E11`/`E10`)** + Norma N°231, análisis por criterio (`30 × 7`), pruebas con negaciones/abreviaturas/ambigüedad (`12` adversarias + `24` estrés + `100` fuzzing) y ejecución 100 % sin servicios pagados (`USD $0,00`). |
+| **Defensa Build Day** | Caso `FAIL-003` (`STRESS-21`): contradicción *copy-paste* en ficha (`sin insulina` vs. `NPH`), demostrando por qué la decisión final siempre corresponde al médico tratante. |
