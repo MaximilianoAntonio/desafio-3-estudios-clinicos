@@ -135,6 +135,10 @@ def test_ui_accessibility_landmarks_and_openapi_docs():
     r_docs = client.get("/docs")
     assert r_docs.status_code == 200
 
+    r_css = client.get("/static/styles.css")
+    assert r_css.status_code == 200
+    assert "[hidden]" in r_css.text and "display: none !important" in r_css.text
+
     r_openapi = client.get("/openapi.json")
     assert r_openapi.status_code == 200
     spec = r_openapi.json()

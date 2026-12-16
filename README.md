@@ -28,6 +28,7 @@ python -m venv .venv
 ```
 
 Entregables adicionales incluidos:
+- **Demo pública online desplegada (consola + API REST + Swagger):** `https://strap-stamp-cache-airfare.trycloudflare.com` (Swagger UI en `/docs`, esquema en `/openapi.json`)
 - **Notebook ejecutable con análisis paso a paso:** `notebooks/evaluacion_EST01.ipynb`
 - **Tabla de resultados de las 60 notas:** `data/outputs/tabla_resultados.csv` y `data/outputs/evaluacion_60_notas.json`
 - **Contenedor listo para despliegue:** `Dockerfile` (`docker build -t est01 . && docker run -p 8000:8000 est01`)
