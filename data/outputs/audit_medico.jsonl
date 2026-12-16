@@ -1,0 +1,4 @@
+{"nota_id":"NOTA-003","paciente_id":"PAC-303","medico_id":"MED-04","estado":"visto","comentario":"","timestamp_utc":"2026-12-16T21:16:37.764136+00:00"}
+{"nota_id":"NOTA-003","paciente_id":"PAC-303","medico_id":"MED-04","estado":"acepto_evaluar","comentario":"","timestamp_utc":"2026-12-16T21:16:38.968693+00:00"}
+{"nota_id":"NOTA-003","paciente_id":"PAC-303","medico_id":"MED-04","estado":"descarto","comentario":"","timestamp_utc":"2026-12-16T21:16:40.374095+00:00"}
+{"nota_id":"NOTA-003","paciente_id":"PAC-303","medico_id":"MED-04","estado":"acepto_evaluar","comentario":"","timestamp_utc":"2026-12-16T21:16:41.625079+00:00"}

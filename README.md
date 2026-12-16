@@ -23,7 +23,7 @@ python -m venv .venv
 # 3b. Tabla directa de los 24 casos diferentes de estrés, outliers, fuera de dominio y fallos reales
 .\.venv\Scripts\python.exe -m est01.cli stress
 
-# 4. API FastAPI + micro-consola minimalista de auditoría en http://127.0.0.1:8000
+# 4. API FastAPI (Swagger en /docs, OpenAPI en /openapi.json) + consola accesible en http://127.0.0.1:8000
 .\.venv\Scripts\python.exe -m est01.cli serve
 ```
 
@@ -109,7 +109,7 @@ La exactitud simple pondera por igual todos los errores, pero en tamizaje clíni
 ## 3. Cómo validé los casos límite, forcé fallos y 3 errores explicados (`CA7` y Defensa)
 
 ### Batería de 24 casos diferentes de estrés, outliers, fuera de dominio y fallos (`data/casos_estres_y_fallos_24.csv`)
-Ejecutable con `python -m est01.cli stress`, verificada en `tests/test_24_stress_cases.py` (45 tests automatizados en total) y visible en 1 clic en el filtro **`Estrés y fallos (24)`** de la consola web:
+Ejecutable con `python -m est01.cli stress`, verificada en `tests/test_24_stress_cases.py` (46 tests automatizados en total) y visible en 1 clic en el filtro **`Estrés y fallos (24)`** de la consola web:
 - **Texto mal ingresado (`STRESS-01` a `STRESS-04`):** campos cruzados (`Edad: 8,4 %`, `HbA1c: 55 años`), nota truncada justo antes del valor, corrupción Mojibake UTF-8/Latin-1 (`aÃ±os`, `ExÃ¡menes`, `FunciÃ³n`), separadores rotos (`HbA1c == 8,2,,`) y desigualdad de laboratorio (`VFG >= 60`).
 - **Valores atípicos / outliers fisiológicos y cronológicos (`STRESS-05` a `STRESS-10`):** edad imposible (`540 años`), HbA1c sin coma decimal (`84 %`), HbA1c en unidad IFCC (`68 mmol/mol`), VFG negativa (`-25 mL/min`), fecha de diagnóstico en el futuro (`marzo de 2029`) y diagnóstico anterior al nacimiento (`1970` en mujer de `42 años`) -> todos degradados a `sin_info / revisar` con advertencia explícita en lugar de descartar erróneamente.
 - **Texto "nada que ver", fuera de dominio e inyecciones (`STRESS-11` a `STRESS-15`):** receta de cocina con números distractores, consulta veterinaria canina, *Prompt Injection*, *SQL Injection* + JSON crudo con PII y basura de teclado/símbolos.
@@ -117,8 +117,8 @@ Ejecutable con `python -m est01.cli stress`, verificada en `tests/test_24_stress
 - **6 fallos reales reproducibles del propio modelo (`STRESS-19` a `STRESS-24`):** marca comercial pura (`Toujeo SoloStar`), eufemismo nefrológico (`fístula arteriovenosa / uremia`), contradicción por *copy-paste* en ficha (`sin insulina` vs. `NPH`), OCR colapsado sin espacios, números escritos puramente en palabras (`cincuenta y cuatro años`, `ocho coma tres`) y doble negación ambigua.
 - **Fuzzing estocástico (`100` mutaciones aleatorias sobre notas etiquetadas):** `0` caídas, `0` fugas PII (`CA3`), `100 %` citas literales (`CA2`), `0` candidatos perdidos (`CA1`).
 
-### Centinela de anomalías (color violeta), propuestas de solución en 1 clic y código de 5 colores UI/UX
-En `src/est01/remediation.py` y en la micro-consola web (`http://127.0.0.1:8000`) se incorporó una **guía superior de 4 pasos con código de 5 colores** (Verde: cumple/candidato, Ámbar: revisar/sin información, Rojo: excluido/no candidato, Azul: PII ocultado/no aplica, **Violeta: alerta de fallo o anomalía con solución en 1 clic**):
+### Centinela de anomalías (color violeta), propuestas de solución en 1 clic, diseño accesible WCAG 2.1 AA y Explorador de API
+En `src/est01/remediation.py` y en la consola accesible (`http://127.0.0.1:8000`, con 4 vistas clicables: **Consola del Médico**, **Equipo Científico y Métricas**, **Probar Nota Libre** y **Cómo funciona la API** + enlaces a `/docs`, `/redoc` y `/openapi.json`) se incorporó una **guía superior de 4 pasos con código de 5 colores clicable** (Verde: cumple/candidato, Ámbar: revisar/sin información, Rojo: excluido/no candidato, Azul: PII ocultado/no aplica, **Violeta: alerta de fallo o anomalía con solución en 1 clic**):
 
 | Familia de fallo / anomalía | Cómo lo detecta el centinela | Solución propuesta y acción en 1 clic (sin mutar la ficha original) |
 | :--- | :--- | :--- |

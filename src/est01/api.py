@@ -31,10 +31,38 @@ from est01.schemas import (
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+OPENAPI_TAGS = [
+    {
+        "name": "Tamizaje Clínico",
+        "description": "Evaluación de notas clínicas contra los 7 criterios EST-01 con firewall PII pre-inferencia y citas literales verificadas (CA2/CA3).",
+    },
+    {
+        "name": "Equipo Científico y Evaluación",
+        "description": "Bandeja de criterios sin verificar (HU3) y benchmark cuantitativo U_clin contra 5 modelos (CA1/CA7).",
+    },
+    {
+        "name": "Robustez, Estrés y Defensa",
+        "description": "Suite adversaria de 12 notas, batería de 24 casos de estrés/fallos y 3 casos reales documentados para la defensa.",
+    },
+    {
+        "name": "Auditoría Médica (R7)",
+        "description": "Registro auditable append-only de decisiones del médico tratante (visto, acepto_evaluar, descarto).",
+    },
+    {
+        "name": "Sistema",
+        "description": "Estado del servicio, versión del motor y costo operativo por nota.",
+    },
+]
+
 app = FastAPI(
     title="Desafío 3 · Estudios Clínicos: Aviso al Médico (EST-01)",
     version="1.0.0",
-    description="Servicio de tamizaje clínico con firewall de privacidad pre-inferencia, citas literales verificadas y evaluación cuantitativa.",
+    description=(
+        "API REST de tamizaje clínico para el estudio ficticio EST-01 (DM2 · CIE-10 E11) "
+        "con firewall de privacidad pre-inferencia (CA3), verificación estricta de citas literales (CA2), "
+        "abstención selectiva conservadora (CA1) y avisos médicos auditables <= 60 palabras (CA6/R7)."
+    ),
+    openapi_tags=OPENAPI_TAGS,
 )
 
 if STATIC_DIR.exists():
@@ -71,7 +99,11 @@ def root() -> FileResponse:
     return FileResponse(str(index_path))
 
 
-@app.get("/api/health")
+@app.get(
+    "/api/health",
+    tags=["Sistema"],
+    summary="Estado del servicio y motor activo",
+)
 def health() -> Dict[str, Any]:
     return {
         "status": "ok",
@@ -82,13 +114,21 @@ def health() -> Dict[str, Any]:
     }
 
 
-@app.get("/api/notas")
+@app.get(
+    "/api/notas",
+    tags=["Tamizaje Clínico"],
+    summary="Listar y tamizar las 60 notas clínicas oficiales",
+)
 def list_notas() -> Dict[str, Any]:
     items = _load_screened_notes()
     return {"total": len(items), "notas": items}
 
 
-@app.get("/api/adversarias")
+@app.get(
+    "/api/adversarias",
+    tags=["Robustez, Estrés y Defensa"],
+    summary="Evaluar las 12 notas adversarias (negaciones, abreviaturas, CIE-10)",
+)
 def list_adversarias() -> Dict[str, Any]:
     rows = load_adversarial_notes()
     items: List[Dict[str, Any]] = []
@@ -112,7 +152,11 @@ def list_adversarias() -> Dict[str, Any]:
     return {"total": len(items), "notas": items}
 
 
-@app.get("/api/fallos-documentados")
+@app.get(
+    "/api/fallos-documentados",
+    tags=["Robustez, Estrés y Defensa"],
+    summary="Listar los 3 fallos reales documentados del asistente (Defensa Build Day)",
+)
 def list_fallos_documentados() -> Dict[str, Any]:
     rows = load_documented_failures()
     items: List[Dict[str, Any]] = []
@@ -136,7 +180,11 @@ def list_fallos_documentados() -> Dict[str, Any]:
     return {"total": len(items), "notas": items}
 
 
-@app.get("/api/casos-estres")
+@app.get(
+    "/api/casos-estres",
+    tags=["Robustez, Estrés y Defensa"],
+    summary="Evaluar la batería de 24 casos de estrés, outliers y fallos reales",
+)
 def list_casos_estres() -> Dict[str, Any]:
     rows = load_stress_24_cases()
     items: List[Dict[str, Any]] = []
@@ -160,12 +208,20 @@ def list_casos_estres() -> Dict[str, Any]:
     return {"total": len(items), "notas": items}
 
 
-@app.get("/api/evaluacion")
+@app.get(
+    "/api/evaluacion",
+    tags=["Equipo Científico y Evaluación"],
+    summary="Benchmark cuantitativo U_clin de 5 modelos y garantías CA1–CA6",
+)
 def get_evaluacion() -> Dict[str, Any]:
     return run_full_evaluation(engine="local", save_outputs=False)
 
 
-@app.get("/api/datos-faltantes")
+@app.get(
+    "/api/datos-faltantes",
+    tags=["Equipo Científico y Evaluación"],
+    summary="Bandeja de criterios sin verificar por paciente para solicitar datos faltantes (HU3)",
+)
 def get_datos_faltantes() -> Dict[str, Any]:
     """Bandeja para el equipo científico (HU3): criterios sin información por paciente para solicitar dato faltante."""
     items = _load_screened_notes()
@@ -200,7 +256,12 @@ def get_datos_faltantes() -> Dict[str, Any]:
     }
 
 
-@app.post("/api/evaluar-nota", response_model=ScreeningResult)
+@app.post(
+    "/api/evaluar-nota",
+    response_model=ScreeningResult,
+    tags=["Tamizaje Clínico"],
+    summary="Tamizar una nota clínica libre (firewall PII + 7 criterios + aviso <= 60 palabras)",
+)
 def evaluate_custom_note(req: CustomNoteRequest) -> ScreeningResult:
     if not req.texto.strip():
         raise HTTPException(status_code=422, detail="El texto de la nota clínica no puede estar vacío.")
@@ -217,7 +278,12 @@ def evaluate_custom_note(req: CustomNoteRequest) -> ScreeningResult:
     return res
 
 
-@app.post("/api/alertas/{nota_id}/decision", response_model=DoctorDecisionRecord)
+@app.post(
+    "/api/alertas/{nota_id}/decision",
+    response_model=DoctorDecisionRecord,
+    tags=["Auditoría Médica (R7)"],
+    summary="Registrar decisión del médico tratante sobre un aviso (visto, acepto_evaluar, descarto)",
+)
 def record_doctor_decision(nota_id: str, body: DoctorDecisionRequest) -> DoctorDecisionRecord:
     notes = {n.nota_id: n for n in load_clinical_notes()}
     if nota_id not in notes:
@@ -232,7 +298,11 @@ def record_doctor_decision(nota_id: str, body: DoctorDecisionRequest) -> DoctorD
     )
 
 
-@app.get("/api/alertas/historial")
+@app.get(
+    "/api/alertas/historial",
+    tags=["Auditoría Médica (R7)"],
+    summary="Consultar historial auditable de decisiones médicas (JSONL)",
+)
 def get_doctor_history() -> Dict[str, Any]:
     records = _audit_store.list_records()
     return {"total": len(records), "registros": [r.model_dump() for r in records]}

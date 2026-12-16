@@ -110,3 +110,36 @@ def test_api_endpoints_and_doctor_decision_flow(tmp_path, monkeypatch):
     assert r_hist.status_code == 200
     assert r_hist.json()["total"] == 1
     assert r_hist.json()["registros"][0]["nota_id"] == "NOTA-003"
+
+
+def test_ui_accessibility_landmarks_and_openapi_docs():
+    """Verifica landmarks WCAG 2.1 AA, las 4 vistas clicables y la documentación OpenAPI/Swagger."""
+    client = TestClient(app)
+
+    r_html = client.get("/")
+    assert r_html.status_code == 200
+    html = r_html.text
+    for marker in (
+        'class="skip-link"',
+        'role="tablist"',
+        'id="tab-console"',
+        'id="tab-science"',
+        'id="tab-sandbox"',
+        'id="tab-api"',
+        'href="/docs"',
+        'href="/openapi.json"',
+        'id="main-content"',
+    ):
+        assert marker in html, f"Falta marcador accesible/UI en index.html: {marker}"
+
+    r_docs = client.get("/docs")
+    assert r_docs.status_code == 200
+
+    r_openapi = client.get("/openapi.json")
+    assert r_openapi.status_code == 200
+    spec = r_openapi.json()
+    tag_names = {t["name"] for t in spec.get("tags", [])}
+    assert "Tamizaje Clínico" in tag_names
+    assert "Equipo Científico y Evaluación" in tag_names
+    assert "/api/evaluar-nota" in spec["paths"]
+    assert "/api/datos-faltantes" in spec["paths"]
