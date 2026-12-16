@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EST-01 · Consola de Evidencia y Auditoría Clínica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="mono-kicker">PROTOCOLO EST-01 · CIE-10 E11 · NORMA N°231</span>
+        <h1 class="editorial-title">Auditoría de Candidatos Clínicos</h1>
+      </div>
+      <div class="topbar-actions">
+        <span class="cost-pill mono">Motor local · USD 0,00 / nota</span>
+        <button type="button" id="btn-open-custom" class="btn-primary">Evaluar nota libre</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Franja de garantías verificadas -->
+    <section class="kpi-grid" aria-label="Indicadores verificados del estudio">
+      <article class="kpi-card">
+        <span class="kpi-label">Retención de candidatos (CA1)</span>
+        <div class="kpi-value mono tabular" id="kpi-ca1">--</div>
+        <span class="kpi-sub" id="kpi-ca1-sub">Cargando evaluación...</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Utilidad clínica U_clin</span>
+        <div class="kpi-value mono tabular" id="kpi-uclin">--</div>
+        <span class="kpi-sub" id="kpi-uclin-sub">vs. Regla simple</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Citas literales exactas (CA2)</span>
+        <div class="kpi-value mono tabular" id="kpi-ca2">--</div>
+        <span class="kpi-sub">Subcadena verificada en nota</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Fugas de PII (CA3)</span>
+        <div class="kpi-value mono tabular" id="kpi-ca3">--</div>
+        <span class="kpi-sub" id="kpi-ca3-sub">Firewall pre-inferencia</span>
+      </article>
+    </section>
+
+    <!-- Barra de filtros y selector -->
+    <section class="controls-bar" aria-label="Filtros de notas clínicas">
+      <div class="filter-group" role="group" aria-label="Filtrar cohorte">
+        <button type="button" class="filter-btn active" data-filter="todas">Todas (60)</button>
+        <button type="button" class="filter-btn" data-filter="candidato">Posible candidato</button>
+        <button type="button" class="filter-btn" data-filter="revisar">Revisar</button>
+        <button type="button" class="filter-btn" data-filter="no_candidato">No candidato</button>
+        <button type="button" class="filter-btn" data-filter="pii">Con PII ocultado (10)</button>
+        <button type="button" class="filter-btn" data-filter="etiquetadas">Etiquetadas (30)</button>
+        <button type="button" class="filter-btn" data-filter="adversarias">Adversarias (12)</button>
+      </div>
+      <div class="search-wrap">
+        <label for="search-input" class="sr-only">Buscar por PAC o NOTA</label>
+        <input id="search-input" type="search" class="search-input mono" placeholder="Buscar PAC-### o NOTA-###...">
+      </div>
+    </section>
+
+    <!-- Estado de error global -->
+    <div id="global-error" class="error-banner" role="alert" hidden></div>
+
+    <!-- Consola principal de 3 zonas -->
+    <section class="workbench" aria-label="Inspector clínico de evidencia">
+      <!-- Lista lateral compacta -->
+      <aside class="note-list-panel" aria-label="Lista de notas filtradas">
+        <div class="panel-head">
+          <h2 class="panel-title">Cohorte</h2>
+          <span class="mono muted" id="list-count">0 notas</span>
+        </div>
+        <div id="note-list" class="note-list" role="listbox" aria-label="Seleccionar nota clínica">
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+          <div class="skeleton-row"></div>
+        </div>
+      </aside>
+
+      <!-- Detalle central: Nota sanitizada + Aviso médico -->
+      <div class="detail-column">
+        <article class="card note-viewer-card">
+          <div class="card-head">
+            <div>
+              <div class="meta-line mono" id="detail-meta">Seleccione una nota</div>
+              <h2 class="card-title" id="detail-title">Nota clínica sanitizada</h2>
+            </div>
+            <div class="badge-cluster" id="detail-badges"></div>
+          </div>
+
+          <div id="detail-warnings" class="warnings-box" hidden></div>
+
+          <div id="sanitized-note" class="note-body" aria-live="polite">
+            <p class="muted">Cargando notas clínicas...</p>
+          </div>
+
+          <div class="note-foot">
+            <span class="muted small">Pase el cursor o haga clic en un criterio a la derecha para resaltar su cita literal exacta en la nota.</span>
+            <span class="mono small muted" id="baseline-compare"></span>
+          </div>
+        </article>
+
+        <!-- Aviso al médico <= 60 palabras + registro R7 -->
+        <article class="card alert-card" aria-label="Aviso al médico tratante">
+          <div class="card-head">
+            <div>
+              <span class="mono-kicker">AVISO AL MÉDICO TRATANTE (R7 · CA6)</span>
+              <h2 class="card-title">Notificación clínica sin datos personales</h2>
+            </div>
+            <span class="tag tag-neutral mono" id="alert-word-count">0 / 60 palabras</span>
+          </div>
+
+          <p id="alert-text" class="alert-text"></p>
+
+          <div class="alert-actions">
+            <div class="decision-buttons" role="group" aria-label="Registrar acción médica">
+              <button type="button" class="btn-secondary" data-decision="visto">Marcar visto</button>
+              <button type="button" class="btn-secondary" data-decision="acepto_evaluar">Aceptar evaluar</button>
+              <button type="button" class="btn-secondary" data-decision="descarto">Descartar</button>
+            </div>
+            <span class="mono small muted" id="decision-status" role="status" aria-live="polite">Estado: pendiente</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Panel derecho: 7 Criterios EST-01 -->
+      <aside class="criteria-panel" aria-label="Evaluación de los 7 criterios EST-01">
+        <div class="panel-head">
+          <h2 class="panel-title">7 Criterios EST-01</h2>
+          <span class="mono muted small">3 incl. · 4 excl.</span>
+        </div>
+        <div id="criteria-list" class="criteria-list"></div>
+      </aside>
+    </section>
+
+    <!-- Sección desplegable: Evaluación cuantitativa y análisis por criterio -->
+    <details class="eval-section" id="eval-details">
+      <summary class="eval-summary">
+        <span>Evaluación cuantitativa, desglose por los 7 criterios y casos de error (CA7)</span>
+        <span class="mono small muted">Ver tablas</span>
+      </summary>
+
+      <div class="eval-content">
+        <div class="eval-grid">
+          <div>
+            <h3 class="sub-heading">Comparación sobre 30 notas etiquetadas</h3>
+            <div tabindex="0" role="region" aria-labelledby="cap-models" class="table-wrapper">
+              <table class="data-table" id="table-models">
+                <caption id="cap-models" class="sr-only">Comparación de modelos en notas etiquetadas</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Modelo</th>
+                    <th scope="col" class="num">U_clin (IC 95 %)</th>
+                    <th scope="col" class="num">Exactitud</th>
+                    <th scope="col" class="num">Macro-F1</th>
+                    <th scope="col" class="num">CA1 perdidos</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-models"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="sub-heading">Exactitud por criterio (210 evaluaciones)</h3>
+            <div tabindex="0" role="region" aria-labelledby="cap-criteria" class="table-wrapper">
+              <table class="data-table" id="table-criteria">
+                <caption id="cap-criteria" class="sr-only">Desempeño desglosado por cada criterio clínico</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Criterio</th>
+                    <th scope="col" class="num">Asistente</th>
+                    <th scope="col" class="num">Neg. básica</th>
+                    <th scope="col" class="num">Regla simple</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-criteria"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <!-- Modal moderno con light-dismiss (closedby="any") para probar notas libres/adversarias -->
+  <dialog id="custom-dialog" class="modal-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div>
+        <span class="mono-kicker">SANDBOX DE VALIDACIÓN EN VIVO</span>
+        <h2 id="dialog-title" class="card-title">Evaluar nota clínica personalizada</h2>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn-ghost" aria-label="Cerrar diálogo">Cerrar</button>
+      </form>
+    </div>
+
+    <form id="custom-form" class="custom-form">
+      <div class="form-row">
+        <div class="field">
+          <label for="c-pac">Código paciente</label>
+          <input id="c-pac" type="text" class="input mono" value="PAC-999" required>
+        </div>
+        <div class="field">
+          <label for="c-sex">Sexo biológico (Norma N°231)</label>
+          <select id="c-sex" class="input">
+            <option value="2">2 — Mujer</option>
+            <option value="1">1 — Hombre</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="c-text">Texto de la nota (puede incluir RUT, nombre, negaciones o abreviaturas)</label>
+        <textarea id="c-text" rows="5" class="textarea" required>Paciente Juan Pérez Soto, RUT 12.345.678-0, fono +56 9 5550 1122, mujer de 46 años. DM2 diagnosticada en marzo de 2021. HbA1c 8,3 %. VFG estimada 78 mL/min. No usa insulina. Test de embarazo negativo. No participa en otros estudios clínicos.</textarea>
+      </div>
+      <div class="dialog-foot">
+        <button type="button" id="btn-load-tricky" class="btn-secondary">Cargar caso con negación y PII</button>
+        <button type="submit" class="btn-primary">Ejecutar tamizaje</button>
+      </div>
+    </form>
+
+    <div id="custom-result" class="custom-result" hidden></div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

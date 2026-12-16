@@ -1,0 +1,147 @@
+"""API FastAPI + micro-consola de evidencia clínica y auditoría EST-01."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict, List
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from est01.alerts import DoctorAuditStore
+from est01.baseline import evaluate_keyword_baseline
+from est01.evaluation import load_adversarial_notes, load_clinical_notes, load_labels, run_full_evaluation
+from est01.pipeline import screen_note
+from est01.schemas import (
+    ClinicalNoteInput,
+    CustomNoteRequest,
+    DoctorDecisionRecord,
+    DoctorDecisionRequest,
+    ScreeningResult,
+)
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+app = FastAPI(
+    title="EST-01 · Asistente Clínico de Elegibilidad",
+    version="1.0.0",
+    description="Servicio de tamizaje clínico con firewall de privacidad pre-inferencia, citas literales verificadas y evaluación cuantitativa.",
+)
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+_audit_store = DoctorAuditStore()
+
+
+def _load_screened_notes() -> List[Dict[str, Any]]:
+    notes = load_clinical_notes()
+    labels = load_labels()
+    latest_decisions = _audit_store.latest_by_note()
+    items: List[Dict[str, Any]] = []
+    for n in notes:
+        rev_state = latest_decisions[n.nota_id].estado if n.nota_id in latest_decisions else "pendiente"
+        res = screen_note(n, engine="local", estado_revision=rev_state)
+        base = evaluate_keyword_baseline(n)
+        res.baseline_resultado = base.resultado
+        d = res.model_dump()
+        d["etiqueta_real"] = labels.get(n.nota_id, {}).get("resultado")
+        d["es_etiquetada"] = n.nota_id in labels
+        d["ultimo_registro_medico"] = (
+            latest_decisions[n.nota_id].model_dump() if n.nota_id in latest_decisions else None
+        )
+        items.append(d)
+    return items
+
+
+@app.get("/", include_in_schema=False)
+def root() -> FileResponse:
+    index_path = STATIC_DIR / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=404, detail="Interfaz no encontrada.")
+    return FileResponse(str(index_path))
+
+
+@app.get("/api/health")
+def health() -> Dict[str, Any]:
+    return {
+        "status": "ok",
+        "estudio": "EST-01",
+        "fecha_referencia": "2026-12-16",
+        "motor_por_defecto": "local_hibrido_v1",
+        "costo_por_nota_usd": 0.0,
+    }
+
+
+@app.get("/api/notas")
+def list_notas() -> Dict[str, Any]:
+    items = _load_screened_notes()
+    return {"total": len(items), "notas": items}
+
+
+@app.get("/api/adversarias")
+def list_adversarias() -> Dict[str, Any]:
+    rows = load_adversarial_notes()
+    items: List[Dict[str, Any]] = []
+    for row in rows:
+        note = ClinicalNoteInput(
+            nota_id=row["nota_id"],
+            paciente_id=row["paciente_id"],
+            tipo_identificador="7",
+            sexo_biologico_codigo=row["sexo_biologico_codigo"],
+            medico_id="MED-ADV",
+            texto=row["texto"],
+        )
+        res = screen_note(note, engine="local")
+        res.baseline_resultado = evaluate_keyword_baseline(note).resultado
+        d = res.model_dump()
+        d["etiqueta_real"] = row["resultado_esperado"]
+        d["es_etiquetada"] = True
+        d["categoria_adversaria"] = row["categoria"]
+        d["descripcion_adversaria"] = row["descripcion"]
+        items.append(d)
+    return {"total": len(items), "notas": items}
+
+
+@app.get("/api/evaluacion")
+def get_evaluacion() -> Dict[str, Any]:
+    return run_full_evaluation(engine="local", save_outputs=False)
+
+
+@app.post("/api/evaluar-nota", response_model=ScreeningResult)
+def evaluate_custom_note(req: CustomNoteRequest) -> ScreeningResult:
+    if not req.texto.strip():
+        raise HTTPException(status_code=422, detail="El texto de la nota clínica no puede estar vacío.")
+    note = ClinicalNoteInput(
+        nota_id="CUSTOM-001",
+        paciente_id=req.paciente_id.strip() or "PAC-999",
+        tipo_identificador="7",
+        sexo_biologico_codigo=req.sexo_biologico_codigo,
+        medico_id=req.medico_id.strip() or "MED-01",
+        texto=req.texto,
+    )
+    res = screen_note(note, engine=req.motor)
+    res.baseline_resultado = evaluate_keyword_baseline(note).resultado
+    return res
+
+
+@app.post("/api/alertas/{nota_id}/decision", response_model=DoctorDecisionRecord)
+def record_doctor_decision(nota_id: str, body: DoctorDecisionRequest) -> DoctorDecisionRecord:
+    notes = {n.nota_id: n for n in load_clinical_notes()}
+    if nota_id not in notes:
+        raise HTTPException(status_code=404, detail=f"Nota {nota_id} no encontrada.")
+    note = notes[nota_id]
+    return _audit_store.record(
+        nota_id=nota_id,
+        paciente_id=note.paciente_id,
+        medico_id=body.medico_id or note.medico_id,
+        estado=body.estado,
+        comentario=body.comentario,
+    )
+
+
+@app.get("/api/alertas/historial")
+def get_doctor_history() -> Dict[str, Any]:
+    records = _audit_store.list_records()
+    return {"total": len(records), "registros": [r.model_dump() for r in records]}

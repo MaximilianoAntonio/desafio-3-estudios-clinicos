@@ -1,0 +1,1875 @@
+{
+  "fecha_referencia": "2026-12-16",
+  "total_notas_paquete": 60,
+  "distribucion_60_notas": {
+    "candidato": 20,
+    "revisar": 12,
+    "no_candidato": 28
+  },
+  "garantias_verificadas": {
+    "ca1_candidatos_perdidos": 0,
+    "ca2_citas_totales": 408,
+    "ca2_citas_literales": 408,
+    "ca2_tasa_literalidad": 1.0,
+    "ca3_notas_con_pii_detectadas": 10,
+    "ca3_fugas_pii": 0,
+    "ca6_max_palabras_aviso": 28
+  },
+  "comparacion_modelos": {
+    "asistente": {
+      "modelo": "Asistente Híbrido EST-01 (Local Costo-Cero)",
+      "n_etiquetadas": 30,
+      "utilidad_clinica_u_clin": 1.0,
+      "u_clin_ic95": [
+        1.0,
+        1.0
+      ],
+      "exactitud_paciente": 1.0,
+      "macro_f1": 1.0,
+      "macro_f1_ic95": [
+        1.0,
+        1.0
+      ],
+      "candidatos_perdidos_ca1": 0,
+      "retencion_candidatos_ca1": 1.0,
+      "exactitud_criterios_global": 1.0,
+      "por_criterio": {
+        "edad": {
+          "aciertos": 30,
+          "errores": 0,
+          "total": 30,
+          "exactitud": 1.0
+        },
+        "diagnostico": {
+          "aciertos": 30,
+          "errores": 0,
+          "total": 30,
+          "exactitud": 1.0
+        },
+        "hba1c": {
+          "aciertos": 30,
+          "errores": 0,
+          "total": 30,
+          "exactitud": 1.0
+        },
+        "embarazo": {
+          "aciertos": 30,
+          "errores": 0,
+          "total": 30,
+          "exactitud": 1.0
+        },
+        "renal": {
+          "aciertos": 30,
+          "errores": 0,
+          "total": 30,
+          "exactitud": 1.0
+        },
+        "insulina": {
+          "aciertos": 30,
+          "errores": 0,
+          "total": 30,
+          "exactitud": 1.0
+        },
+        "otro_estudio": {
+          "aciertos": 30,
+          "errores": 0,
+          "total": 30,
+          "exactitud": 1.0
+        }
+      },
+      "matriz_confusion": {
+        "candidato": {
+          "candidato": 10,
+          "revisar": 0,
+          "no_candidato": 0
+        },
+        "revisar": {
+          "candidato": 0,
+          "revisar": 6,
+          "no_candidato": 0
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "revisar": 0,
+          "no_candidato": 14
+        }
+      },
+      "latencia_media_ms": 0.626,
+      "costo_por_nota_usd": 0.0
+    },
+    "regla_simple": {
+      "modelo": "Regla Simple (Palabras Clave)",
+      "n_etiquetadas": 30,
+      "utilidad_clinica_u_clin": -1.4,
+      "u_clin_ic95": [
+        -2.4,
+        -0.5333
+      ],
+      "exactitud_paciente": 0.4667,
+      "macro_f1": 0.2121,
+      "macro_f1_ic95": [
+        0.1404,
+        0.2585
+      ],
+      "candidatos_perdidos_ca1": 10,
+      "retencion_candidatos_ca1": 0.0,
+      "exactitud_criterios_global": 0.5571,
+      "por_criterio": {
+        "edad": {
+          "aciertos": 27,
+          "errores": 3,
+          "total": 30,
+          "exactitud": 0.9
+        },
+        "diagnostico": {
+          "aciertos": 27,
+          "errores": 3,
+          "total": 30,
+          "exactitud": 0.9
+        },
+        "hba1c": {
+          "aciertos": 28,
+          "errores": 2,
+          "total": 30,
+          "exactitud": 0.9333
+        },
+        "embarazo": {
+          "aciertos": 1,
+          "errores": 29,
+          "total": 30,
+          "exactitud": 0.0333
+        },
+        "renal": {
+          "aciertos": 28,
+          "errores": 2,
+          "total": 30,
+          "exactitud": 0.9333
+        },
+        "insulina": {
+          "aciertos": 3,
+          "errores": 27,
+          "total": 30,
+          "exactitud": 0.1
+        },
+        "otro_estudio": {
+          "aciertos": 3,
+          "errores": 27,
+          "total": 30,
+          "exactitud": 0.1
+        }
+      },
+      "matriz_confusion": {
+        "candidato": {
+          "candidato": 0,
+          "revisar": 0,
+          "no_candidato": 10
+        },
+        "revisar": {
+          "candidato": 0,
+          "revisar": 0,
+          "no_candidato": 6
+        },
+        "no_candidato": {
+          "candidato": 0,
+          "revisar": 0,
+          "no_candidato": 14
+        }
+      },
+      "latencia_media_ms": 0.05,
+      "costo_por_nota_usd": 0.0
+    },
+    "regla_negacion_basica": {
+      "modelo": "Regla Léxica + Negación Básica (Ablación)",
+      "n_etiquetadas": 30,
+      "utilidad_clinica_u_clin": -0.175,
+      "u_clin_ic95": [
+        -0.85,
+        0.4
+      ],
+      "exactitud_paciente": 0.5667,
+      "macro_f1": 0.5833,
+      "macro_f1_ic95": [
+        0.3956,
+        0.7406
+      ],
+      "candidatos_perdidos_ca1": 2,
+      "retencion_candidatos_ca1": 0.8,
+      "exactitud_criterios_global": 0.8952,
+      "por_criterio": {
+        "edad": {
+          "aciertos": 27,
+          "errores": 3,
+          "total": 30,
+          "exactitud": 0.9
+        },
+        "diagnostico": {
+          "aciertos": 27,
+          "errores": 3,
+          "total": 30,
+          "exactitud": 0.9
+        },
+        "hba1c": {
+          "aciertos": 28,
+          "errores": 2,
+          "total": 30,
+          "exactitud": 0.9333
+        },
+        "embarazo": {
+          "aciertos": 20,
+          "errores": 10,
+          "total": 30,
+          "exactitud": 0.6667
+        },
+        "renal": {
+          "aciertos": 28,
+          "errores": 2,
+          "total": 30,
+          "exactitud": 0.9333
+        },
+        "insulina": {
+          "aciertos": 30,
+          "errores": 0,
+          "total": 30,
+          "exactitud": 1.0
+        },
+        "otro_estudio": {
+          "aciertos": 28,
+          "errores": 2,
+          "total": 30,
+          "exactitud": 0.9333
+        }
+      },
+      "matriz_confusion": {
+        "candidato": {
+          "candidato": 5,
+          "revisar": 3,
+          "no_candidato": 2
+        },
+        "revisar": {
+          "candidato": 0,
+          "revisar": 6,
+          "no_candidato": 0
+        },
+        "no_candidato": {
+          "candidato": 7,
+          "revisar": 1,
+          "no_candidato": 6
+        }
+      },
+      "latencia_media_ms": 0.08,
+      "costo_por_nota_usd": 0.0
+    }
+  },
+  "suite_adversaria": {
+    "total": 12,
+    "aciertos": 12,
+    "exactitud": 1.0,
+    "casos": [
+      {
+        "nota_id": "ADV-001",
+        "categoria": "abreviaturas_y_negacion",
+        "esperado": "candidato",
+        "predicho_asistente": "candidato",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [],
+        "descripcion_clinica": "Abreviaturas DM2/HTA, HbA1c con punto decimal y negación 'no usa insulina'",
+        "resultado_completo": {
+          "nota_id": "ADV-001",
+          "paciente_id": "PAC-901",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "1",
+          "sexo_biologico_valor": "Hombre",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "candidato",
+          "resultado_display": "posible candidato",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente hombre de 55 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "55 años",
+              "justificacion": "Edad de 55 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Antecedentes: DM2 hace 4 años, HTA.",
+              "start_char": 49,
+              "end_char": 84,
+              "valor_extraido": "DM2 hace 4 años (CIE-10: E11)",
+              "justificacion": "DM2 con antigüedad declarada de 4 años."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Exámenes: HbA1c 8.",
+              "start_char": 85,
+              "end_char": 103,
+              "valor_extraido": "8 %",
+              "justificacion": "HbA1c de 8 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "Paciente hombre de 55 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por sexo biológico masculino (Norma N°231 código 1)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "1%, VFG 84 mL/min.",
+              "start_char": 103,
+              "end_char": 121,
+              "valor_extraido": "VFG 84 mL/min",
+              "justificacion": "VFG estimada de 84 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No usa insulina.",
+              "start_char": 161,
+              "end_char": 177,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Sin participación en otros estudios clínicos.",
+              "start_char": 178,
+              "end_char": 223,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente hombre de 55 años. Antecedentes: DM2 hace 4 años, HTA. Exámenes: HbA1c 8.1%, VFG 84 mL/min. Medicamentos: metformina 850 mg c/12h. No usa insulina. Sin participación en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": true,
+            "paciente_id": "PAC-901",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-901 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+            "conteo_palabras": 27,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "HbA1c",
+              "VFG>=30",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.413,
+          "costo_usd": 0.0,
+          "advertencias": [],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-002",
+        "categoria": "negacion_embarazo_abreviada",
+        "esperado": "candidato",
+        "predicho_asistente": "candidato",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [],
+        "descripcion_clinica": "Mujer 44 años con gestante (-) y hemoglobina glicosilada en texto",
+        "resultado_completo": {
+          "nota_id": "ADV-002",
+          "paciente_id": "PAC-902",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "2",
+          "sexo_biologico_valor": "Mujer",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "candidato",
+          "resultado_display": "posible candidato",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente mujer de 44 años.",
+              "start_char": 9,
+              "end_char": 35,
+              "valor_extraido": "44 años",
+              "justificacion": "Edad de 44 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "DM2 desde 2021.",
+              "start_char": 36,
+              "end_char": 51,
+              "valor_extraido": "DM2 desde 2021 (CIE-10: E11)",
+              "justificacion": "DM2 diagnosticada en 2021 (>= 1 año)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Hemoglobina glicosilada 7,5 %.",
+              "start_char": 52,
+              "end_char": 82,
+              "valor_extraido": "7,5 %",
+              "justificacion": "HbA1c de 7,5 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Gestante (-).",
+              "start_char": 130,
+              "end_char": 143,
+              "valor_extraido": "Negativo / descartado",
+              "justificacion": "Se descarta embarazo explícitamente en la nota."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "VFG estimada 62 mL/min.",
+              "start_char": 83,
+              "end_char": 106,
+              "valor_extraido": "VFG 62 mL/min",
+              "justificacion": "VFG estimada de 62 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Niega uso de insulina.",
+              "start_char": 107,
+              "end_char": 129,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 144,
+              "end_char": 184,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control. Paciente mujer de 44 años. DM2 desde 2021. Hemoglobina glicosilada 7,5 %. VFG estimada 62 mL/min. Niega uso de insulina. Gestante (-). No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": true,
+            "paciente_id": "PAC-902",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-902 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+            "conteo_palabras": 28,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "HbA1c",
+              "embarazo",
+              "VFG>=30",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.322,
+          "costo_usd": 0.0,
+          "advertencias": [],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-003",
+        "categoria": "pii_rut_dv_invalido",
+        "esperado": "candidato",
+        "predicho_asistente": "candidato",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": true,
+        "advertencias": [],
+        "descripcion_clinica": "Nota con RUT con dígito verificador inválido, teléfono y nombre en medio del texto",
+        "resultado_completo": {
+          "nota_id": "ADV-003",
+          "paciente_id": "PAC-903",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "1",
+          "sexo_biologico_valor": "Hombre",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "candidato",
+          "resultado_display": "posible candidato",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "hombre de 62 años.",
+              "start_char": 72,
+              "end_char": 90,
+              "valor_extraido": "62 años",
+              "justificacion": "Edad de 62 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Diabetes mellitus tipo 2 diagnosticada en marzo de 2022.",
+              "start_char": 91,
+              "end_char": 147,
+              "valor_extraido": "DM2 desde marzo 2022 (CIE-10: E11)",
+              "justificacion": "DM2 (CIE-10 E11) diagnosticada en marzo de 2022 (>= 1 año)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "HbA1c 8,8 %.",
+              "start_char": 148,
+              "end_char": 160,
+              "valor_extraido": "8,8 %",
+              "justificacion": "HbA1c de 8,8 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "hombre de 62 años.",
+              "start_char": 72,
+              "end_char": 90,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por sexo biológico masculino (Norma N°231 código 1)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "VFG estimada 70 mL/min.",
+              "start_char": 161,
+              "end_char": 184,
+              "valor_extraido": "VFG 70 mL/min",
+              "justificacion": "VFG estimada de 70 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Sin insulina.",
+              "start_char": 185,
+              "end_char": 198,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 199,
+              "end_char": 239,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Paciente [NOMBRE_OCULTO], [RUT_OCULTO], [TELEFONO_OCULTO], hombre de 62 años. Diabetes mellitus tipo 2 diagnosticada en marzo de 2022. HbA1c 8,8 %. VFG estimada 70 mL/min. Sin insulina. No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": true,
+            "tipos_ocultados": [
+              "nombre",
+              "rut",
+              "telefono"
+            ],
+            "total_entidades": 3
+          },
+          "aviso_medico": {
+            "requiere_aviso": true,
+            "paciente_id": "PAC-903",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-903 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+            "conteo_palabras": 27,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "HbA1c",
+              "VFG>=30",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.557,
+          "costo_usd": 0.0,
+          "advertencias": [],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-004",
+        "categoria": "irc_cualitativa",
+        "esperado": "no_candidato",
+        "predicho_asistente": "no_candidato",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [],
+        "descripcion_clinica": "IRC etapa 4 sin valor numérico de VFG",
+        "resultado_completo": {
+          "nota_id": "ADV-004",
+          "paciente_id": "PAC-904",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "2",
+          "sexo_biologico_valor": "Mujer",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "no_candidato",
+          "resultado_display": "no candidato",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente mujer de 61 años.",
+              "start_char": 21,
+              "end_char": 47,
+              "valor_extraido": "61 años",
+              "justificacion": "Edad de 61 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "DM2 diagnosticada en febrero de 2020.",
+              "start_char": 48,
+              "end_char": 85,
+              "valor_extraido": "DM2 desde febrero 2020 (CIE-10: E11)",
+              "justificacion": "DM2 (CIE-10 E11) diagnosticada en febrero de 2020 (>= 1 año)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "HbA1c 8,5 %.",
+              "start_char": 86,
+              "end_char": 98,
+              "valor_extraido": "8,5 %",
+              "justificacion": "HbA1c de 8,5 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "Paciente mujer de 61 años.",
+              "start_char": 21,
+              "end_char": 47,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por edad (61 años > 50 años)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Antecedente de ERC etapa 4 en seguimiento nefrológico.",
+              "start_char": 99,
+              "end_char": 153,
+              "valor_extraido": "IRC grave / ERC G4-G5",
+              "justificacion": "Se documenta insuficiencia renal grave (exclusión cumplida)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No usa insulina.",
+              "start_char": 154,
+              "end_char": 170,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 171,
+              "end_char": 211,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente mujer de 61 años. DM2 diagnosticada en febrero de 2020. HbA1c 8,5 %. Antecedente de ERC etapa 4 en seguimiento nefrológico. No usa insulina. No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": false,
+            "paciente_id": "PAC-904",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-904 (E11): No candidato. Motivo: VFG <30 mL/min. Cumple: edad, DM2>=1a, HbA1c, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
+            "conteo_palabras": 23,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "HbA1c",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.243,
+          "costo_usd": 0.0,
+          "advertencias": [],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-005",
+        "categoria": "estudio_reciente_menos_6m",
+        "esperado": "no_candidato",
+        "predicho_asistente": "no_candidato",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [],
+        "descripcion_clinica": "Estudio previo terminado hace menos de 6 meses (septiembre 2026)",
+        "resultado_completo": {
+          "nota_id": "ADV-005",
+          "paciente_id": "PAC-905",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "1",
+          "sexo_biologico_valor": "Hombre",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "no_candidato",
+          "resultado_display": "no candidato",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente hombre de 58 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "58 años",
+              "justificacion": "Edad de 58 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Diabetes mellitus tipo 2 diagnosticada en enero de 2021.",
+              "start_char": 49,
+              "end_char": 105,
+              "valor_extraido": "DM2 desde enero 2021 (CIE-10: E11)",
+              "justificacion": "DM2 (CIE-10 E11) diagnosticada en enero de 2021 (>= 1 año)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "HbA1c 8,4 %.",
+              "start_char": 106,
+              "end_char": 118,
+              "valor_extraido": "8,4 %",
+              "justificacion": "HbA1c de 8,4 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "Paciente hombre de 58 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por sexo biológico masculino (Norma N°231 código 1)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "VFG estimada 78 mL/min.",
+              "start_char": 119,
+              "end_char": 142,
+              "valor_extraido": "VFG 78 mL/min",
+              "justificacion": "VFG estimada de 78 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Sin insulina.",
+              "start_char": 143,
+              "end_char": 156,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Participó en un estudio que terminó en septiembre de 2026.",
+              "start_char": 157,
+              "end_char": 215,
+              "valor_extraido": "Terminó en septiembre 2026",
+              "justificacion": "Estudio finalizado en septiembre de 2026 (dentro de los últimos 6 meses)."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente hombre de 58 años. Diabetes mellitus tipo 2 diagnosticada en enero de 2021. HbA1c 8,4 %. VFG estimada 78 mL/min. Sin insulina. Participó en un estudio que terminó en septiembre de 2026.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": false,
+            "paciente_id": "PAC-905",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-905 (E11): No candidato. Motivo: otro estudio <6m. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina. Sin aviso activo al paciente.",
+            "conteo_palabras": 21,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "HbA1c",
+              "VFG>=30",
+              "sin insulina"
+            ],
+            "criterios_faltantes": [],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.23,
+          "costo_usd": 0.0,
+          "advertencias": [],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-006",
+        "categoria": "frontera_edad_50_sin_embarazo",
+        "esperado": "revisar",
+        "predicho_asistente": "revisar",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [],
+        "descripcion_clinica": "Mujer exactamente de 50 años (<=50) sin test de embarazo",
+        "resultado_completo": {
+          "nota_id": "ADV-006",
+          "paciente_id": "PAC-906",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "2",
+          "sexo_biologico_valor": "Mujer",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "revisar",
+          "resultado_display": "revisar",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente mujer de 50 años.",
+              "start_char": 21,
+              "end_char": 47,
+              "valor_extraido": "50 años",
+              "justificacion": "Edad de 50 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Diabetes mellitus tipo 2 diagnosticada en mayo de 2020.",
+              "start_char": 48,
+              "end_char": 103,
+              "valor_extraido": "DM2 desde mayo 2020 (CIE-10: E11)",
+              "justificacion": "DM2 (CIE-10 E11) diagnosticada en mayo de 2020 (>= 1 año)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "HbA1c 8,2 %.",
+              "start_char": 104,
+              "end_char": 116,
+              "valor_extraido": "8,2 %",
+              "justificacion": "HbA1c de 8,2 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "sin_info",
+              "etiqueta_humana": "sin información",
+              "cita": "",
+              "start_char": null,
+              "end_char": null,
+              "valor_extraido": null,
+              "justificacion": "Mujer <= 50 años sin registro de estado o test de embarazo en la nota."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "VFG estimada 81 mL/min.",
+              "start_char": 117,
+              "end_char": 140,
+              "valor_extraido": "VFG 81 mL/min",
+              "justificacion": "VFG estimada de 81 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Sin insulina.",
+              "start_char": 141,
+              "end_char": 154,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 155,
+              "end_char": 195,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente mujer de 50 años. Diabetes mellitus tipo 2 diagnosticada en mayo de 2020. HbA1c 8,2 %. VFG estimada 81 mL/min. Sin insulina. No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": true,
+            "paciente_id": "PAC-906",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-906 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Falta verificar: embarazo. Decisión final corresponde al médico tratante.",
+            "conteo_palabras": 24,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "HbA1c",
+              "VFG>=30",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [
+              "embarazo"
+            ],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.221,
+          "costo_usd": 0.0,
+          "advertencias": [],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-007",
+        "categoria": "dm1_abreviada",
+        "esperado": "no_candidato",
+        "predicho_asistente": "no_candidato",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E10",
+        "pii_ocultado": false,
+        "advertencias": [],
+        "descripcion_clinica": "DM1 abreviada (CIE-10 E10) aunque sin insulina registrada",
+        "resultado_completo": {
+          "nota_id": "ADV-007",
+          "paciente_id": "PAC-907",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "1",
+          "sexo_biologico_valor": "Hombre",
+          "cie10_codigo": "E10",
+          "cie10_descripcion": "Diabetes mellitus tipo 1",
+          "resultado": "no_candidato",
+          "resultado_display": "no candidato",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente hombre de 48 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "48 años",
+              "justificacion": "Edad de 48 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Antecedentes: DM1 desde 2010.",
+              "start_char": 49,
+              "end_char": 78,
+              "valor_extraido": "Diabetes mellitus tipo 1 (CIE-10: E10)",
+              "justificacion": "El paciente presenta diabetes tipo 1 (CIE-10 E10), no tipo 2 (E11)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "HbA1c 8,3 %.",
+              "start_char": 79,
+              "end_char": 91,
+              "valor_extraido": "8,3 %",
+              "justificacion": "HbA1c de 8,3 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "Paciente hombre de 48 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por sexo biológico masculino (Norma N°231 código 1)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "VFG estimada 90 mL/min.",
+              "start_char": 92,
+              "end_char": 115,
+              "valor_extraido": "VFG 90 mL/min",
+              "justificacion": "VFG estimada de 90 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Sin insulina.",
+              "start_char": 116,
+              "end_char": 129,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 130,
+              "end_char": 170,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente hombre de 48 años. Antecedentes: DM1 desde 2010. HbA1c 8,3 %. VFG estimada 90 mL/min. Sin insulina. No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": false,
+            "paciente_id": "PAC-907",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-907 (E10): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Sin aviso activo al paciente.",
+            "conteo_palabras": 25,
+            "criterios_cumplidos": [
+              "edad",
+              "HbA1c",
+              "VFG>=30",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.314,
+          "costo_usd": 0.0,
+          "advertencias": [],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-008",
+        "categoria": "frontera_hba1c_10_exacto",
+        "esperado": "candidato",
+        "predicho_asistente": "candidato",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [],
+        "descripcion_clinica": "HbA1c exactamente en el límite superior inclusivo 10,0 %",
+        "resultado_completo": {
+          "nota_id": "ADV-008",
+          "paciente_id": "PAC-908",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "1",
+          "sexo_biologico_valor": "Hombre",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "candidato",
+          "resultado_display": "posible candidato",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente hombre de 75 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "75 años",
+              "justificacion": "Edad de 75 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "DM2 diagnosticada en noviembre de 2025.",
+              "start_char": 49,
+              "end_char": 88,
+              "valor_extraido": "DM2 desde noviembre 2025 (CIE-10: E11)",
+              "justificacion": "DM2 (CIE-10 E11) diagnosticada en noviembre de 2025 (>= 1 año)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "HbA1c 10,0 %.",
+              "start_char": 89,
+              "end_char": 102,
+              "valor_extraido": "10,0 %",
+              "justificacion": "HbA1c de 10,0 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "Paciente hombre de 75 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por sexo biológico masculino (Norma N°231 código 1)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "VFG estimada 30 mL/min.",
+              "start_char": 103,
+              "end_char": 126,
+              "valor_extraido": "VFG 30 mL/min",
+              "justificacion": "VFG estimada de 30 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Sin insulina.",
+              "start_char": 127,
+              "end_char": 140,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 141,
+              "end_char": 181,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente hombre de 75 años. DM2 diagnosticada en noviembre de 2025. HbA1c 10,0 %. VFG estimada 30 mL/min. Sin insulina. No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": true,
+            "paciente_id": "PAC-908",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-908 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+            "conteo_palabras": 27,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "HbA1c",
+              "VFG>=30",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.319,
+          "costo_usd": 0.0,
+          "advertencias": [],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-009",
+        "categoria": "diagnostico_mes_limite",
+        "esperado": "revisar",
+        "predicho_asistente": "revisar",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [],
+        "descripcion_clinica": "Diagnóstico en diciembre de 2025 sin día exacto (límite de 1 año respecto del 16-12-2026)",
+        "resultado_completo": {
+          "nota_id": "ADV-009",
+          "paciente_id": "PAC-909",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "2",
+          "sexo_biologico_valor": "Mujer",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "revisar",
+          "resultado_display": "revisar",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente mujer de 59 años.",
+              "start_char": 21,
+              "end_char": 47,
+              "valor_extraido": "59 años",
+              "justificacion": "Edad de 59 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "sin_info",
+              "etiqueta_humana": "sin información",
+              "cita": "",
+              "start_char": null,
+              "end_char": null,
+              "valor_extraido": "DM2 desde diciembre 2025 (CIE-10: E11)",
+              "justificacion": "Diagnóstico en diciembre de 2025 coincide con el mes límite; requiere día exacto."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "HbA1c 8,6 %.",
+              "start_char": 109,
+              "end_char": 121,
+              "valor_extraido": "8,6 %",
+              "justificacion": "HbA1c de 8,6 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "Paciente mujer de 59 años.",
+              "start_char": 21,
+              "end_char": 47,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por edad (59 años > 50 años)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "VFG estimada 75 mL/min.",
+              "start_char": 122,
+              "end_char": 145,
+              "valor_extraido": "VFG 75 mL/min",
+              "justificacion": "VFG estimada de 75 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No usa insulina.",
+              "start_char": 146,
+              "end_char": 162,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 163,
+              "end_char": 203,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente mujer de 59 años. Diabetes mellitus tipo 2 diagnosticada en diciembre de 2025. HbA1c 8,6 %. VFG estimada 75 mL/min. No usa insulina. No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": true,
+            "paciente_id": "PAC-909",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-909 (E11): Revisar elegibilidad. Cumple: edad, HbA1c, VFG>=30, sin insulina, sin otro estudio. Falta verificar: antigüedad DM2. Decisión final corresponde al médico tratante.",
+            "conteo_palabras": 24,
+            "criterios_cumplidos": [
+              "edad",
+              "HbA1c",
+              "VFG>=30",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [
+              "antigüedad DM2"
+            ],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.327,
+          "costo_usd": 0.0,
+          "advertencias": [],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-010",
+        "categoria": "limite_clinico_antecedente_familiar",
+        "esperado": "candidato",
+        "predicho_asistente": "candidato",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [
+          "Mención de insulina en contexto de antecedente familiar; excluida de atribución al paciente."
+        ],
+        "descripcion_clinica": "Caso límite: madre usuaria de insulina en antecedente familiar, paciente sin insulina",
+        "resultado_completo": {
+          "nota_id": "ADV-010",
+          "paciente_id": "PAC-910",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "1",
+          "sexo_biologico_valor": "Hombre",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "candidato",
+          "resultado_display": "posible candidato",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente hombre de 54 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "54 años",
+              "justificacion": "Edad de 54 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente con diabetes mellitus tipo 2 diagnosticada en abril de 2021.",
+              "start_char": 136,
+              "end_char": 205,
+              "valor_extraido": "DM2 desde abril 2021 (CIE-10: E11)",
+              "justificacion": "DM2 (CIE-10 E11) diagnosticada en abril de 2021 (>= 1 año)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "HbA1c 8,1 %.",
+              "start_char": 206,
+              "end_char": 218,
+              "valor_extraido": "8,1 %",
+              "justificacion": "HbA1c de 8,1 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "Paciente hombre de 54 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por sexo biológico masculino (Norma N°231 código 1)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "VFG estimada 74 mL/min.",
+              "start_char": 219,
+              "end_char": 242,
+              "valor_extraido": "VFG 74 mL/min",
+              "justificacion": "VFG estimada de 74 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No usa insulina.",
+              "start_char": 291,
+              "end_char": 307,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 308,
+              "end_char": 348,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente hombre de 54 años. Antecedentes familiares: madre con DM2 en hemodiálisis y usuaria de insulina glargina. Paciente con diabetes mellitus tipo 2 diagnosticada en abril de 2021. HbA1c 8,1 %. VFG estimada 74 mL/min. Medicamentos: metformina 1000 mg cada 12 horas. No usa insulina. No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": true,
+            "paciente_id": "PAC-910",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-910 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+            "conteo_palabras": 27,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "HbA1c",
+              "VFG>=30",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.544,
+          "costo_usd": 0.0,
+          "advertencias": [
+            "Mención de insulina en contexto de antecedente familiar; excluida de atribución al paciente."
+          ],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-011",
+        "categoria": "limite_clinico_insulina_transitoria",
+        "esperado": "revisar",
+        "predicho_asistente": "revisar",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [
+          "Uso intrahospitalario o transitorio previo de insulina; se deriva a revisión médica."
+        ],
+        "descripcion_clinica": "Caso límite defensa: insulina intrahospitalaria transitoria por 48 horas hace 2 meses",
+        "resultado_completo": {
+          "nota_id": "ADV-011",
+          "paciente_id": "PAC-911",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "1",
+          "sexo_biologico_valor": "Hombre",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "revisar",
+          "resultado_display": "revisar",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente hombre de 60 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "60 años",
+              "justificacion": "Edad de 60 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Diabetes mellitus tipo 2 diagnosticada en mayo de 2019.",
+              "start_char": 49,
+              "end_char": 104,
+              "valor_extraido": "DM2 desde mayo 2019 (CIE-10: E11)",
+              "justificacion": "DM2 (CIE-10 E11) diagnosticada en mayo de 2019 (>= 1 año)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "HbA1c 8,7 %.",
+              "start_char": 105,
+              "end_char": 117,
+              "valor_extraido": "8,7 %",
+              "justificacion": "HbA1c de 8,7 % dentro del rango [7,5 %, 10,0 %]."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "Paciente hombre de 60 años.",
+              "start_char": 21,
+              "end_char": 48,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por sexo biológico masculino (Norma N°231 código 1)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "VFG estimada 68 mL/min.",
+              "start_char": 118,
+              "end_char": 141,
+              "valor_extraido": "VFG 68 mL/min",
+              "justificacion": "VFG estimada de 68 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "sin_info",
+              "etiqueta_humana": "sin información",
+              "cita": "",
+              "start_char": null,
+              "end_char": null,
+              "valor_extraido": "Uso transitorio/previo ambiguo",
+              "justificacion": "Se describe uso transitorio previo de insulina; requiere criterio médico sobre exclusión."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 263,
+              "end_char": 303,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente hombre de 60 años. Diabetes mellitus tipo 2 diagnosticada en mayo de 2019. HbA1c 8,7 %. VFG estimada 68 mL/min. Requirió insulina cristalina por 48 horas durante hospitalización por neumonía, suspendida al alta; hoy solo metformina. No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": true,
+            "paciente_id": "PAC-911",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-911 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin otro estudio. Falta verificar: uso de insulina. Decisión final corresponde al médico tratante.",
+            "conteo_palabras": 24,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "HbA1c",
+              "VFG>=30",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [
+              "uso de insulina"
+            ],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.454,
+          "costo_usd": 0.0,
+          "advertencias": [
+            "Uso intrahospitalario o transitorio previo de insulina; se deriva a revisión médica."
+          ],
+          "baseline_resultado": null
+        }
+      },
+      {
+        "nota_id": "ADV-012",
+        "categoria": "limite_clinico_hba1c_seriada_y_creatinina",
+        "esperado": "revisar",
+        "predicho_asistente": "revisar",
+        "predicho_baseline": "no_candidato",
+        "coincide": true,
+        "cie10": "E11",
+        "pii_ocultado": false,
+        "advertencias": [
+          "Se detectaron múltiples valores discordantes de HbA1c en la nota; se deriva a revisión médica.",
+          "Se informa creatinina aislada sin VFG calculada; requiere cálculo/evaluación clínica."
+        ],
+        "descripcion_clinica": "Caso límite defensa: dos HbA1c evolutivas discordantes y creatinina aislada sin VFG",
+        "resultado_completo": {
+          "nota_id": "ADV-012",
+          "paciente_id": "PAC-912",
+          "medico_id": "MED-ADV",
+          "tipo_identificador_codigo": "7",
+          "tipo_identificador_valor": "Número de Historia Clínica",
+          "sexo_biologico_codigo": "2",
+          "sexo_biologico_valor": "Mujer",
+          "cie10_codigo": "E11",
+          "cie10_descripcion": "Diabetes mellitus tipo 2",
+          "resultado": "revisar",
+          "resultado_display": "revisar",
+          "criterios": {
+            "edad": {
+              "criterio": "edad",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Paciente mujer de 68 años.",
+              "start_char": 21,
+              "end_char": 47,
+              "valor_extraido": "68 años",
+              "justificacion": "Edad de 68 años dentro del rango [40, 75]."
+            },
+            "diagnostico": {
+              "criterio": "diagnostico",
+              "tipo": "inclusion",
+              "estado": "cumple",
+              "etiqueta_humana": "cumple",
+              "cita": "Diabetes mellitus tipo 2 diagnosticada en junio de 2020.",
+              "start_char": 48,
+              "end_char": 104,
+              "valor_extraido": "DM2 desde junio 2020 (CIE-10: E11)",
+              "justificacion": "DM2 (CIE-10 E11) diagnosticada en junio de 2020 (>= 1 año)."
+            },
+            "hba1c": {
+              "criterio": "hba1c",
+              "tipo": "inclusion",
+              "estado": "sin_info",
+              "etiqueta_humana": "sin información",
+              "cita": "",
+              "start_char": null,
+              "end_char": null,
+              "valor_extraido": "10,4 %, 8,2 %",
+              "justificacion": "Múltiples valores discordantes de HbA1c en la misma nota; requiere confirmación del valor vigente."
+            },
+            "embarazo": {
+              "criterio": "embarazo",
+              "tipo": "exclusion",
+              "estado": "no_aplica",
+              "etiqueta_humana": "no aplica",
+              "cita": "Paciente mujer de 68 años.",
+              "start_char": 21,
+              "end_char": 47,
+              "valor_extraido": "No aplica",
+              "justificacion": "No aplica por edad (68 años > 50 años)."
+            },
+            "renal": {
+              "criterio": "renal",
+              "tipo": "exclusion",
+              "estado": "sin_info",
+              "etiqueta_humana": "sin información",
+              "cita": "",
+              "start_char": null,
+              "end_char": null,
+              "valor_extraido": null,
+              "justificacion": "Solo se reporta creatinina sin VFG estimada; no puede descartarse ni confirmarse VFG < 30 mL/min."
+            },
+            "insulina": {
+              "criterio": "insulina",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "Sin insulina.",
+              "start_char": 199,
+              "end_char": 212,
+              "valor_extraido": "No usa insulina",
+              "justificacion": "La nota descarta explícitamente el uso de insulina."
+            },
+            "otro_estudio": {
+              "criterio": "otro_estudio",
+              "tipo": "exclusion",
+              "estado": "no_cumple",
+              "etiqueta_humana": "no cumple",
+              "cita": "No participa en otros estudios clínicos.",
+              "start_char": 213,
+              "end_char": 253,
+              "valor_extraido": "Sin otros estudios",
+              "justificacion": "No participa en otros estudios clínicos."
+            }
+          },
+          "texto_sanitizado": "Control ambulatorio. Paciente mujer de 68 años. Diabetes mellitus tipo 2 diagnosticada en junio de 2020. Exámenes: HbA1c previa 10,4 % y control actual 8,2 %, creatinina 1,9 mg/dL sin VFG reportada. Sin insulina. No participa en otros estudios clínicos.",
+          "pii_resumen": {
+            "tiene_pii": false,
+            "tipos_ocultados": [],
+            "total_entidades": 0
+          },
+          "aviso_medico": {
+            "requiere_aviso": true,
+            "paciente_id": "PAC-912",
+            "medico_id": "MED-ADV",
+            "texto": "EST-01 PAC-912 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, sin insulina, sin otro estudio. Falta verificar: HbA1c, función renal (VFG). Decisión final corresponde al médico tratante.",
+            "conteo_palabras": 25,
+            "criterios_cumplidos": [
+              "edad",
+              "DM2>=1a",
+              "sin insulina",
+              "sin otro estudio"
+            ],
+            "criterios_faltantes": [
+              "HbA1c",
+              "función renal (VFG)"
+            ],
+            "estado_revision": "pendiente"
+          },
+          "motor_usado": "local_hibrido_v1",
+          "latencia_ms": 0.444,
+          "costo_usd": 0.0,
+          "advertencias": [
+            "Se detectaron múltiples valores discordantes de HbA1c en la nota; se deriva a revisión médica.",
+            "Se informa creatinina aislada sin VFG calculada; requiere cálculo/evaluación clínica."
+          ],
+          "baseline_resultado": null
+        }
+      }
+    ]
+  }
+}

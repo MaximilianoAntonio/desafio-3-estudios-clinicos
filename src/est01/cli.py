@@ -1,0 +1,76 @@
+"""CLI reproducible para evaluar EST-01, tamizar una nota o levantar la micro-consola."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from est01.evaluation import run_full_evaluation
+from est01.pipeline import screen_note
+from est01.schemas import ClinicalNoteInput
+
+
+def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
+    parser = argparse.ArgumentParser(
+        prog="est01",
+        description="Asistente clínico de elegibilidad EST-01 (evaluación, tamizaje y visor).",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_eval = sub.add_parser("evaluate", help="Ejecuta la evaluación completa sobre las 60 notas y guarda salidas.")
+    p_eval.add_argument("--engine", choices=["local", "gemini"], default="local")
+
+    p_screen = sub.add_parser("screen", help="Evalúa una nota clínica individual desde CLI.")
+    p_screen.add_argument("--texto", required=True)
+    p_screen.add_argument("--paciente-id", default="PAC-999")
+    p_screen.add_argument("--sexo", default="2", help="Código Norma N°231 (1=Hombre, 2=Mujer)")
+    p_screen.add_argument("--engine", choices=["local", "gemini"], default="local")
+
+    p_serve = sub.add_parser("serve", help="Levanta API FastAPI + micro-consola de evidencia.")
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8000)
+
+    args = parser.parse_args()
+
+    if args.command == "evaluate":
+        rep = run_full_evaluation(engine=args.engine, save_outputs=True)
+        asst = rep["comparacion_modelos"]["asistente"]
+        base = rep["comparacion_modelos"]["regla_simple"]
+        bneg = rep["comparacion_modelos"]["regla_negacion_basica"]
+        g = rep["garantias_verificadas"]
+        print("=== EVALUACIÓN EST-01 ===")
+        print(f"Notas procesadas: {rep['total_notas_paquete']} | Distribución: {rep['distribucion_60_notas']}")
+        print(f"CA1 Candidatos perdidos: {g['ca1_candidatos_perdidos']} | Retención: {asst['retencion_candidatos_ca1']*100:.1f}%")
+        print(f"CA2 Citas literales: {g['ca2_citas_literales']}/{g['ca2_citas_totales']} ({g['ca2_tasa_literalidad']*100:.1f}%)")
+        print(f"CA3 Notas con PII: {g['ca3_notas_con_pii_detectadas']} | Fugas PII: {g['ca3_fugas_pii']}")
+        print(f"CA6 Máx palabras aviso: {g['ca6_max_palabras_aviso']} / 60")
+        print("-" * 60)
+        for m in (asst, bneg, base):
+            print(
+                f"{m['modelo']:<45} | U_clin={m['utilidad_clinica_u_clin']:+.4f} "
+                f"IC95={m['u_clin_ic95']} | Acc={m['exactitud_paciente']*100:5.1f}% "
+                f"| MacroF1={m['macro_f1']:.3f} | CA1_perd={m['candidatos_perdidos_ca1']}"
+            )
+        adv = rep["suite_adversaria"]
+        print(f"Suite adversaria: {adv['aciertos']}/{adv['total']} ({adv['exactitud']*100:.1f}%)")
+    elif args.command == "screen":
+        note = ClinicalNoteInput(
+            nota_id="CLI-001",
+            paciente_id=args.paciente_id,
+            sexo_biologico_codigo=args.sexo,
+            texto=args.texto,
+        )
+        res = screen_note(note, engine=args.engine)
+        print(json.dumps(res.model_dump(), ensure_ascii=False, indent=2))
+    elif args.command == "serve":
+        import uvicorn
+
+        uvicorn.run("est01.api:app", host=args.host, port=args.port, reload=False)
+
+
+if __name__ == "__main__":
+    main()

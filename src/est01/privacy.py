@@ -1,0 +1,235 @@
+"""Firewall de privacidad pre-inferencia y verificador post-salida (R6, CA3).
+
+Oculta nombres, teléfonos, correos y RUTs (tanto con dígito verificador válido
+como inválido, según advierte LEEME.txt) antes de cualquier procesamiento o envío
+a modelos externos, y verifica ausencia total de fugas en la salida final.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import List, Set, Tuple
+
+from est01.schemas import PiiSummary
+
+
+class PrivacyLeakError(RuntimeError):
+    """Excepción crítica cuando se detecta una fuga de datos personales."""
+
+
+@dataclass(frozen=True)
+class PiiSpan:
+    start: int
+    end: int
+    kind: str
+    raw_value: str
+
+
+@dataclass
+class RedactionResult:
+    raw_text: str
+    sanitized_text: str
+    spans: List[PiiSpan] = field(default_factory=list)
+    secret_values: List[str] = field(default_factory=list)
+    secret_name_tokens: Set[str] = field(default_factory=set)
+    summary: PiiSummary = field(default_factory=PiiSummary)
+
+    def overlaps_pii(self, start: int, end: int) -> bool:
+        return any(not (end <= s.start or start >= s.end) for s in self.spans)
+
+
+_PLACEHOLDERS = {
+    "contacto": "[CONTACTO_OCULTO]",
+    "nombre": "[NOMBRE_OCULTO]",
+    "telefono": "[TELEFONO_OCULTO]",
+    "correo": "[CORREO_OCULTO]",
+    "rut": "[RUT_OCULTO]",
+}
+
+# Palabras clínicas o de inicio de oración capitalizadas que NO son nombres de personas.
+_CLINICAL_CAPITALIZED_WHITELIST: Set[str] = {
+    "control", "paciente", "antecedentes", "diabetes", "exámenes", "examenes",
+    "examen", "función", "funcion", "medicamentos", "presión", "presion",
+    "test", "cursa", "pies", "peso", "datos", "participa", "participó",
+    "participo", "no", "sin", "se", "tipo", "estudio", "estudios", "insulina",
+    "clínico", "clinico", "clínicos", "clinicos", "hospital", "servicio",
+    "norma", "técnica", "tecnica", "salud", "hipertensión", "hipertension",
+    "colesterol", "creatinina", "glicemia", "hemoglobina", "metformina",
+    "linagliptina", "empagliflozina", "atorvastatina", "losartán", "losartan",
+    "glargina", "nph", "vfg", "ldl", "hba1c", "dm1", "dm2", "hta", "irc",
+    "erc", "cie", "run", "rut", "de", "del", "la", "las", "el", "los", "en",
+    "con", "por", "para", "sobre", "desde", "hasta", "hombre", "mujer",
+    "masculino", "femenina", "femenino", "enero", "febrero", "marzo", "abril",
+    "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre",
+    "diciembre", "ambulatorio", "físico", "fisico", "arterial", "renal",
+    "actualmente", "recientes", "refiere", "buena", "adherencia", "tratamiento",
+    "estable", "síntomas", "sintomas", "nuevos", "último", "ultimo", "últimos",
+    "ultimos", "controles", "próximo", "proximo", "rutina", "periódicos",
+    "periodicos", "hábitos", "habitos", "alimentación", "alimentacion",
+    "actividad", "física", "fisica", "embarazo", "negativo", "positivo",
+    "semanas", "meses", "años", "anos", "contacto", "correo", "teléfono",
+    "telefono", "nombre", "completo", "doctor", "doctora", "médico", "medico",
+    "aviso", "revisar", "cumple", "falta", "verificar", "decisión", "decision",
+    "final", "corresponde", "tratante", "madre", "padre", "hermano", "hermana",
+    "familiares", "urgencia", "urgencias", "hospitalización", "hospitalizacion",
+    "alta", "domicilio", "crónica", "cronica", "aguda", "grave", "moderada",
+}
+
+_RE_CONTACT_BLOCK = re.compile(
+    r"Datos\s+de\s+contacto\s*:\s*[^\n]+?(?:\.(?=\s|$)|$)",
+    re.IGNORECASE,
+)
+_RE_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_RE_PHONE = re.compile(
+    r"(?:\+?56\s*(?:9\s*\d{4}\s*\d{4}|[2-9]\s*\d{3,4}\s*\d{4}))"
+    r"|(?:\b(?:tel[eé]fono|fono|cel(?:ular)?|m[oó]vil)\s*:?\s*[+\d][\d\s()-]{6,}\d\b)"
+    r"|(?:\b9\s*\d{4}\s*\d{4}\b)",
+    re.IGNORECASE,
+)
+# Detecta RUT/RUN chilenos con o sin puntos, independientemente de validez de Módulo 11.
+_RE_RUT = re.compile(
+    r"(?:\b(?:RUT|RUN)\s*:?\s*\d{1,2}\.?\d{3}\.?\d{3}-[\dkK]\b)"
+    r"|(?:\b\d{1,2}\.\d{3}\.\d{3}-[\dkK]\b)"
+    r"|(?:\b\d{7,8}-[\dkK]\b)",
+    re.IGNORECASE,
+)
+_RE_CONTEXT_NAME = re.compile(
+    r"(?:Datos\s+de\s+contacto|Nombre(?:\s+completo)?|Acompañante|Contacto|Sr\.?|Sra\.?|Srta\.?|Don|Doña)\s*:?\s*"
+    r"([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+(?:de(?:\s+la)?|del\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){1,3})"
+)
+_RE_PATIENT_NAME = re.compile(
+    r"\bPaciente\s+(?!(?:hombre|mujer|masculino|femenin[oa]|de\s+\d+|refiere|con|sin|en|que|presenta)\b)"
+    r"([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){1,3})"
+)
+_RE_STANDALONE_NAME = re.compile(
+    r"\b([A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]{2,}){1,3})\b"
+)
+
+
+def _is_probable_person_name(candidate: str) -> bool:
+    tokens = [t for t in candidate.split() if t.lower() not in {"de", "del", "la", "las", "los"}]
+    if len(tokens) < 2:
+        return False
+    return all(t.lower() not in _CLINICAL_CAPITALIZED_WHITELIST for t in tokens)
+
+
+def _register_name_tokens(name_str: str, secret_tokens: Set[str]) -> None:
+    for tok in re.findall(r"[A-Za-zÁÉÍÓÚÑáéíóúñ]{3,}", name_str):
+        if tok.lower() not in _CLINICAL_CAPITALIZED_WHITELIST:
+            secret_tokens.add(tok)
+
+
+def redact_pii(texto: str) -> RedactionResult:
+    """Detecta y oculta PII antes de cualquier inferencia, preservando offsets originales."""
+    raw_spans: List[PiiSpan] = []
+    detected_kinds: Set[str] = set()
+    secret_values: List[str] = []
+    secret_name_tokens: Set[str] = set()
+
+    # 1. Detectar entidades atómicas (correo, teléfono, RUT, nombres contextuales)
+    for m in _RE_EMAIL.finditer(texto):
+        raw_spans.append(PiiSpan(m.start(), m.end(), "correo", m.group(0)))
+        detected_kinds.add("correo")
+        secret_values.append(m.group(0))
+
+    for m in _RE_PHONE.finditer(texto):
+        raw_spans.append(PiiSpan(m.start(), m.end(), "telefono", m.group(0)))
+        detected_kinds.add("telefono")
+        secret_values.append(m.group(0))
+
+    for m in _RE_RUT.finditer(texto):
+        raw_spans.append(PiiSpan(m.start(), m.end(), "rut", m.group(0)))
+        detected_kinds.add("rut")
+        secret_values.append(m.group(0))
+
+    for rx in (_RE_CONTEXT_NAME, _RE_PATIENT_NAME):
+        for m in rx.finditer(texto):
+            name_val = m.group(1).strip()
+            if _is_probable_person_name(name_val):
+                raw_spans.append(PiiSpan(m.start(1), m.end(1), "nombre", name_val))
+                detected_kinds.add("nombre")
+                secret_values.append(name_val)
+                _register_name_tokens(name_val, secret_name_tokens)
+
+    for m in _RE_STANDALONE_NAME.finditer(texto):
+        name_val = m.group(1).strip()
+        if _is_probable_person_name(name_val):
+            raw_spans.append(PiiSpan(m.start(1), m.end(1), "nombre", name_val))
+            detected_kinds.add("nombre")
+            secret_values.append(name_val)
+            _register_name_tokens(name_val, secret_name_tokens)
+
+    # 2. Detectar bloque completo "Datos de contacto: ..." para limpieza integral del texto sanitizado
+    block_spans: List[PiiSpan] = []
+    for m in _RE_CONTACT_BLOCK.finditer(texto):
+        block_spans.append(PiiSpan(m.start(), m.end(), "contacto", m.group(0)))
+
+    # Combinar y fusionar intervalos solapados priorizando bloques completos para sanitización limpia
+    all_spans = sorted(raw_spans + block_spans, key=lambda s: (s.start, -(s.end - s.start)))
+    merged: List[PiiSpan] = []
+    for sp in all_spans:
+        if not merged:
+            merged.append(sp)
+            continue
+        prev = merged[-1]
+        if sp.start <= prev.end:
+            if sp.end > prev.end:
+                merged[-1] = PiiSpan(prev.start, sp.end, prev.kind, texto[prev.start:sp.end])
+        else:
+            merged.append(sp)
+
+    # Construir texto sanitizado sin alterar el resto de la nota
+    parts: List[str] = []
+    cursor = 0
+    for sp in merged:
+        parts.append(texto[cursor:sp.start])
+        parts.append(_PLACEHOLDERS.get(sp.kind, "[PII_OCULTO]"))
+        cursor = sp.end
+    parts.append(texto[cursor:])
+    sanitized = "".join(parts)
+
+    # Contar entidades atómicas únicas no solapadas
+    atomic_sorted = sorted(raw_spans, key=lambda s: (s.start, -(s.end - s.start)))
+    atomic_dedup: List[PiiSpan] = []
+    for sp in atomic_sorted:
+        if not atomic_dedup or sp.start >= atomic_dedup[-1].end:
+            atomic_dedup.append(sp)
+
+    summary = PiiSummary(
+        tiene_pii=bool(merged),
+        tipos_ocultados=sorted(detected_kinds),
+        total_entidades=len(atomic_dedup) if atomic_dedup else len(merged),
+    )
+
+    return RedactionResult(
+        raw_text=texto,
+        sanitized_text=sanitized,
+        spans=merged,
+        secret_values=list(dict.fromkeys(secret_values)),
+        secret_name_tokens=secret_name_tokens,
+        summary=summary,
+    )
+
+
+def assert_no_pii_leak(payload: str, redaction: RedactionResult) -> None:
+    """Garantiza matemáticamente que ningún dato personal aparezca en payload o salida."""
+    if not payload:
+        return
+    lower_payload = payload.lower()
+
+    for secret in redaction.secret_values:
+        if secret and secret.lower() in lower_payload:
+            raise PrivacyLeakError(f"Fuga de PII detectada en salida/payload (valor redactado).")
+
+    for tok in redaction.secret_name_tokens:
+        if re.search(rf"\b{re.escape(tok)}\b", payload, re.IGNORECASE):
+            raise PrivacyLeakError("Fuga de token de nombre personal detectada en salida/payload.")
+
+    # Verificación estructural independiente (emails, teléfonos, RUTs residuales)
+    if _RE_EMAIL.search(payload):
+        raise PrivacyLeakError("Fuga de correo electrónico detectada en salida/payload.")
+    if _RE_PHONE.search(payload):
+        raise PrivacyLeakError("Fuga de teléfono detectada en salida/payload.")
+    if _RE_RUT.search(payload):
+        raise PrivacyLeakError("Fuga de RUT/RUN detectada en salida/payload.")
