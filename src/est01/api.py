@@ -16,6 +16,7 @@ from est01.evaluation import (
     load_clinical_notes,
     load_documented_failures,
     load_labels,
+    load_stress_24_cases,
     run_full_evaluation,
 )
 from est01.pipeline import screen_note
@@ -130,6 +131,30 @@ def list_fallos_documentados() -> Dict[str, Any]:
         d["es_etiquetada"] = True
         d["categoria_adversaria"] = row["categoria_fallo"]
         d["descripcion_adversaria"] = row["explicacion_clinica"]
+        items.append(d)
+    return {"total": len(items), "notas": items}
+
+
+@app.get("/api/casos-estres")
+def list_casos_estres() -> Dict[str, Any]:
+    rows = load_stress_24_cases()
+    items: List[Dict[str, Any]] = []
+    for row in rows:
+        note = ClinicalNoteInput(
+            nota_id=row["case_id"],
+            paciente_id=row["paciente_id"],
+            tipo_identificador="7",
+            sexo_biologico_codigo=row["sexo_biologico_codigo"],
+            medico_id="MED-QA",
+            texto=row["texto"],
+        )
+        res = screen_note(note, engine="local")
+        res.baseline_resultado = evaluate_keyword_baseline(note).resultado
+        d = res.model_dump()
+        d["etiqueta_real"] = row["verdad_humana"]
+        d["es_etiquetada"] = True
+        d["categoria_adversaria"] = f"{row['familia']} ({row['tipo_verificacion']})"
+        d["descripcion_adversaria"] = row["escenario"]
         items.append(d)
     return {"total": len(items), "notas": items}
 

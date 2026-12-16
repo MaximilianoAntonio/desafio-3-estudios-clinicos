@@ -20,7 +20,7 @@ const CRITERION_ORDER = [
 
 let allNotes = [];
 let adversarialNotes = [];
-let failureNotes = [];
+let stressNotes = [];
 let currentFilter = "todas";
 let searchQuery = "";
 let selectedNote = null;
@@ -93,8 +93,8 @@ function getFilteredNotes() {
   const pool =
     currentFilter === "adversarias"
       ? adversarialNotes
-      : currentFilter === "fallos"
-      ? failureNotes
+      : currentFilter === "estres"
+      ? stressNotes
       : allNotes;
   return pool.filter((n) => {
     if (currentFilter === "candidato" && n.resultado !== "candidato") return false;
@@ -210,7 +210,7 @@ function renderDetail(note) {
   document.getElementById("decision-status").textContent =
     `Estado: ${note.aviso_medico.estado_revision}`;
 
-  const isReadOnlyDemo = currentFilter === "adversarias" || currentFilter === "fallos";
+  const isReadOnlyDemo = currentFilter === "adversarias" || currentFilter === "estres";
   document.querySelectorAll(".decision-buttons button").forEach((b) => {
     const dec = b.getAttribute("data-decision");
     b.classList.toggle("selected", dec === note.aviso_medico.estado_revision);
@@ -394,10 +394,10 @@ function setupDialog() {
 async function init() {
   const errEl = document.getElementById("global-error");
   try {
-    const [notasRes, advRes, failRes, evalRes] = await Promise.all([
+    const [notasRes, advRes, stressRes, evalRes] = await Promise.all([
       fetch("/api/notas"),
       fetch("/api/adversarias"),
-      fetch("/api/fallos-documentados"),
+      fetch("/api/casos-estres"),
       fetch("/api/evaluacion"),
     ]);
     if (!notasRes.ok || !evalRes.ok) {
@@ -405,12 +405,12 @@ async function init() {
     }
     const notasData = await notasRes.json();
     const advData = advRes.ok ? await advRes.json() : { notas: [] };
-    const failData = failRes.ok ? await failRes.json() : { notas: [] };
+    const stressData = stressRes.ok ? await stressRes.json() : { notas: [] };
     const evalData = await evalRes.json();
 
     allNotes = notasData.notas || [];
     adversarialNotes = advData.notas || [];
-    failureNotes = failData.notas || [];
+    stressNotes = stressData.notas || [];
 
     renderEvaluationTables(evalData);
     renderNoteList();

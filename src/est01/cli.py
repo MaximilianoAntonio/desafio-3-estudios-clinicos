@@ -6,7 +6,7 @@ import argparse
 import json
 import sys
 
-from est01.evaluation import run_full_evaluation
+from est01.evaluation import load_stress_24_cases, run_full_evaluation
 from est01.pipeline import screen_note
 from est01.schemas import ClinicalNoteInput
 
@@ -33,6 +33,8 @@ def main() -> None:
     p_serve = sub.add_parser("serve", help="Levanta API FastAPI + micro-consola de evidencia.")
     p_serve.add_argument("--host", default="127.0.0.1")
     p_serve.add_argument("--port", type=int, default=8000)
+
+    sub.add_parser("stress", help="Ejecuta la batería de 24 casos de estrés, outliers, fuera de dominio y fallos reales.")
 
     args = parser.parse_args()
 
@@ -74,6 +76,29 @@ def main() -> None:
         import uvicorn
 
         uvicorn.run("est01.api:app", host=args.host, port=args.port, reload=False)
+    elif args.command == "stress":
+        rows = load_stress_24_cases()
+        print(f"=== BATERÍA DE ESTRÉS Y FALLOS ({len(rows)} CASOS DIFERENTES) ===")
+        print(f"{'ID':<10} | {'Familia':<22} | {'Tipo':<18} | {'Humano':<12} | {'Sistema':<12} | {'OK'}")
+        print("-" * 92)
+        ok_count = 0
+        for row in rows:
+            note = ClinicalNoteInput(
+                nota_id=row["case_id"],
+                paciente_id=row["paciente_id"],
+                sexo_biologico_codigo=row["sexo_biologico_codigo"],
+                texto=row["texto"],
+            )
+            res = screen_note(note, engine="local")
+            matches = res.resultado == row["esperado_sistema"]
+            if matches:
+                ok_count += 1
+            print(
+                f"{row['case_id']:<10} | {row['familia']:<22} | {row['tipo_verificacion']:<18} | "
+                f"{row['verdad_humana']:<12} | {res.resultado:<12} | {'PASS' if matches else 'DIFF'}"
+            )
+        print("-" * 92)
+        print(f"Verificados según comportamiento esperado: {ok_count}/{len(rows)}")
 
 
 if __name__ == "__main__":

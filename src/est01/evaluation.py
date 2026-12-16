@@ -32,6 +32,7 @@ RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
 OUTPUT_DIR = PROJECT_ROOT / "data" / "outputs"
 ADVERSARIAL_CSV = PROJECT_ROOT / "data" / "adversarial_notes.csv"
 FAILURES_CSV = PROJECT_ROOT / "data" / "casos_fallo_asistente.csv"
+STRESS_24_CSV = PROJECT_ROOT / "data" / "casos_estres_y_fallos_24.csv"
 
 OUTCOMES: List[PatientOutcome] = ["candidato", "revisar", "no_candidato"]
 
@@ -82,6 +83,13 @@ def load_adversarial_notes(csv_path: Path = ADVERSARIAL_CSV) -> List[Dict[str, s
 
 
 def load_documented_failures(csv_path: Path = FAILURES_CSV) -> List[Dict[str, str]]:
+    if not csv_path.exists():
+        return []
+    with csv_path.open("r", encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def load_stress_24_cases(csv_path: Path = STRESS_24_CSV) -> List[Dict[str, str]]:
     if not csv_path.exists():
         return []
     with csv_path.open("r", encoding="utf-8", newline="") as fh:

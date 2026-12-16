@@ -1,13 +1,18 @@
 """Motor neuro-simbólico local costo-cero para extracción clínica EST-01.
 
-Combina tres capas 100 % reproducibles sin servicios pagados:
+Combina cuatro capas 100 % reproducibles sin servicios pagados:
 1. Segmentación de oraciones preservando offsets exactos en `raw_text` (CA2),
-   con vista normalizada tolerante a Unicode sucio (\u00a0, \u200b, \ufeff, \t, guiones).
+   con vista normalizada tolerante a Unicode sucio (\u00a0, \u200b, \ufeff, \t),
+   bytes de control (\x00, escapes ANSI, RTL \u202e), mojibake UTF-8/Latin-1 y
+   dígitos full-width (NFKC).
 2. Retriever semántico local (embeddings char_wb TF-IDF + TruncatedSVD L2) para
-   rescatar oraciones con errores de digitación severos ("diavetes", "hemoglovina
-   glicocilada", "insulna", "embaraso", "partisipa").
+   rescatar oraciones con errores de digitación severos.
 3. Solver simbólico clínico (NegEx en español, atribución familiar vs. paciente,
-   resolución temporal respecto de 2026-12-16, umbrales cuantitativos y CIE-10 E11/E10).
+   resolución temporal respecto de 2026-12-16, desigualdades de laboratorio VFG >= 60,
+   CIE-10 E11/E10).
+4. Validación de plausibilidad fisiológica, cronológica y de dominio (detecta
+   outliers imposibles como 540 años, HbA1c 84 %, HbA1c en mmol/mol, VFG -25,
+   fechas futuras o previas al nacimiento, y notas veterinarias o fuera de dominio).
 """
 
 from __future__ import annotations
@@ -42,6 +47,12 @@ MONTHS_ES: Dict[str, int] = {
     "diciembre": 12,
 }
 
+_MOJIBAKE_MAP = {
+    "Ã¡": "a", "Ã©": "e", "Ã­": "i", "Ã³": "o", "Ãº": "u",
+    "Ã±": "n", "Ã‘": "N", "Ã": "A", "Ã‰": "E", "Ã": "I",
+    "Ã“": "O", "Ãš": "U", "Â°": " ", "Â": "",
+}
+
 
 @dataclass
 class SentenceSpan:
@@ -71,10 +82,21 @@ class EngineOutput:
     advertencias: List[str] = field(default_factory=list)
 
 
+_RE_ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+_RE_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b\u202e\ufeff]")
 _RE_SENTENCE = re.compile(r"(?:[^.\n]|(?<=\d)\.(?=\d))+(?:\.(?!\d)|$)")
-_RE_AGE = re.compile(r"\b(?:de\s+|edad\s*[:=~]?\s*)?(\d{1,3})\s*a[ñn]os\b", re.IGNORECASE)
+
+_RE_AGE = re.compile(
+    r"(?<!\w)(?:de\s+|edad\s*[:=~]*\s*)?([-−]?\d{1,4})\s*a[ñn]os\b",
+    re.IGNORECASE,
+)
+_RE_AGE_SWAPPED = re.compile(r"\bedad\s*[:=~]\s*\d+(?:[.,]\d+)?\s*%", re.IGNORECASE)
 _RE_SEX_MALE = re.compile(r"\b(?:hombre|masculino|var[oó]n)\b", re.IGNORECASE)
 _RE_SEX_FEMALE = re.compile(r"\b(?:mujer|femenin[oa])\b", re.IGNORECASE)
+_RE_VETERINARY = re.compile(
+    r"\b(?:canino|felino|perro|perra|gato|gata|mascota|veterinari[oa]|pastor\s+aleman)\b",
+    re.IGNORECASE,
+)
 
 _RE_DM1 = re.compile(
     r"\bdiab?v?etes?(?:\s+mell?itus)?\s+tipo\s*1\b|\bDM\s*1\b|\bE10\b",
@@ -94,15 +116,23 @@ _RE_REL_DURATION = re.compile(
     re.IGNORECASE,
 )
 
+_RE_HBA1C_MMOL = re.compile(
+    r"\b(?:hba1c|hemoglo[bv]ina\s+glico[szc]ilada|a1c)\b[^.;\n]{0,30}?(\d{1,3}(?:[.,]\d{1,2})?)\s*mmol/mol\b",
+    re.IGNORECASE,
+)
+_RE_HBA1C_SWAPPED_AGE = re.compile(
+    r"\b(?:hba1c|hemoglo[bv]ina\s+glico[szc]ilada|a1c)\s*[:=~]*\s*\d{1,3}\s*a[ñn]os\b",
+    re.IGNORECASE,
+)
 _RE_HBA1C = re.compile(
-    r"\b(?:hba1c|hemoglo[bv]ina\s+glico[szc]ilada|a1c)\b[^.;\n]{0,30}?(\d{1,2}(?:[.,]\d{1,2})?)\s*%?",
+    r"\b(?:hba1c|hemoglo[bv]ina\s+glico[szc]ilada|a1c)\b[^.;\n]{0,30}?([-−]?\d{1,3}(?:[.,]\d{1,2})?)(?:\s*±\s*\d+(?:[.,]\d+)?)?\s*%?",
     re.IGNORECASE,
 )
 _RE_HBA1C_CURRENT = re.compile(
-    r"(?:actual|reciente|hoy|control\s+actual)\s*(?:de|[:=~])?\s*(\d{1,2}(?:[.,]\d{1,2})?)\s*%?",
+    r"(?:actual|reciente|hoy|control\s+actual)\s*(?:de|[:=~])?\s*([-−]?\d{1,2}(?:[.,]\d{1,2})?)\s*%?",
     re.IGNORECASE,
 )
-_RE_GENERIC_PCT_NUM = re.compile(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*%")
+_RE_GENERIC_PCT_NUM = re.compile(r"([-−]?\d{1,3}(?:[.,]\d{1,2})?)\s*%")
 
 _RE_PREG_NEG = re.compile(
     r"\btest\s+de\s+embara[zs]o\s+negativo\b|\bno\s+(?:esta\s+|cursa\s+)?embara[zs]ada\b"
@@ -118,7 +148,7 @@ _RE_PREG_POS = re.compile(
 )
 
 _RE_VFG = re.compile(
-    r"\b(?:vfg|tfg|egfr|velocidad\s+de\s+filtracion\s+glomerular)(?:\s+estimada)?(?:[\s:=~]|de\b)*(\d{1,3}(?:[.,]\d+)?)\s*(?:ml/min)?",
+    r"\b(?:vfg|tfg|egfr|velocidad\s+de\s+filtracion\s+glomerular)(?:\s+estimada)?(?:[\s:=~><≥≤]|de\b)*([-−]?\d{1,4}(?:[.,]\d+)?)\s*(?:ml/min)?",
     re.IGNORECASE,
 )
 _RE_RENAL_SEVERE = re.compile(
@@ -174,26 +204,29 @@ _RE_STUDY_REL = re.compile(
 
 
 def _strip_accents_and_noise(text: str) -> str:
-    """Crea una vista normalizada sin tildes ni caracteres invisibles para matching robusto."""
-    cleaned = re.sub(r"[\u200b\ufeff]", "", text)
+    """Vista normalizada sin mojibake, bytes de control, ANSI ni tildes (nunca altera raw_text)."""
+    cleaned = _RE_ANSI.sub(" ", text)
+    cleaned = _RE_CTRL.sub("", cleaned)
+    for bad, good in _MOJIBAKE_MAP.items():
+        if bad in cleaned:
+            cleaned = cleaned.replace(bad, good)
+    cleaned = unicodedata.normalize("NFKC", cleaned)
     cleaned = re.sub(r"[\u00a0\t\r\n]+", " ", cleaned)
     cleaned = cleaned.replace("«", " ").replace("»", " ")
-    # Preservar ñ -> n solo en la vista normalizada
     nfkd = unicodedata.normalize("NFKD", cleaned)
     ascii_like = "".join(ch for ch in nfkd if not unicodedata.combining(ch))
     return re.sub(r"\s+", " ", ascii_like).strip()
 
 
 def _to_float(num_str: str) -> float:
-    return float(num_str.replace(",", "."))
+    return float(num_str.replace("−", "-").replace(",", "."))
 
 
 def _split_sentences(raw_text: str) -> List[SentenceSpan]:
     spans: List[SentenceSpan] = []
     for m in _RE_SENTENCE.finditer(raw_text):
         seg = m.group(0)
-        # Recortar espacios comunes y Unicode invisibles solo en bordes
-        stripped = seg.strip(" \t\r\n\u00a0\u200b\ufeff")
+        stripped = seg.strip(" \t\r\n\u00a0\u200b\ufeff\x00")
         if not stripped:
             continue
         left_off = seg.find(stripped)
@@ -220,10 +253,9 @@ def _safe_quote_for_sentence(
     if not redaction.overlaps_pii(sent.start, sent.end):
         return sent.text, sent.start, sent.end
 
-    # Recortar por cláusulas separadas por coma o punto y coma
     for clause_m in re.finditer(r"[^,;]+", sent.text):
         sub_raw = sent.text[clause_m.start():clause_m.end()]
-        sub = sub_raw.strip(" \t\r\n\u00a0\u200b\ufeff")
+        sub = sub_raw.strip(" \t\r\n\u00a0\u200b\ufeff\x00")
         if not sub:
             continue
         s_abs = sent.start + clause_m.start() + sub_raw.find(sub)
@@ -233,7 +265,6 @@ def _safe_quote_for_sentence(
         if fallback_regex is None or fallback_regex.search(_strip_accents_and_noise(sub)):
             return redaction.raw_text[s_abs:e_abs], s_abs, e_abs
 
-    # Último recurso: subcadena libre más cercana si el match existe en el texto crudo
     if fallback_regex is not None:
         m = fallback_regex.search(sent.text)
         if m:
@@ -249,14 +280,22 @@ def run_local_hybrid(
     sexo_biologico_codigo: str,
     reference_date: date = REFERENCE_DATE,
 ) -> EngineOutput:
-    """Evalúa los 7 criterios EST-01 combinando retriever semántico char-ngram/SVD y solver clínico."""
+    """Evalúa los 7 criterios EST-01 combinando retriever semántico, solver clínico y guardas de outliers."""
     raw_text = redaction.raw_text
     sentences = _split_sentences(raw_text)
+    full_norm = _strip_accents_and_noise(raw_text)
     retriever = get_semantic_retriever()
     advertencias: List[str] = []
 
+    # Guarda de fuera de dominio veterinario
+    is_veterinary = bool(_RE_VETERINARY.search(full_norm))
+    if is_veterinary:
+        advertencias.append(
+            "Nota fuera de dominio humano (contexto veterinario detectado); se bloquea candidatura automática."
+        )
+
     # -------------------------------------------------------------------------
-    # 1. EDAD (Inclusión: 40 a 75 años inclusive)
+    # 1. EDAD (Inclusión: 40 a 75 años inclusive; plausibilidad humana: [1, 120])
     # -------------------------------------------------------------------------
     edad_val: Optional[int] = None
     edad_draft = RawCriterionDraft(
@@ -275,9 +314,36 @@ def run_local_hybrid(
         elif _RE_SEX_FEMALE.search(sent.norm):
             sex_from_text = "2"
 
+        if _RE_AGE_SWAPPED.search(sent.norm):
+            advertencias.append("Posible cruce de campos: se detectó un porcentaje asociado a 'Edad'.")
+            continue
+
+        # Evitar capturar años dentro de "hace X años" o "HbA1c: 55 años" o recetas ("masa de 2 años")
+        if _RE_HBA1C_SWAPPED_AGE.search(sent.norm):
+            advertencias.append("Posible cruce de campos: se detectó unidad 'años' asociada a 'HbA1c'.")
+            continue
+        if re.search(r"\b(?:hace|masa|vino|edificio|auto)\b", sent.norm, re.IGNORECASE) and not re.search(
+            r"\b(?:paciente|edad|hombre|mujer)\b", sent.norm, re.IGNORECASE
+        ):
+            continue
+
         m_age = _RE_AGE.search(sent.norm)
         if m_age and edad_val is None:
-            edad_val = int(m_age.group(1))
+            raw_age = int(m_age.group(1).replace("−", "-"))
+            if not (1 <= raw_age <= 120):
+                advertencias.append(
+                    f"Valor atípico fisiológicamente imposible en edad ({raw_age} años); se deriva a revisión."
+                )
+                edad_draft = RawCriterionDraft(
+                    criterio="edad",
+                    estado="sin_info",
+                    cita="",
+                    valor_extraido=f"{raw_age} años (outlier)",
+                    justificacion=f"Edad fuera de rango fisiológico humano [1, 120]: {raw_age} años.",
+                )
+                break
+
+            edad_val = raw_age
             q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_AGE)
             demo_quote = (q, qs, qe)
             estado: CriterionStatus = "cumple" if 40 <= edad_val <= 75 else "no_cumple"
@@ -311,7 +377,6 @@ def run_local_hybrid(
         m_dm1 = _RE_DM1.search(sent.norm)
         m_dm2 = _RE_DM2.search(sent.norm)
 
-        # Fallback semántico ante typos severos en "diabetes mellitus tipo 2/1"
         if not m_dm1 and not m_dm2:
             sem = retriever.match_sentence(sent.norm, min_score=0.58)
             if sem and sem.criterion == "diagnostico" and re.search(r"\b(?:diab|diav|dm)\w*", sent.norm, re.IGNORECASE):
@@ -344,6 +409,32 @@ def run_local_hybrid(
             if m_my:
                 month_num = MONTHS_ES[m_my.group(1).lower()]
                 year_num = int(m_my.group(2))
+                # Plausibilidad cronológica: fecha futura, año < 1920 o anterior al nacimiento
+                if (year_num, month_num) > (reference_date.year, reference_date.month) or year_num < 1920:
+                    advertencias.append(
+                        f"Fecha de diagnóstico atípica/futura ({m_my.group(1)} de {year_num} respecto del {reference_date.isoformat()})."
+                    )
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado="sin_info",
+                        cita="",
+                        valor_extraido=f"Fecha atípica: {m_my.group(1)} {year_num}",
+                        justificacion="Fecha de diagnóstico en el futuro o fuera de rango temporal plausible.",
+                    )
+                    break
+                if edad_val is not None and (reference_date.year - year_num) > edad_val:
+                    advertencias.append(
+                        f"Inconsistencia cronológica: diagnóstico en {year_num} anterior al nacimiento (edad {edad_val} años)."
+                    )
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado="sin_info",
+                        cita="",
+                        valor_extraido=f"Inconsistencia: {year_num} vs {edad_val}a",
+                        justificacion="La fecha de diagnóstico precede al año de nacimiento estimado del paciente.",
+                    )
+                    break
+
                 ref_ym = (reference_date.year - 1, reference_date.month)
                 if (year_num, month_num) < ref_ym:
                     dx_estado: CriterionStatus = "cumple"
@@ -368,51 +459,77 @@ def run_local_hybrid(
                 qty = _to_float(m_rel.group(1))
                 unit = m_rel.group(2).lower()
                 months_elapsed = qty * 12 if unit.startswith("a") else qty
-                dx_estado = "cumple" if months_elapsed >= 12 else "no_cumple"
-                dx_draft = RawCriterionDraft(
-                    criterio="diagnostico",
-                    estado=dx_estado,
-                    cita=q,
-                    start_char=qs,
-                    end_char=qe,
-                    valor_extraido=f"DM2 hace {m_rel.group(1)} {m_rel.group(2)} (CIE-10: E11)",
-                    justificacion=f"DM2 con antigüedad declarada de {m_rel.group(1)} {m_rel.group(2)}.",
-                )
+                if edad_val is not None and months_elapsed / 12.0 > edad_val:
+                    advertencias.append("Antigüedad del diagnóstico supera la edad del paciente.")
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado="sin_info",
+                        cita="",
+                        justificacion="Inconsistencia cronológica entre antigüedad de DM2 y edad.",
+                    )
+                else:
+                    dx_estado = "cumple" if months_elapsed >= 12 else "no_cumple"
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado=dx_estado,
+                        cita=q,
+                        start_char=qs,
+                        end_char=qe,
+                        valor_extraido=f"DM2 hace {m_rel.group(1)} {m_rel.group(2)} (CIE-10: E11)",
+                        justificacion=f"DM2 con antigüedad declarada de {m_rel.group(1)} {m_rel.group(2)}.",
+                    )
             elif m_yr:
                 year_num = int(m_yr.group(1))
-                if year_num < reference_date.year - 1:
-                    dx_estado = "cumple"
-                    just = f"DM2 diagnosticada en {year_num} (>= 1 año)."
+                if year_num > reference_date.year or year_num < 1920 or (
+                    edad_val is not None and (reference_date.year - year_num) > edad_val
+                ):
+                    advertencias.append(f"Año de diagnóstico atípico o inconsistente ({year_num}).")
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado="sin_info",
+                        cita="",
+                        justificacion=f"Año de diagnóstico inconsistente ({year_num}); requiere verificación.",
+                    )
+                elif year_num < reference_date.year - 1:
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado="cumple",
+                        cita=q,
+                        start_char=qs,
+                        end_char=qe,
+                        valor_extraido=f"DM2 desde {year_num} (CIE-10: E11)",
+                        justificacion=f"DM2 diagnosticada en {year_num} (>= 1 año).",
+                    )
                 elif year_num >= reference_date.year:
-                    dx_estado = "no_cumple"
-                    just = f"DM2 diagnosticada en {year_num} (< 1 año)."
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado="no_cumple",
+                        cita=q,
+                        start_char=qs,
+                        end_char=qe,
+                        valor_extraido=f"DM2 desde {year_num} (CIE-10: E11)",
+                        justificacion=f"DM2 diagnosticada en {year_num} (< 1 año).",
+                    )
                 else:
-                    dx_estado = "sin_info"
-                    q, qs, qe = "", None, None
-                    just = f"Solo se informa año {year_num}; sin mes no puede confirmarse >= 1 año."
-                dx_draft = RawCriterionDraft(
-                    criterio="diagnostico",
-                    estado=dx_estado,
-                    cita=q,
-                    start_char=qs,
-                    end_char=qe,
-                    valor_extraido=f"DM2 desde {year_num} (CIE-10: E11)",
-                    justificacion=just,
-                )
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado="sin_info",
+                        cita="",
+                        valor_extraido=f"DM2 desde {year_num} (CIE-10: E11)",
+                        justificacion=f"Solo se informa año {year_num}; sin mes no puede confirmarse >= 1 año.",
+                    )
             else:
                 dx_draft = RawCriterionDraft(
                     criterio="diagnostico",
                     estado="sin_info",
                     cita="",
-                    start_char=None,
-                    end_char=None,
                     valor_extraido="DM2 (CIE-10: E11), antigüedad no especificada",
                     justificacion="Se documenta DM2 (CIE-10 E11) pero no se especifica fecha ni antigüedad del diagnóstico.",
                 )
             break
 
     # -------------------------------------------------------------------------
-    # 3. HbA1c (Inclusión: 7,5 % a 10,0 % inclusive)
+    # 3. HbA1c (Inclusión: 7,5 % a 10,0 % inclusive; plausibilidad: [3.5, 25.0] %)
     # -------------------------------------------------------------------------
     hba1c_draft = RawCriterionDraft(
         criterio="hba1c",
@@ -420,22 +537,54 @@ def run_local_hybrid(
         justificacion="No se registra valor de HbA1c / hemoglobina glicosilada en la nota.",
     )
     hba1c_hits: List[Tuple[float, str, SentenceSpan]] = []
+    hba1c_outlier_detected = False
+
     for sent in sentences:
+        if _RE_HBA1C_SWAPPED_AGE.search(sent.norm):
+            hba1c_outlier_detected = True
+            hba1c_draft.justificacion = "Unidad incompatible ('años') asociada a HbA1c; requiere verificación."
+            continue
+        m_mmol = _RE_HBA1C_MMOL.search(sent.norm)
+        if m_mmol:
+            hba1c_outlier_detected = True
+            advertencias.append(
+                f"HbA1c informada en unidad IFCC ({m_mmol.group(1)} mmol/mol) en lugar de % NGSP; requiere validación clínica."
+            )
+            hba1c_draft = RawCriterionDraft(
+                criterio="hba1c",
+                estado="sin_info",
+                cita="",
+                valor_extraido=f"{m_mmol.group(1)} mmol/mol (IFCC)",
+                justificacion="Unidad IFCC (mmol/mol) requiere conversión/confirmación respecto al umbral porcentual NGSP.",
+            )
+            break
+
         found_in_sent = False
         for m in _RE_HBA1C.finditer(sent.norm):
             val = _to_float(m.group(1))
-            if 3.0 <= val <= 20.0:
+            if 3.5 <= val <= 25.0:
                 hba1c_hits.append((val, m.group(1), sent))
                 found_in_sent = True
+            else:
+                hba1c_outlier_detected = True
+                advertencias.append(
+                    f"Valor atípico fisiológicamente imposible en HbA1c ({m.group(1)} %); posible omisión de coma decimal."
+                )
+                hba1c_draft = RawCriterionDraft(
+                    criterio="hba1c",
+                    estado="sin_info",
+                    cita="",
+                    valor_extraido=f"{m.group(1)} % (outlier)",
+                    justificacion=f"HbA1c fuera de escala fisiológica [3,5 %, 25,0 %]: {m.group(1)} %.",
+                )
 
-        # Rescate semántico para typos severos en "hemoglobina glicosilada"
-        if not found_in_sent and "%" in sent.norm:
+        if not found_in_sent and not hba1c_outlier_detected and "%" in sent.norm:
             sem = retriever.match_sentence(sent.norm, min_score=0.45)
             if sem and sem.criterion == "hba1c":
                 m_pct = _RE_GENERIC_PCT_NUM.search(sent.norm)
                 if m_pct:
                     val = _to_float(m_pct.group(1))
-                    if 3.0 <= val <= 20.0:
+                    if 3.5 <= val <= 25.0:
                         hba1c_hits.append((val, m_pct.group(1), sent))
                         found_in_sent = True
 
@@ -443,7 +592,7 @@ def run_local_hybrid(
             m_curr = _RE_HBA1C_CURRENT.search(sent.norm)
             if m_curr:
                 curr_val = _to_float(m_curr.group(1))
-                if 3.0 <= curr_val <= 20.0 and all(abs(curr_val - h[0]) > 1e-6 for h in hba1c_hits):
+                if 3.5 <= curr_val <= 25.0 and all(abs(curr_val - h[0]) > 1e-6 for h in hba1c_hits):
                     hba1c_hits.append((curr_val, m_curr.group(1), sent))
 
     if len(hba1c_hits) == 1:
@@ -542,7 +691,7 @@ def run_local_hybrid(
                 break
 
     # -------------------------------------------------------------------------
-    # 5. INSUFICIENCIA RENAL GRAVE (Exclusión: VFG < 30 mL/min)
+    # 5. INSUFICIENCIA RENAL GRAVE (Exclusión: VFG < 30; plausibilidad: [1, 250])
     # -------------------------------------------------------------------------
     renal_draft = RawCriterionDraft(
         criterio="renal",
@@ -555,6 +704,19 @@ def run_local_hybrid(
         m_vfg = _RE_VFG.search(sent.norm)
         if m_vfg:
             vfg_val = _to_float(m_vfg.group(1))
+            if not (1.0 <= vfg_val <= 250.0):
+                advertencias.append(
+                    f"Valor atípico fisiológicamente imposible en VFG ({m_vfg.group(1)} mL/min); se deriva a revisión."
+                )
+                renal_draft = RawCriterionDraft(
+                    criterio="renal",
+                    estado="sin_info",
+                    cita="",
+                    valor_extraido=f"VFG {m_vfg.group(1)} mL/min (outlier)",
+                    justificacion=f"VFG fuera de rango fisiológico [1, 250] mL/min: {m_vfg.group(1)}.",
+                )
+                break
+
             q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_VFG)
             r_estado: CriterionStatus = "cumple" if vfg_val < 30.0 else "no_cumple"
             renal_draft = RawCriterionDraft(
@@ -572,7 +734,7 @@ def run_local_hybrid(
             )
             break
 
-    if renal_draft.estado == "sin_info":
+    if renal_draft.estado == "sin_info" and not any("VFG" in a for a in advertencias):
         for sent in sentences:
             if _RE_FAMILY_CONTEXT.search(sent.norm) and "paciente" not in sent.norm.lower():
                 continue
@@ -600,7 +762,7 @@ def run_local_hybrid(
                     justificacion="Se documenta insuficiencia renal grave (exclusión cumplida).",
                 )
                 break
-        if renal_draft.estado == "sin_info" and _RE_CREATININE_ONLY.search(_strip_accents_and_noise(raw_text)):
+        if renal_draft.estado == "sin_info" and _RE_CREATININE_ONLY.search(full_norm):
             advertencias.append(
                 "Se informa creatinina aislada sin VFG calculada; requiere cálculo/evaluación clínica."
             )
@@ -716,6 +878,16 @@ def run_local_hybrid(
         if m_spast:
             month_num = MONTHS_ES[m_spast.group(1).lower()]
             year_num = int(m_spast.group(2))
+            if (year_num, month_num) > (reference_date.year, reference_date.month) or year_num < 1950:
+                advertencias.append(f"Fecha de término de estudio previo atípica ({m_spast.group(1)} {year_num}).")
+                estudio_draft = RawCriterionDraft(
+                    criterio="otro_estudio",
+                    estado="sin_info",
+                    cita="",
+                    justificacion="Fecha de estudio previo en el futuro o fuera de rango plausible.",
+                )
+                break
+
             cutoff_year = reference_date.year
             cutoff_month = reference_date.month - 6
             if cutoff_month <= 0:
@@ -761,6 +933,15 @@ def run_local_hybrid(
             )
             break
 
+    # Si es nota veterinaria, impedir que quede como candidato humano degradando edad a sin_info
+    if is_veterinary:
+        edad_draft = RawCriterionDraft(
+            criterio="edad",
+            estado="sin_info",
+            cita="",
+            justificacion="Registro veterinario fuera de dominio humano; no evaluable para EST-01.",
+        )
+
     criterios: Dict[CriterionKey, RawCriterionDraft] = {
         "edad": edad_draft,
         "diagnostico": dx_draft,
@@ -770,9 +951,15 @@ def run_local_hybrid(
         "insulina": insulina_draft,
         "otro_estudio": estudio_draft,
     }
+
+    if all(d.estado in {"sin_info", "no_aplica"} for d in criterios.values()):
+        advertencias.append(
+            "Texto sin contenido clínico estructurado reconocible para EST-01; verificar origen del documento."
+        )
+
     return EngineOutput(
         criterios=criterios,
-        diabetes_type=diabetes_type,
+        diabetes_type=diabetes_type if not is_veterinary else None,
         motor_usado="neuro_simbolico_local_v2",
         costo_usd=0.0,
         advertencias=advertencias,

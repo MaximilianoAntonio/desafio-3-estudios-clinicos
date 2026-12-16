@@ -17,8 +17,11 @@ python -m venv .venv
 # 2. Evaluación completa (60 notas oficiales + 5 modelos sobre 30 etiquetadas + 12 adversarias + 3 fallos)
 .\.venv\Scripts\python.exe -m est01.cli evaluate
 
-# 3. Suite de pruebas automatizadas (CA1–CA7, PII, fuzzing de 100 mutaciones, fallos documentados y API)
+# 3. Suite de pruebas automatizadas (CA1–CA7, PII, 24 casos de estrés/fallos, fuzzing 100 mutaciones y API)
 .\.venv\Scripts\pytest.exe -v
+
+# 3b. Tabla directa de los 24 casos diferentes de estrés, outliers, fuera de dominio y fallos reales
+.\.venv\Scripts\python.exe -m est01.cli stress
 
 # 4. API FastAPI + micro-consola minimalista de auditoría en http://127.0.0.1:8000
 .\.venv\Scripts\python.exe -m est01.cli serve
@@ -105,11 +108,14 @@ La exactitud simple pondera por igual todos los errores, pero en tamizaje clíni
 
 ## 3. Cómo validé los casos límite, forcé fallos y 3 errores explicados (`CA7` y Defensa)
 
-### Batería de pruebas de estrés y fuzzing (`tests/test_fuzzing_and_failures.py`)
-- **Errores de digitación y tildes omitidas:** `"DIAVETES MELITUS"`, `"HEMOGLOVINA GLICOCILADA 8,4%"`, `"NO USA INSULNA"`, `"EMBARASO NEGATIVO"`, `"NO PARTISIPA"` -> recuperados con `cita in texto_original`.
-- **Caracteres especiales, Unicode sucio y XSS:** BOM (`\ufeff`), espacios no separables (`\u00a0`), *zero-width space* (`\u200b`), guiones Unicode (`–`, `−`), comillas `«»`, separadores múltiples (`VFG: ~72`), y payload `<script>alert('xss')</script>` escapado en UI.
-- **Fronteras numéricas exactas y extremos:** `edad 40/75` vs `39/76`, `mujer 50` vs `51` años, `HbA1c 7.5/10.0` vs `7.49/10.01`, `VFG 30` vs `29.9`, nota vacía y nota compuesta exclusivamente por PII.
-- **Fuzzing estocástico (`100` mutaciones aleatorias sobre notas etiquetadas):** inyección simultánea de typos, espacios Unicode, cambio de coma a punto decimal y RUTs ficticios con DV inválido -> **`0` caídas, `0` fugas PII (`CA3`), `100 %` citas literales (`CA2`), `0` candidatos perdidos (`CA1`)**.
+### Batería de 24 casos diferentes de estrés, outliers, fuera de dominio y fallos (`data/casos_estres_y_fallos_24.csv`)
+Ejecutable con `python -m est01.cli stress`, en `tests/test_24_stress_cases.py` (44 tests en total) y visible en 1 clic en el filtro **`Estrés y fallos (24)`** de la consola web:
+- **Texto mal ingresado (`STRESS-01` a `STRESS-04`):** campos cruzados (`Edad: 8,4 %`, `HbA1c: 55 años`), nota truncada justo antes del valor, corrupción Mojibake UTF-8/Latin-1 (`aÃ±os`, `ExÃ¡menes`, `FunciÃ³n`), separadores rotos (`HbA1c == 8,2,,`) y desigualdad de laboratorio (`VFG >= 60`).
+- **Valores atípicos / outliers fisiológicos y cronológicos (`STRESS-05` a `STRESS-10`):** edad imposible (`540 años`), HbA1c sin coma decimal (`84 %`), HbA1c en unidad IFCC (`68 mmol/mol`), VFG negativa (`-25 mL/min`), fecha de diagnóstico en el futuro (`marzo de 2029`) y diagnóstico anterior al nacimiento (`1970` en mujer de `42 años`) -> todos degradados a `sin_info / revisar` con advertencia explícita en lugar de descartar erróneamente.
+- **Texto "nada que ver", fuera de dominio e inyecciones (`STRESS-11` a `STRESS-15`):** receta de cocina con números distractores, consulta veterinaria canina, *Prompt Injection*, *SQL Injection* + JSON crudo con PII y basura de teclado/símbolos.
+- **Caracteres especiales extremos, bytes de control y ReDoS (`STRESS-16` a `STRESS-18` + pruebas binarias/25 KB):** símbolos `±` y `≥`, XSS `<img onerror><svg onload>` mezclado con RUT de DV inválido, dígitos Unicode *full-width* (`ＨｂＡ１ｃ ８,３ ％`), bytes nulos `\x00`, escapes ANSI `\x1b[31m`, RTL `\u202e` y nota masiva de `25.000+` caracteres (`< 250 ms`).
+- **6 fallos reales reproducibles del propio modelo (`STRESS-19` a `STRESS-24`):** marca comercial pura (`Toujeo SoloStar`), eufemismo nefrológico (`fístula arteriovenosa / uremia`), contradicción por *copy-paste* en ficha (`sin insulina` vs. `NPH`), OCR colapsado sin espacios, números escritos puramente en palabras (`cincuenta y cuatro años`, `ocho coma tres`) y doble negación ambigua.
+- **Fuzzing estocástico (`100` mutaciones aleatorias sobre notas etiquetadas):** `0` caídas, `0` fugas PII (`CA3`), `100 %` citas literales (`CA2`), `0` candidatos perdidos (`CA1`).
 
 ### Tres errores explicados en el baseline / ML puro sobre `etiquetas.csv`
 - **Error 1 (`NOTA-035`, `PAC-335`) — Negación + ventana temporal:** `"No usa insulina. Participó en un estudio que terminó en enero de 2025."` La **Regla Simple** detecta `"insulina"` y `"estudio"` y descarta a un candidato real (`CA1` roto); incluso con negación básica, no evalúa que enero de 2025 supera el corte de 6 meses (`2026-06-16`).

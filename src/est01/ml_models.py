@@ -107,16 +107,22 @@ class SemanticClinicalRetriever:
         """Retorna el criterio y polaridad semántica más cercana (tolerante a typos)."""
         if not sentence or len(sentence.strip()) < 4:
             return None
-        dense_vec, sparse_vec = self.encode(sentence)
-        # Combinar similitud coseno en espacio denso SVD (0.5) + char n-gram exacto (0.5)
+        norm_s = _normalize_for_ml(sentence)
+        res = self._match_norm_cached(norm_s)
+        if res is None or res.score < min_score:
+            return None
+        return res
+
+    @lru_cache(maxsize=2048)
+    def _match_norm_cached(self, norm_s: str) -> Optional[SemanticMatch]:
+        vec = self._vectorizer.transform([norm_s])
+        dense_vec = self._norm.transform(self._svd.transform(vec))[0]
         dense_sims = self._proto_embeddings @ dense_vec
-        sparse_sims = np.asarray((self._proto_tfidf @ sparse_vec.T).todense()).ravel()
+        sparse_sims = np.asarray((self._proto_tfidf @ vec.T).todense()).ravel()
         combined = 0.5 * dense_sims + 0.5 * sparse_sims
 
         best_idx = int(np.argmax(combined))
         best_score = float(combined[best_idx])
-        if best_score < min_score:
-            return None
         crit, pol = self._labels[best_idx]
         return SemanticMatch(
             criterion=crit,

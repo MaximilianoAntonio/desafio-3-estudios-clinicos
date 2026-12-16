@@ -77,7 +77,7 @@ _CLINICAL_CAPITALIZED_WHITELIST: Set[str] = {
 }
 
 _RE_CONTACT_BLOCK = re.compile(
-    r"Datos\s+de\s+contacto\s*:\s*[^\n]+?(?:\.(?=\s|$)|$)",
+    r"Datos\s+de\s+contacto\s*:\s*[^\n.]{1,220}(?:\.(?=\s|$)|$)",
     re.IGNORECASE,
 )
 _RE_EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
