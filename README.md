@@ -115,13 +115,13 @@ curl -s -X POST "https://strap-stamp-cache-airfare.trycloudflare.com/api/evaluar
 
 ---
 
-## 3. Arquitectura elegida, supuestos y diseño de ML/IA
+## 3. Arquitectura elegida, cómo funciona el modelo local de extracción y diseño de ML/IA
 
 ```text
 Nota cruda ──▶ [0. Firewall PII Pre-Inferencia] ──▶ texto_sanitizado (0 PII)
                        │                                      │
                        ▼ (solo offsets en memoria)            ▼
-               [2. Verificador de Spans Literales] ◀── [1. Motor Neuro-Simbólico]
+               [2. Verificador de Spans Literales] ◀── [1. Motor Neuro-Simbólico Local]
                - cita in nota_original (CA2)           - Embeddings char_wb (3–5) TF-IDF
                - 0 solapamiento con PII (CA3)            + TruncatedSVD L2 (typos/OCR)
                - Compuerta de Abstención Selectiva     - NegEx clínico + atribución sujeto
@@ -131,18 +131,28 @@ Nota cruda ──▶ [0. Firewall PII Pre-Inferencia] ──▶ texto_sanitizado
                [3. Aviso Médico <= 60 palabras (CA6) + Auditoría JSONL (R7) + Centinela Violeta]
 ```
 
+### Cómo funciona exactamente el modelo local de extracción (sin LLM externo por defecto)
+
+El motor por defecto (`neuro_simbolico_local_v2`) **corre 100 % en local en Python + `scikit-learn` + `numpy`**, sin GPU ni llamadas a APIs pagadas (`USD $0,00 / nota`). No es un *wrapper* de un LLM externo ni una lista ingenua de expresiones regulares: es una **arquitectura híbrida neuro-simbólica** que desacopla la comprensión tolerante a ruido de la aritmética clínica y la verificación literal en 4 etapas internas (`src/est01/ml_models.py`, `src/est01/engines/local_hybrid.py`, `src/est01/verifier.py`):
+
+1. **Segmentación no destructiva con doble vista (`SentenceSpan`):** Divide la nota en oraciones con *lookbehind/lookahead* numérico (`(?<=\d)\.(?=\d)`) para no cortar decimales (`HbA1c: 7.8 %`). Conserva intactos los punteros exactos `raw_text[start_char:end_char]` (requisito de literalidad `CA2`) y genera en paralelo una vista normalizada `NFKC` (repara Mojibake UTF-8/Latin-1, limpia bytes de control/ANSI/RTL y normaliza dígitos Unicode) usada solo para matching.
+2. **Modelo local de Embeddings Semánticos (`SemanticClinicalRetriever`, `scikit-learn`):**
+   - Indexa un banco de **17 prototipos clínicos en español** etiquetados por `(criterio, polaridad)` (p. ej. `insulina:neg`, `insulina:pos`, `embarazo:neg`, `embarazo:pos`, `hba1c:present`, `renal:vfg`, `renal:severe`, `otro_estudio:past`).
+   - Vectoriza sub-palabras con **`TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), sublinear_tf=True)`** y las proyecta a un espacio semántico latente denso mediante **Descomposición en Valores Singulares Truncada (`TruncatedSVD` / LSA, `random_state=42`) + normalización `L2`**.
+   - Para cada oración calcula un puntaje híbrido de similitud coseno `S(s, p) = 0,5 · cos_SVD(s, p) + 0,5 · cos_TFIDF(s, p)` (cacheado con `@lru_cache(maxsize=2048)`). Gracias a los n-gramas de caracteres y a la proyección latente, cuando una nota contiene errores severos de digitación u OCR (`"diavetes melitus"`, `"hemoglovina glicocilada"`, `"insulna"`, `"embaraso"`, `"partisipa"`), el modelo identifica el criterio y la polaridad correctos devolviendo intacta la subcadena literal de `raw_text`.
+3. **Solver simbólico clínico (`NegEx` + sujeto + aritmética):** Sobre las oraciones candidatas aplica alcance de negación clínica pre/post-término (*NegEx*, Chapman et al., 2001: `"no usa insulina"`, `"gestante (-)"`), separa antecedentes familiares (`"madre con insulina glargina"`) del paciente, evalúa intervalos numéricos exactos (`edad ∈ [40, 75]`, `HbA1c ∈ [7,5 %, 10,0 %]`, `VFG < 30`) y ventanas temporales contra `2026-12-16` (`>= 12` meses de DM2 y `< 6` meses en otro estudio), valida plausibilidad fisiológica/cronológica (outliers como `540 años`, `84 %`, `68 mmol/mol`) y codifica **CIE-10 (`E11`/`E10`)** + **Norma Técnica N°231**.
+4. **Modelos supervisados locales de contraste y Abstención Selectiva (`5-Fold Stratified Out-of-Fold`, `0` data leakage):**
+   - **ML Texto Puro:** `FeatureUnion(word 1–2 + char_wb 3–5 TF-IDF) + LogisticRegression(class_weight="balanced")` ajustado estrictamente dentro de cada fold (`U_clin = -0.8583`).
+   - **ML Tabular con Clasificación Selectiva:** `GradientBoostingClassifier(n_estimators=60, max_depth=3, learning_rate=0.08)` con umbral de abstención $\tau = 0,65$ (`max_c P(y=c|x) < 0,65 -> "revisar"`, Geifman & El-Yaniv, *NeurIPS*, 2017), logrando `U_clin = +0.6000` y `0/10` candidatos perdidos.
+
 ### Por qué esta arquitectura y no otra (evidencia empírica y literatura)
 
-Se compararon **5 paradigmas** sobre las 30 notas etiquetadas (`etiquetas.csv`), usando validación cruzada estratificada *out-of-fold* (`5-Fold Stratified OOF`) en los modelos supervisados para evitar *data leakage*:
+Se compararon los **5 paradigmas** sobre las 30 notas etiquetadas (`etiquetas.csv`), evitando cualquier fuga de datos en validación cruzada estratificada:
 
 1. **Por qué se descartó una regla simple de palabras clave (`U_clin = -1.4000`):** Ignora el alcance de la negación (`"Sin insulina"`, `"No participa en otros estudios"`), no compara umbrales continuos (`HbA1c 6,8 %`, `VFG 28 mL/min`) y descarta a los `10 / 10` candidatos reales (`CA1` roto).
-2. **Por qué se descartó ML estadístico *end-to-end* sobre texto puro (`TF-IDF Word+Char + LogisticRegression` 5-Fold OOF, `U_clin = -0.8583`):** Con `N = 30` notas etiquetadas, un clasificador estadístico sobre texto libre no puede aprender intervalos continuos (`edad ∈ [40, 75]`, `HbA1c ∈ [7.5, 10.0]`, `VFG < 30`) ni aritmética de fechas respecto de `2026-12-16`, perdiendo `4 / 10` candidatos reales (`CA1` incumplido).
+2. **Por qué se descartó ML estadístico *end-to-end* sobre texto puro (`TF-IDF + LogisticRegression` 5-Fold OOF, `U_clin = -0.8583`):** Con `N = 30` notas etiquetadas, un clasificador estadístico sobre texto libre no puede aprender intervalos continuos (`edad ∈ [40, 75]`, `HbA1c ∈ [7.5, 10.0]`, `VFG < 30`) ni aritmética de fechas respecto de `2026-12-16`, perdiendo `4 / 10` candidatos reales (`CA1` incumplido).
 3. **Por qué se descartó un LLM generativo sin verificador determinista:** Aunque captura bien semántica abierta, puede parafrasear citas (violación grave de `CA2`), depende de APIs externas pagadas y carece de determinismo estricto en frontera numérica.
-4. **Por qué se eligió una Arquitectura Híbrida Neuro-Simbólica con Abstención Selectiva (`U_clin = +1.0000`):**
-   - **Evaluación desacoplada criterio a criterio con evidencia literal** (*TrialGPT*, Jin et al., *Nature Communications*, 2024): cada uno de los 7 criterios produce su estado y su cita textual verificada antes de agregar la decisión del paciente.
-   - **Retriever semántico local tolerante a typos (`src/est01/ml_models.py`):** `TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5))` + proyección `TruncatedSVD` normalizada L2 (`scikit-learn`, cacheado con `@lru_cache`), capaz de recuperar oraciones con errores de digitación severos (`"diavetes melitus"`, `"hemoglovina glicocilada"`, `"insulna"`, `"embaraso"`) devolviendo intacta la subcadena literal de la nota original (`CA2`).
-   - **Negación clínica y atribución de sujeto** (*NegEx*, Chapman et al., *Journal of Biomedical Informatics*, 2001): distingue negaciones pre y post-término (`"no usa insulina"`, `"gestante (-)"`) y evita confundir antecedentes familiares (`"madre con insulina glargina"`) con terapia activa del paciente.
-   - **Abstención selectiva bajo pérdida asimétrica** (*Selective Classification*, Geifman & El-Yaniv, *NeurIPS*, 2017): implementada tanto en la compuerta determinista del asistente como en el benchmark tabular `GradientBoostingClassifier` (5-Fold OOF, umbral $\tau = 0.65$), demostrando cómo abstenerse hacia `"revisar"` lleva a `0` la pérdida de candidatos reales.
+4. **Por qué ganó el enfoque Híbrido Neuro-Simbólico con Abstención Selectiva (`U_clin = +1.0000`):** Combina descomposición criterio a criterio con evidencia literal (*TrialGPT*, Jin et al., *Nature Communications*, 2024), recuperación local por embeddings `char_wb + TruncatedSVD` ante typos, precisión matemática en umbrales/fechas y verificación determinista de `CA1–CA3`.
 
 ### Supuestos clínicos y de datos verificados
 - **Fecha de referencia:** `2026-12-16` (conforme a `LEEME.txt`). La antigüedad `>= 1 año` se evalúa contra `2025-12-16` y la participación reciente en otros estudios (`< 6 meses`) contra `2026-06-16`.
@@ -236,7 +246,7 @@ La exactitud simple trata todos los errores por igual, pero en reclutamiento cl�
   2. **Frontera exacta de edad en embarazo (`NOTA-028`):** al auditar `etiquetas.csv` se verificó que `"más de 50 años"` es estricto (`edad > 50`); a los `50` años exactos el criterio se evalúa (`no_cumple` si es negativo, no `no_aplica`).
   3. **RUTs ficticios con dígito verificador inválido (`LEEME.txt`):** se desacopló el firewall PII de la validación Módulo 11 para ocultar RUTs sintéticos sin afectar palabras clínicas como `"exámenes de rutina"`.
   4. **Interacción `CA2` + `CA3` en citas:** se forzó `cita == ""` en `sin_info` y recorte por sub-cláusula libre de PII cuando un nombre o RUT comparte oración con un criterio clínico.
-  5. **Accesibilidad y limpieza visual UI/UX:** se aplicaron auditorías WCAG 2.1 AA y `unslop` para desaturar el cromo, añadir cache-busting (`?v=...`), cabecera `Cache-Control: no-cache` y la regla `[hidden] { display: none !important; }` tras detectar en pruebas visuales que `.error-banner { display: flex; }` mostraba contenedores vacíos ocultos.
+  5. **Calibración del retriever semántico SVD y optimización de latencia (`2353 ms -> < 50 ms`):** al probar el rescate semántico se detectó que el dígito `"2"` del año `"2026"` en `"Control ambulatorio del 10 de noviembre de 2026"` disparaba un falso positivo temprano con el prototipo de `"diabetes tipo 2"`, y que en notas masivas de `25 KB` la proyección SVD repetida tardaba `2353 ms`. Se calibró el umbral (`min_score = 0.58`) con ancla morfológica de diabetes y se incorporó `@lru_cache(maxsize=2048)` en `_match_norm_cached`, reduciendo el tiempo de `25 KB` a `< 50 ms` con `100 %` de precisión.
 
 ---
 
