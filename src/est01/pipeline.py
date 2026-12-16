@@ -11,6 +11,7 @@ from est01.engines.gemini_adapter import run_gemini_with_fallback
 from est01.engines.local_hybrid import run_local_hybrid
 from est01.n231 import decode_sexo_biologico, decode_tipo_identificador, resolve_cie10
 from est01.privacy import assert_no_pii_leak, redact_pii
+from est01.remediation import build_diagnostic_findings
 from est01.schemas import (
     ClinicalNoteInput,
     DoctorAction,
@@ -67,6 +68,17 @@ def screen_note(
 
     latency_ms = round((time.perf_counter() - t0) * 1000.0, 3)
 
+    all_warnings = eng_out.advertencias + ver_warnings
+    findings = build_diagnostic_findings(
+        sanitized_text=redaction.sanitized_text,
+        paciente_id=note.paciente_id,
+        criterios=verified_criterios,
+        advertencias=all_warnings,
+    )
+    has_failure_alert = any(
+        f.tipo_alerta in {"anomalia_ingreso", "riesgo_modelo"} for f in findings
+    )
+
     result = ScreeningResult(
         nota_id=note.nota_id,
         paciente_id=note.paciente_id,
@@ -86,7 +98,9 @@ def screen_note(
         motor_usado=eng_out.motor_usado,
         latencia_ms=latency_ms,
         costo_usd=eng_out.costo_usd,
-        advertencias=eng_out.advertencias + ver_warnings,
+        advertencias=all_warnings,
+        tiene_alerta_fallo=has_failure_alert,
+        hallazgos_diagnosticos=findings,
     )
 
     # Barrera final post-salida: 0 fugas PII en el JSON completo serializado (CA3)

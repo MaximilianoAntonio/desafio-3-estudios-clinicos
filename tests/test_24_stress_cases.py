@@ -103,3 +103,68 @@ def test_massive_25kb_note_redos_protection_and_api_endpoint():
     r = client.get("/api/casos-estres")
     assert r.status_code == 200
     assert r.json()["total"] == 24
+
+
+def test_remediation_sentinel_alerts_and_one_click_simulations_resolve_failures():
+    """Verifica alertas violeta de anomalía/fallo y que las simulaciones de 1 clic resuelven cada caso."""
+    by_id = {r["case_id"]: r for r in STRESS_ROWS}
+
+    # Casos que deben disparar alerta violeta (tiene_alerta_fallo=True)
+    alert_ids = [
+        "STRESS-01", "STRESS-02", "STRESS-05", "STRESS-06", "STRESS-07",
+        "STRESS-08", "STRESS-09", "STRESS-10", "STRESS-11", "STRESS-12",
+        "STRESS-13", "STRESS-14", "STRESS-15", "STRESS-19", "STRESS-20",
+        "STRESS-21", "STRESS-22", "STRESS-23", "STRESS-24",
+    ]
+    for cid in alert_ids:
+        row = by_id[cid]
+        res = screen_note(
+            ClinicalNoteInput(
+                nota_id=cid,
+                paciente_id=row["paciente_id"],
+                sexo_biologico_codigo=row["sexo_biologico_codigo"],
+                texto=row["texto"],
+            )
+        )
+        assert res.tiene_alerta_fallo is True, f"{cid} debería activar alerta violeta de fallo/anomalía"
+        assert len(res.hallazgos_diagnosticos) >= 1
+        f0 = res.hallazgos_diagnosticos[0]
+        assert f0.solucion_propuesta.strip()
+        assert f0.accion_boton.strip()
+
+    # Verificar que la simulación en 1 clic resuelve los casos simulables hacia el veredicto esperado
+    sim_targets = {
+        "STRESS-05": "candidato",
+        "STRESS-06": "candidato",
+        "STRESS-07": "candidato",
+        "STRESS-19": "no_candidato",
+        "STRESS-20": "no_candidato",
+        "STRESS-21": "no_candidato",
+        "STRESS-22": "candidato",
+        "STRESS-23": "candidato",
+        "STRESS-24": "revisar",
+    }
+    for cid, expected_after_fix in sim_targets.items():
+        row = by_id[cid]
+        res = screen_note(
+            ClinicalNoteInput(
+                nota_id=cid,
+                paciente_id=row["paciente_id"],
+                sexo_biologico_codigo=row["sexo_biologico_codigo"],
+                texto=row["texto"],
+            )
+        )
+        sim_findings = [f for f in res.hallazgos_diagnosticos if f.texto_corregido_simulacion]
+        assert sim_findings, f"{cid} debería ofrecer texto_corregido_simulacion"
+        sim_res = screen_note(
+            ClinicalNoteInput(
+                nota_id=f"{cid}-SIM",
+                paciente_id=row["paciente_id"],
+                sexo_biologico_codigo=row["sexo_biologico_codigo"],
+                texto=sim_findings[0].texto_corregido_simulacion,
+            )
+        )
+        assert sim_res.resultado == expected_after_fix, (
+            f"Simulación de {cid}: esperado={expected_after_fix}, obtenido={sim_res.resultado}"
+        )
+

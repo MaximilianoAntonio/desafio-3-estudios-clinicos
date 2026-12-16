@@ -24,6 +24,98 @@
   </header>
 
   <main class="shell">
+    <!-- Guía superior UI/UX: Cómo funciona + Código de 5 colores -->
+    <section class="guide-banner" aria-label="Cómo funciona el sistema y código de colores">
+      <div class="guide-head">
+        <div>
+          <span class="mono-kicker">GUÍA RÁPIDA DE USO Y SIGNIFICADO DE COLORES</span>
+          <h2 class="guide-title">Cómo funciona este asistente y cómo leer cada estado</h2>
+        </div>
+        <button type="button" id="btn-toggle-guide" class="btn-ghost small" aria-expanded="true" aria-controls="guide-body">Ocultar guía</button>
+      </div>
+
+      <div id="guide-body" class="guide-body">
+        <div class="steps-strip" aria-label="Flujo en cuatro pasos">
+          <div class="step-pill">
+            <span class="step-num mono">01</span>
+            <div>
+              <strong>Firewall de privacidad</strong>
+              <p>Oculta nombres, RUT, teléfonos y correos antes de procesar la nota (0 fugas).</p>
+            </div>
+          </div>
+          <div class="step-pill">
+            <span class="step-num mono">02</span>
+            <div>
+              <strong>Criterios y cita literal</strong>
+              <p>Evalúa los 7 criterios EST-01 y enlaza la frase exacta de la nota original.</p>
+            </div>
+          </div>
+          <div class="step-pill">
+            <span class="step-num mono">03</span>
+            <div>
+              <strong>Centinela de fallos</strong>
+              <p>Avisa en <strong>violeta</strong> si detecta outliers, errores de ingreso o riesgos, con solución en 1 clic.</p>
+            </div>
+          </div>
+          <div class="step-pill">
+            <span class="step-num mono">04</span>
+            <div>
+              <strong>Decisión humana</strong>
+              <p>Emite aviso &lt;= 60 palabras (solo PAC-###). La decisión siempre es del médico.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend-grid" role="list" aria-label="Código de colores del sistema">
+          <div class="legend-item" role="listitem">
+            <span class="legend-swatch swatch-green" aria-hidden="true">
+              <svg viewBox="0 0 12 12" width="12" height="12"><path d="M2.5 6.3 5 8.8 9.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div>
+              <strong class="legend-name">Verde · Posible candidato / Cumple</strong>
+              <span class="legend-desc">Cumple inclusiones y sin exclusiones activas.</span>
+            </div>
+          </div>
+          <div class="legend-item" role="listitem">
+            <span class="legend-swatch swatch-amber" aria-hidden="true">
+              <svg viewBox="0 0 12 12" width="12" height="12"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 4v2.4M6 8.3h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <strong class="legend-name">Ámbar · Revisar / Sin información</strong>
+              <span class="legend-desc">Falta un dato clínico; abstención conservadora segura.</span>
+            </div>
+          </div>
+          <div class="legend-item" role="listitem">
+            <span class="legend-swatch swatch-red" aria-hidden="true">
+              <svg viewBox="0 0 12 12" width="12" height="12"><path d="M3 3l6 6M9 3 3 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <strong class="legend-name">Rojo · No candidato / Excluido</strong>
+              <span class="legend-desc">Incumple una inclusión o presenta una exclusión.</span>
+            </div>
+          </div>
+          <div class="legend-item" role="listitem">
+            <span class="legend-swatch swatch-blue" aria-hidden="true">
+              <svg viewBox="0 0 12 12" width="12" height="12"><rect x="2.5" y="2.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            </span>
+            <div>
+              <strong class="legend-name">Azul · PII ocultado / No aplica</strong>
+              <span class="legend-desc">Dato personal bloqueado o criterio exento (&gt; 50 años / hombre).</span>
+            </div>
+          </div>
+          <div class="legend-item" role="listitem">
+            <span class="legend-swatch swatch-violet" aria-hidden="true">
+              <svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1.8 10.6 9.8H1.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 4.8v2.2M6 8.4h.01" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <strong class="legend-name">Violeta · Alerta de fallo + Solución</strong>
+              <span class="legend-desc">Outlier, texto mal ingresado o riesgo de fallo con botón de solución en 1 clic.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Franja de garantías verificadas -->
     <section class="kpi-grid" aria-label="Indicadores verificados del estudio">
       <article class="kpi-card">
@@ -96,6 +188,7 @@
           </div>
 
           <div id="detail-warnings" class="warnings-box" hidden></div>
+          <div id="remediation-panel" class="remediation-panel" aria-live="polite" hidden></div>
 
           <div id="sanitized-note" class="note-body" aria-live="polite">
             <p class="muted">Cargando notas clínicas...</p>

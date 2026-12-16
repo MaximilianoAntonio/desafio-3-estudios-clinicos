@@ -130,16 +130,21 @@ function renderNoteList() {
   listEl.innerHTML = filtered
     .map((n) => {
       const active = selectedNote && selectedNote.nota_id === n.nota_id ? "active" : "";
-      const piiFlag = n.pii_resumen.tiene_pii ? "PII oculto" : "";
+      const anomClass = n.tiene_alerta_fallo ? "has-anomaly" : "";
+      const rightMeta = n.tiene_alerta_fallo
+        ? '<span class="tag tag-violet">Anomalía</span>'
+        : n.pii_resumen.tiene_pii
+        ? '<span class="mono">PII oculto</span>'
+        : "";
       return `
-        <button type="button" class="note-row ${active}" data-note-id="${escapeHtml(n.nota_id)}" role="option" aria-selected="${active ? "true" : "false"}">
+        <button type="button" class="note-row ${active} ${anomClass}" data-note-id="${escapeHtml(n.nota_id)}" role="option" aria-selected="${active ? "true" : "false"}">
           <div class="note-row-top">
             <span class="note-row-id">${escapeHtml(n.nota_id)} · ${escapeHtml(n.paciente_id)}</span>
             <span class="${outcomeTagClass(n.resultado)}">${escapeHtml(n.resultado_display)}</span>
           </div>
           <div class="note-row-sub">
             <span>${escapeHtml(n.cie10_codigo || "Sin CIE-10")} · ${escapeHtml(n.sexo_biologico_valor)}</span>
-            <span class="mono">${escapeHtml(piiFlag)}</span>
+            ${rightMeta}
           </div>
         </button>
       `;
@@ -183,18 +188,24 @@ function renderDetail(note) {
       `<span class="tag tag-blue">PII ocultado (${note.pii_resumen.total_entidades})</span>`
     );
   }
+  if (note.tiene_alerta_fallo) {
+    badges.push(`<span class="tag tag-violet">Alerta de fallo / anomalía</span>`);
+  }
   if (note.etiqueta_real) {
     badges.push(`<span class="tag tag-neutral">Real: ${escapeHtml(note.etiqueta_real)}</span>`);
   }
   document.getElementById("detail-badges").innerHTML = badges.join("");
 
   const warnEl = document.getElementById("detail-warnings");
-  if (note.advertencias && note.advertencias.length > 0) {
+  const findings = note.hallazgos_diagnosticos || [];
+  if (note.advertencias && note.advertencias.length > 0 && findings.length === 0) {
     warnEl.hidden = false;
     warnEl.textContent = note.advertencias.join(" ");
   } else {
     warnEl.hidden = true;
   }
+
+  renderRemediationPanel(note);
 
   document.getElementById("sanitized-note").innerHTML =
     renderSanitizedTextWithHighlight(note, activeCriterionKey);
@@ -249,6 +260,106 @@ function renderDetail(note) {
     };
     btn.addEventListener("mouseenter", activate);
     btn.addEventListener("click", activate);
+  });
+}
+
+function renderRemediationPanel(note) {
+  const panel = document.getElementById("remediation-panel");
+  const findings = note.hallazgos_diagnosticos || [];
+  if (findings.length === 0) {
+    panel.hidden = true;
+    panel.innerHTML = "";
+    return;
+  }
+
+  panel.hidden = false;
+  panel.innerHTML = findings
+    .map((f, idx) => {
+      const isMissingOnly = f.tipo_alerta === "dato_faltante";
+      const badgeLabel =
+        f.tipo_alerta === "riesgo_modelo"
+          ? "Riesgo de fallo del modelo"
+          : f.tipo_alerta === "anomalia_ingreso"
+          ? "Anomalía de ingreso"
+          : "Dato faltante";
+      const tagCls = isMissingOnly ? "tag tag-amber" : "tag tag-violet";
+      return `
+        <div class="finding-card ${isMissingOnly ? "finding-missing" : ""}" data-finding-idx="${idx}">
+          <div class="finding-top">
+            <span class="finding-title">${escapeHtml(f.titulo)}</span>
+            <span class="${tagCls} mono">${escapeHtml(badgeLabel)} · ${escapeHtml(f.codigo)}</span>
+          </div>
+          <p class="finding-text"><strong>Qué ocurrió:</strong> ${escapeHtml(f.diagnostico)}</p>
+          <p class="finding-text"><strong>Cómo solucionarlo:</strong> ${escapeHtml(f.solucion_propuesta)}</p>
+          <div class="finding-actions">
+            <button type="button" class="btn-remediate" data-finding-idx="${idx}">${escapeHtml(f.accion_boton)}</button>
+            <span class="mono small muted" id="finding-status-${idx}" role="status" aria-live="polite"></span>
+          </div>
+          <div id="finding-preview-${idx}" class="sim-preview" hidden></div>
+        </div>
+      `;
+    })
+    .join("");
+
+  panel.querySelectorAll(".btn-remediate").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const idx = Number(btn.getAttribute("data-finding-idx"));
+      const f = findings[idx];
+      const statusEl = document.getElementById(`finding-status-${idx}`);
+      const previewEl = document.getElementById(`finding-preview-${idx}`);
+
+      if (f.texto_corregido_simulacion) {
+        statusEl.textContent = "Ejecutando simulación segura...";
+        previewEl.hidden = false;
+        previewEl.innerHTML = '<span class="muted">Re-evaluando texto sugerido...</span>';
+        try {
+          const resp = await fetch("/api/evaluar-nota", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              paciente_id: note.paciente_id,
+              sexo_biologico_codigo: note.sexo_biologico_codigo,
+              medico_id: note.medico_id,
+              texto: f.texto_corregido_simulacion,
+              motor: "local",
+            }),
+          });
+          if (!resp.ok) throw new Error("Error al simular corrección.");
+          const sim = await resp.json();
+          statusEl.textContent = "Simulación completada (la nota original no fue modificada).";
+          previewEl.innerHTML = `
+            <div class="sim-preview-head">
+              <strong>Resultado simulado tras aplicar la sugerencia</strong>
+              <div class="badge-cluster">
+                <span class="${outcomeTagClass(note.resultado)}">Antes: ${escapeHtml(note.resultado_display)}</span>
+                <span class="mono muted">→</span>
+                <span class="${outcomeTagClass(sim.resultado)}">Simulado: ${escapeHtml(sim.resultado_display)}</span>
+              </div>
+            </div>
+            <div class="small muted"><strong>Texto simulado:</strong> ${escapeHtml(sim.texto_sanitizado)}</div>
+            <div class="small"><strong>Nuevo aviso (${sim.aviso_medico.conteo_palabras} palabras):</strong> ${escapeHtml(sim.aviso_medico.texto)}</div>
+          `;
+        } catch (err) {
+          statusEl.textContent = `Error: ${err.message}`;
+        }
+      } else if (f.solicitud_clinica_sugerida) {
+        previewEl.hidden = false;
+        previewEl.innerHTML = `
+          <strong>Mensaje sugerido para el equipo clínico / origen de datos:</strong>
+          <div class="mono small">${escapeHtml(f.solicitud_clinica_sugerida)}</div>
+        `;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(f.solicitud_clinica_sugerida);
+            statusEl.textContent = "Solicitud copiada al portapapeles.";
+          } catch {
+            statusEl.textContent = "Solicitud lista para copiar abajo.";
+          }
+        } else {
+          statusEl.textContent = "Solicitud lista para copiar abajo.";
+        }
+      }
+    });
   });
 }
 
@@ -447,6 +558,17 @@ async function init() {
   });
 
   setupDialog();
+
+  const toggleGuide = document.getElementById("btn-toggle-guide");
+  const guideBody = document.getElementById("guide-body");
+  if (toggleGuide && guideBody) {
+    toggleGuide.addEventListener("click", () => {
+      const hidden = !guideBody.hidden;
+      guideBody.hidden = hidden;
+      toggleGuide.setAttribute("aria-expanded", String(!hidden));
+      toggleGuide.textContent = hidden ? "Mostrar guía" : "Ocultar guía";
+    });
+  }
 }
 
 document.addEventListener("DOMContentLoaded", init);

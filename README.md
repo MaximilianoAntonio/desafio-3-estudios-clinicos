@@ -117,6 +117,18 @@ Ejecutable con `python -m est01.cli stress`, en `tests/test_24_stress_cases.py` 
 - **6 fallos reales reproducibles del propio modelo (`STRESS-19` a `STRESS-24`):** marca comercial pura (`Toujeo SoloStar`), eufemismo nefrológico (`fístula arteriovenosa / uremia`), contradicción por *copy-paste* en ficha (`sin insulina` vs. `NPH`), OCR colapsado sin espacios, números escritos puramente en palabras (`cincuenta y cuatro años`, `ocho coma tres`) y doble negación ambigua.
 - **Fuzzing estocástico (`100` mutaciones aleatorias sobre notas etiquetadas):** `0` caídas, `0` fugas PII (`CA3`), `100 %` citas literales (`CA2`), `0` candidatos perdidos (`CA1`).
 
+### Centinela de anomalías (color violeta), propuestas de solución en 1 clic y código de 5 colores UI/UX
+En `src/est01/remediation.py` y en la micro-consola web (`http://127.0.0.1:8000`) se incorporó una **guía superior de 4 pasos con código de 5 colores** (Verde: cumple/candidato, Ámbar: revisar/sin información, Rojo: excluido/no candidato, Azul: PII ocultado/no aplica, **Violeta: alerta de fallo o anomalía con solución en 1 clic**):
+
+| Familia de fallo / anomalía | Cómo lo detecta el centinela | Solución propuesta y acción en 1 clic (sin mutar la ficha original) |
+| :--- | :--- | :--- |
+| Outliers numéricos (`540 años`, `84 %`, `VFG -25`) y fechas imposibles | Validación de plausibilidad fisiológica y cronológica | Alerta violeta + simulación de corrección decimal/dígito o solicitud de recálculo CKD-EPI |
+| Unidad IFCC (`HbA1c 68 mmol/mol`) | Detector de unidad no porcentual | Conversión simulada mediante ecuación maestra IFCC-NGSP (`0,09148 × IFCC + 2,152`) |
+| Marca comercial sin genérico (`Toujeo SoloStar`) | Diccionario de alertas de marcas de insulina | Propone normalizador ISP/CENABAST y simula mapeo a `insulina glargina` |
+| Contradicción *copy-paste* (`sin insulina` vs. `NPH`) | Detector de conflicto plantilla previa vs. evolución actual | Propone prioridad temporal por sección y simula resolución hacia la evolución actual |
+| OCR sin espacios / Números en palabras / Doble negación | Densidad de espacios anómala, numerales textuales y cláusulas epistémicas | Propone segmentación WordSegment/BPE, normalizador de numerales y análisis de dependencias, con botón de simulación en vivo |
+| Fuera de dominio (veterinaria, recetas, Prompt/SQL Injection) | Detector de dominio humano y patrones de inyección | Bloquea candidatura automática y genera aviso de descarte del registro de origen |
+
 ### Tres errores explicados en el baseline / ML puro sobre `etiquetas.csv`
 - **Error 1 (`NOTA-035`, `PAC-335`) — Negación + ventana temporal:** `"No usa insulina. Participó en un estudio que terminó en enero de 2025."` La **Regla Simple** detecta `"insulina"` y `"estudio"` y descarta a un candidato real (`CA1` roto); incluso con negación básica, no evalúa que enero de 2025 supera el corte de 6 meses (`2026-06-16`).
 - **Error 2 (`NOTA-009` y `NOTA-047`) — Umbrales numéricos implícitos:** En `NOTA-009` (`HbA1c 6,8 %`), la regla léxica y el ML de texto puro ven la presencia del término `"HbA1c"` sin comparar `6.8 < 7.5`. En `NOTA-047` (`VFG estimada 28 mL/min`), la nota jamás escribe `"insuficiencia renal"`, por lo que la regla simple omite la exclusión renal grave.

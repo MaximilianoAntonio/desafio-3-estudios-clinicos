@@ -105,6 +105,17 @@ class DoctorAlert(BaseModel):
     estado_revision: DoctorAction = "pendiente"
 
 
+class DiagnosticFinding(BaseModel):
+    codigo: str
+    tipo_alerta: Literal["anomalia_ingreso", "riesgo_modelo", "dato_faltante"]
+    titulo: str
+    diagnostico: str
+    solucion_propuesta: str
+    accion_boton: str
+    texto_corregido_simulacion: Optional[str] = None
+    solicitud_clinica_sugerida: Optional[str] = None
+
+
 class ScreeningResult(BaseModel):
     nota_id: str
     paciente_id: str
@@ -125,6 +136,8 @@ class ScreeningResult(BaseModel):
     latencia_ms: float
     costo_usd: float = 0.0
     advertencias: List[str] = Field(default_factory=list)
+    tiene_alerta_fallo: bool = False
+    hallazgos_diagnosticos: List[DiagnosticFinding] = Field(default_factory=list)
     baseline_resultado: Optional[PatientOutcome] = None
 
 
