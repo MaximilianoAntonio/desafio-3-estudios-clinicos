@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from typing import List, Set, Tuple
+from typing import Dict, List, Set, Tuple
 
 from est01.schemas import PiiSummary
 
@@ -74,6 +74,23 @@ _CLINICAL_CAPITALIZED_WHITELIST: Set[str] = {
     "final", "corresponde", "tratante", "madre", "padre", "hermano", "hermana",
     "familiares", "urgencia", "urgencias", "hospitalización", "hospitalizacion",
     "alta", "domicilio", "crónica", "cronica", "aguda", "grave", "moderada",
+    "mellitus", "síndrome", "sindrome", "metabólico", "metabolico",
+    "insuficiencia", "cardíaca", "cardiaca", "enfermedad", "nefropatía",
+    "nefropatia", "retinopatía", "retinopatia", "neuropatía", "neuropatia",
+    "diabética", "diabetica", "diabético", "diabetico", "pie", "dislipidemia",
+    "mixta", "hipotiroidismo", "primario", "hígado", "higado", "graso",
+    "esteatosis", "hepática", "hepatica", "obesidad", "mórbida", "morbida",
+    "cardiopatía", "cardiopatia", "coronaria", "fibrilación", "fibrilacion",
+    "auricular", "policlínico", "policlinico", "endocrinología",
+    "endocrinologia", "nefrología", "nefrologia", "medicina", "interna",
+    "atención", "atencion", "primaria", "consulta", "externa", "evolución",
+    "evolucion", "plantilla", "previos", "toujeo", "solostar", "lantus",
+    "tresiba", "flextouch", "levemir", "novorapid", "humalog", "apidra",
+    "fiasp", "sitagliptina", "dapagliflozina", "canagliflozina", "semaglutida",
+    "liraglutida", "dulaglutida", "glimepirida", "glibenclamida", "enalapril",
+    "amlodipino", "hidroclorotiazida", "furosemida", "aspirina",
+    "rosuvastatina", "levotiroxina", "pastor", "alemán", "aleman", "canino",
+    "felino",
 }
 
 _RE_CONTACT_BLOCK = re.compile(
@@ -189,16 +206,22 @@ def redact_pii(texto: str) -> RedactionResult:
     parts.append(texto[cursor:])
     sanitized = "".join(parts)
 
-    # Contar entidades atómicas únicas no solapadas
+    # Contar entidades atómicas únicas no solapadas y su desglose por tipo
     atomic_sorted = sorted(raw_spans, key=lambda s: (s.start, -(s.end - s.start)))
     atomic_dedup: List[PiiSpan] = []
     for sp in atomic_sorted:
         if not atomic_dedup or sp.start >= atomic_dedup[-1].end:
             atomic_dedup.append(sp)
 
+    counts_source = atomic_dedup if atomic_dedup else merged
+    counts_by_kind: Dict[str, int] = {}
+    for sp in counts_source:
+        counts_by_kind[sp.kind] = counts_by_kind.get(sp.kind, 0) + 1
+
     summary = PiiSummary(
         tiene_pii=bool(merged),
         tipos_ocultados=sorted(detected_kinds),
+        por_tipo=dict(sorted(counts_by_kind.items())),
         total_entidades=len(atomic_dedup) if atomic_dedup else len(merged),
     )
 

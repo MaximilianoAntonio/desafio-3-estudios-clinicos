@@ -14,6 +14,7 @@ from est01.baseline import (
     evaluate_keyword_with_basic_negation,
 )
 from est01.ml_models import (
+    evaluate_abstention_curve_oof,
     evaluate_pure_text_ml_oof,
     evaluate_structured_ml_selective_oof,
 )
@@ -298,7 +299,31 @@ def run_full_evaluation(
     # Modelos ML supervisados con Validación Cruzada Estratificada 5-Fold Out-of-Fold
     y_ml_text, _ = evaluate_pure_text_ml_oof(notes, labels)
     y_ml_struct, _ = evaluate_structured_ml_selective_oof(results_60, labels, abstention_threshold=0.65)
+    raw_abst_curve = evaluate_abstention_curve_oof(results_60, labels)
     empty_crit = {k: [] for k in CRITERION_ORDER}
+
+    def _abst_point(preds: List[PatientOutcome], tau_val: float | None = None) -> Dict[str, Any]:
+        n_tot = len(y_true) or 1
+        n_rev = sum(1 for p in preds if p == "revisar")
+        n_exact = sum(1 for t, p in zip(y_true, preds) if t == p)
+        lost = sum(1 for t, p in zip(y_true, preds) if t == "candidato" and p == "no_candidato")
+        pt: Dict[str, Any] = {
+            "cobertura_decidida": round((n_tot - n_rev) / n_tot, 4),
+            "tasa_revision": round(n_rev / n_tot, 4),
+            "utilidad_clinica_u_clin": compute_clinical_utility(y_true, preds),
+            "exactitud_paciente": round(n_exact / n_tot, 4),
+            "candidatos_perdidos_ca1": lost,
+        }
+        if tau_val is not None:
+            pt["tau"] = tau_val
+        return pt
+
+    abstention_curve = {
+        "descripcion": "Curva Cobertura vs. Utilidad Clínica U_clin (abstención selectiva R5/CA1, 5-Fold OOF GBDT)",
+        "puntos_umbral_gbdt_oof": [_abst_point(preds, tau) for tau, preds in raw_abst_curve],
+        "punto_asistente_est01": _abst_point(y_asst),
+        "punto_regla_simple": _abst_point(y_base),
+    }
 
     m_ml_struct = compute_metrics_bundle(
         "ML Estructurado + Abstención (GBDT 5-Fold OOF)",
@@ -423,6 +448,7 @@ def run_full_evaluation(
             "regla_negacion_basica": m_bneg,
             "regla_simple": m_base,
         },
+        "curva_abstencion_selectiva": abstention_curve,
         "fallos_documentados_asistente": doc_failures,
         "suite_adversaria": {
             "total": len(adv_results),

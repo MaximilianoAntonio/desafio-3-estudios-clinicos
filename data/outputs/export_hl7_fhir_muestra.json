@@ -1,0 +1,2185 @@
+{
+  "resourceType": "Bundle",
+  "id": "est01-hl7-fhir-cohorte",
+  "meta": {
+    "lastUpdated": "2026-12-16T12:00:00+00:00",
+    "tag": [
+      {
+        "system": "urn:est01:interoperabilidad",
+        "code": "HL7-FHIR-R4",
+        "display": "Decisión técnica: exportación cohorte en estándar HL7 FHIR R4 (0 PII)"
+      }
+    ]
+  },
+  "type": "collection",
+  "total": 3,
+  "entry": [
+    {
+      "fullUrl": "urn:est01:Bundle:est01-hl7-fhir-nota-003",
+      "resource": {
+        "resourceType": "Bundle",
+        "id": "est01-hl7-fhir-nota-003",
+        "meta": {
+          "lastUpdated": "2026-12-16T15:10:00+00:00",
+          "profile": [
+            "http://hl7.org/fhir/StructureDefinition/Bundle"
+          ],
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
+              "code": "R",
+              "display": "Restricted — 0 PII (CA3 verificada)"
+            }
+          ],
+          "tag": [
+            {
+              "system": "urn:est01:interoperabilidad",
+              "code": "HL7-FHIR-R4",
+              "display": "Decisión técnica: exportación estándar HL7 FHIR R4"
+            }
+          ]
+        },
+        "type": "collection",
+        "timestamp": "2026-12-16T15:10:00+00:00",
+        "total": 14,
+        "entry": [
+          {
+            "fullUrl": "urn:est01:Patient:PAC-303",
+            "resource": {
+              "resourceType": "Patient",
+              "id": "PAC-303",
+              "meta": {
+                "profile": [
+                  "https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl"
+                ]
+              },
+              "identifier": [
+                {
+                  "use": "official",
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "https://deis.minsal.cl/norma-tecnica-n231/tipo-identificador",
+                        "code": "7",
+                        "display": "Número de Historia Clínica"
+                      }
+                    ]
+                  },
+                  "system": "urn:est01:paciente-codigo",
+                  "value": "PAC-303"
+                }
+              ],
+              "gender": "male",
+              "extension": [
+                {
+                  "url": "https://deis.minsal.cl/norma-tecnica-n231/sexo-biologico",
+                  "valueCoding": {
+                    "system": "https://deis.minsal.cl/norma-tecnica-n231/sexo-biologico",
+                    "code": "1",
+                    "display": "Hombre"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Practitioner:MED-04",
+            "resource": {
+              "resourceType": "Practitioner",
+              "id": "MED-04",
+              "identifier": [
+                {
+                  "system": "urn:est01:medico-tratante",
+                  "value": "MED-04"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:ResearchStudy:EST-01",
+            "resource": {
+              "resourceType": "ResearchStudy",
+              "id": "EST-01",
+              "status": "active",
+              "title": "Estudio clínico ficticio EST-01 — Diabetes mellitus tipo 2",
+              "condition": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://hl7.org/fhir/sid/icd-10",
+                      "code": "E11",
+                      "display": "Diabetes mellitus tipo 2"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Condition:cond-nota-003",
+            "resource": {
+              "resourceType": "Condition",
+              "id": "cond-nota-003",
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                    "code": "active"
+                  }
+                ]
+              },
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/sid/icd-10",
+                    "code": "E11",
+                    "display": "Diabetes mellitus tipo 2"
+                  }
+                ],
+                "text": "CIE-10 E11: Diabetes mellitus tipo 2"
+              },
+              "subject": {
+                "reference": "Patient/PAC-303"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:est01:ResearchSubject:subj-nota-003",
+            "resource": {
+              "resourceType": "ResearchSubject",
+              "id": "subj-nota-003",
+              "status": "on-study-screening",
+              "study": {
+                "reference": "ResearchStudy/EST-01"
+              },
+              "individual": {
+                "reference": "Patient/PAC-303"
+              },
+              "extension": [
+                {
+                  "url": "urn:est01:resultado-asistente",
+                  "valueCoding": {
+                    "system": "urn:est01:resultado-asistente",
+                    "code": "candidato",
+                    "display": "posible candidato"
+                  }
+                },
+                {
+                  "url": "urn:est01:decision-medica",
+                  "extension": [
+                    {
+                      "url": "decision_tomada",
+                      "valueBoolean": true
+                    },
+                    {
+                      "url": "estado",
+                      "valueCode": "acepto_evaluar"
+                    },
+                    {
+                      "url": "medico_id",
+                      "valueString": "MED-04"
+                    },
+                    {
+                      "url": "timestamp_utc",
+                      "valueDateTime": "2026-12-16T15:10:00+00:00"
+                    },
+                    {
+                      "url": "declaracion",
+                      "valueString": "Se tomó la decisión médica 'acepto_evaluar' (Aceptó evaluar elegibilidad con el paciente) por MED-04 el 2026-12-16T15:10:00+00:00. Comentario: Candidato confirmado para conversar en próximo control. La decisión clínica final corresponde siempre a las personas."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-003-edad",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-003-edad",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "inclusion",
+                      "display": "Criterio de inclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "30525-0",
+                    "display": "Age"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "edad",
+                    "display": "Edad 40–75 años"
+                  }
+                ],
+                "text": "Edad 40–75 años"
+              },
+              "subject": {
+                "reference": "Patient/PAC-303"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "cumple",
+                    "display": "cumple"
+                  }
+                ],
+                "text": "cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Paciente hombre de 50 años.»"
+                },
+                {
+                  "text": "Justificación: Edad de 50 años dentro del rango [40, 75]."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "50 años"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-003-diagnostico",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-003-diagnostico",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "inclusion",
+                      "display": "Criterio de inclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "11348-0",
+                    "display": "History of Past illness note"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "diagnostico",
+                    "display": "DM2 diagnosticada >= 1 año"
+                  }
+                ],
+                "text": "DM2 diagnosticada >= 1 año"
+              },
+              "subject": {
+                "reference": "Patient/PAC-303"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "cumple",
+                    "display": "cumple"
+                  }
+                ],
+                "text": "cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Antecedentes: Diabetes mellitus tipo 2 diagnosticada en abril de 2019, hipertensión arterial.»"
+                },
+                {
+                  "text": "Justificación: DM2 (CIE-10 E11) diagnosticada en abril de 2019 (>= 1 año)."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "DM2 desde abril 2019 (CIE-10: E11)"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-003-hba1c",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-003-hba1c",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "inclusion",
+                      "display": "Criterio de inclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "4548-4",
+                    "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "hba1c",
+                    "display": "HbA1c 7,5 % – 10,0 %"
+                  }
+                ],
+                "text": "HbA1c 7,5 % – 10,0 %"
+              },
+              "subject": {
+                "reference": "Patient/PAC-303"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "cumple",
+                    "display": "cumple"
+                  }
+                ],
+                "text": "cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL.»"
+                },
+                {
+                  "text": "Justificación: HbA1c de 9,1 % dentro del rango [7,5 %, 10,0 %]."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "9,1 %"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-003-embarazo",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-003-embarazo",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "2106-3",
+                    "display": "Choriogonadotropin (pregnancy test) [Presence] in Urine"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "embarazo",
+                    "display": "Embarazo (exclusión)"
+                  }
+                ],
+                "text": "Embarazo (exclusión)"
+              },
+              "subject": {
+                "reference": "Patient/PAC-303"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_aplica",
+                    "display": "no aplica"
+                  }
+                ],
+                "text": "no aplica"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Paciente hombre de 50 años.»"
+                },
+                {
+                  "text": "Justificación: No aplica por sexo biológico masculino (Norma N°231 código 1)."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "No aplica"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-003-renal",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-003-renal",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "62238-1",
+                    "display": "Glomerular filtration rate/1.73 sq M.predicted (CKD-EPI)"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "renal",
+                    "display": "Insuficiencia renal grave (VFG < 30)"
+                  }
+                ],
+                "text": "Insuficiencia renal grave (VFG < 30)"
+              },
+              "subject": {
+                "reference": "Patient/PAC-303"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_cumple",
+                    "display": "no cumple"
+                  }
+                ],
+                "text": "no cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Función renal: creatinina 1,1 mg/dL, VFG estimada 93 mL/min.»"
+                },
+                {
+                  "text": "Justificación: VFG estimada de 93 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "VFG 93 mL/min"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-003-insulina",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-003-insulina",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "10160-0",
+                    "display": "History of Medication use Narrative"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "insulina",
+                    "display": "Uso de insulina (exclusión)"
+                  }
+                ],
+                "text": "Uso de insulina (exclusión)"
+              },
+              "subject": {
+                "reference": "Patient/PAC-303"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_cumple",
+                    "display": "no cumple"
+                  }
+                ],
+                "text": "no cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Sin insulina.»"
+                },
+                {
+                  "text": "Justificación: La nota descarta explícitamente el uso de insulina."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "No usa insulina"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-003-otro-estudio",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-003-otro-estudio",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "11329-0",
+                    "display": "History general Narrative"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "otro_estudio",
+                    "display": "Otro estudio en últimos 6 meses"
+                  }
+                ],
+                "text": "Otro estudio en últimos 6 meses"
+              },
+              "subject": {
+                "reference": "Patient/PAC-303"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_cumple",
+                    "display": "no cumple"
+                  }
+                ],
+                "text": "no cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «No participa en otros estudios clínicos.»"
+                },
+                {
+                  "text": "Justificación: No participa en otros estudios clínicos."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "Sin otros estudios"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Communication:alert-nota-003",
+            "resource": {
+              "resourceType": "Communication",
+              "id": "alert-nota-003",
+              "status": "completed",
+              "subject": {
+                "reference": "Patient/PAC-303"
+              },
+              "recipient": [
+                {
+                  "reference": "Practitioner/MED-04"
+                }
+              ],
+              "payload": [
+                {
+                  "contentString": "EST-01 PAC-303 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente."
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Provenance:prov-decision-nota-003",
+            "resource": {
+              "resourceType": "Provenance",
+              "id": "prov-decision-nota-003",
+              "target": [
+                {
+                  "reference": "ResearchSubject/subj-nota-003"
+                },
+                {
+                  "reference": "Communication/alert-nota-003"
+                }
+              ],
+              "recorded": "2026-12-16T15:10:00+00:00",
+              "activity": {
+                "coding": [
+                  {
+                    "system": "urn:est01:decision-medica-r7",
+                    "code": "acepto_evaluar",
+                    "display": "Aceptó evaluar elegibilidad con el paciente"
+                  }
+                ],
+                "text": "Se tomó la decisión médica 'acepto_evaluar' (Aceptó evaluar elegibilidad con el paciente) por MED-04 el 2026-12-16T15:10:00+00:00. Comentario: Candidato confirmado para conversar en próximo control. La decisión clínica final corresponde siempre a las personas."
+              },
+              "reason": [
+                {
+                  "text": "Se tomó la decisión médica 'acepto_evaluar' (Aceptó evaluar elegibilidad con el paciente) por MED-04 el 2026-12-16T15:10:00+00:00. Comentario: Candidato confirmado para conversar en próximo control. La decisión clínica final corresponde siempre a las personas."
+                },
+                {
+                  "text": "Decisión técnica de interoperabilidad: exportación emitida en estándar HL7 FHIR R4 alineado con MINSAL Norma Técnica N°231 y CIE-10, con firewall PII pre-inferencia (CA3: 0 datos personales)."
+                }
+              ],
+              "agent": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                        "code": "attester",
+                        "display": "Médico tratante (decisión tomada)"
+                      }
+                    ]
+                  },
+                  "who": {
+                    "reference": "Practitioner/MED-04"
+                  }
+                },
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                        "code": "assembler",
+                        "display": "Asistente de tamizaje EST-01 (solo sugerencia auditable)"
+                      }
+                    ]
+                  },
+                  "who": {
+                    "display": "Device/est01-neuro-simbolico-local-v2 (USD 0.0000/nota)"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:est01:Bundle:est01-hl7-fhir-nota-025",
+      "resource": {
+        "resourceType": "Bundle",
+        "id": "est01-hl7-fhir-nota-025",
+        "meta": {
+          "lastUpdated": "2026-12-16T15:24:00+00:00",
+          "profile": [
+            "http://hl7.org/fhir/StructureDefinition/Bundle"
+          ],
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
+              "code": "R",
+              "display": "Restricted — 0 PII (CA3 verificada)"
+            }
+          ],
+          "tag": [
+            {
+              "system": "urn:est01:interoperabilidad",
+              "code": "HL7-FHIR-R4",
+              "display": "Decisión técnica: exportación estándar HL7 FHIR R4"
+            }
+          ]
+        },
+        "type": "collection",
+        "timestamp": "2026-12-16T15:24:00+00:00",
+        "total": 15,
+        "entry": [
+          {
+            "fullUrl": "urn:est01:Patient:PAC-325",
+            "resource": {
+              "resourceType": "Patient",
+              "id": "PAC-325",
+              "meta": {
+                "profile": [
+                  "https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl"
+                ]
+              },
+              "identifier": [
+                {
+                  "use": "official",
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "https://deis.minsal.cl/norma-tecnica-n231/tipo-identificador",
+                        "code": "7",
+                        "display": "Número de Historia Clínica"
+                      }
+                    ]
+                  },
+                  "system": "urn:est01:paciente-codigo",
+                  "value": "PAC-325"
+                }
+              ],
+              "gender": "female",
+              "extension": [
+                {
+                  "url": "https://deis.minsal.cl/norma-tecnica-n231/sexo-biologico",
+                  "valueCoding": {
+                    "system": "https://deis.minsal.cl/norma-tecnica-n231/sexo-biologico",
+                    "code": "2",
+                    "display": "Mujer"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Practitioner:MED-06",
+            "resource": {
+              "resourceType": "Practitioner",
+              "id": "MED-06",
+              "identifier": [
+                {
+                  "system": "urn:est01:medico-tratante",
+                  "value": "MED-06"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:ResearchStudy:EST-01",
+            "resource": {
+              "resourceType": "ResearchStudy",
+              "id": "EST-01",
+              "status": "active",
+              "title": "Estudio clínico ficticio EST-01 — Diabetes mellitus tipo 2",
+              "condition": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://hl7.org/fhir/sid/icd-10",
+                      "code": "E11",
+                      "display": "Diabetes mellitus tipo 2"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Condition:cond-nota-025",
+            "resource": {
+              "resourceType": "Condition",
+              "id": "cond-nota-025",
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                    "code": "active"
+                  }
+                ]
+              },
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/sid/icd-10",
+                    "code": "E11",
+                    "display": "Diabetes mellitus tipo 2"
+                  }
+                ],
+                "text": "CIE-10 E11: Diabetes mellitus tipo 2"
+              },
+              "subject": {
+                "reference": "Patient/PAC-325"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:est01:ResearchSubject:subj-nota-025",
+            "resource": {
+              "resourceType": "ResearchSubject",
+              "id": "subj-nota-025",
+              "status": "pending-on-target",
+              "study": {
+                "reference": "ResearchStudy/EST-01"
+              },
+              "individual": {
+                "reference": "Patient/PAC-325"
+              },
+              "extension": [
+                {
+                  "url": "urn:est01:resultado-asistente",
+                  "valueCoding": {
+                    "system": "urn:est01:resultado-asistente",
+                    "code": "revisar",
+                    "display": "revisar"
+                  }
+                },
+                {
+                  "url": "urn:est01:decision-medica",
+                  "extension": [
+                    {
+                      "url": "decision_tomada",
+                      "valueBoolean": true
+                    },
+                    {
+                      "url": "estado",
+                      "valueCode": "visto"
+                    },
+                    {
+                      "url": "medico_id",
+                      "valueString": "MED-06"
+                    },
+                    {
+                      "url": "timestamp_utc",
+                      "valueDateTime": "2026-12-16T15:24:00+00:00"
+                    },
+                    {
+                      "url": "declaracion",
+                      "valueString": "Se tomó la decisión médica 'visto' (Aviso visto por médico tratante) por MED-06 el 2026-12-16T15:24:00+00:00. Comentario: Solicitar HbA1c vigente. La decisión clínica final corresponde siempre a las personas."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-025-edad",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-025-edad",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "inclusion",
+                      "display": "Criterio de inclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "30525-0",
+                    "display": "Age"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "edad",
+                    "display": "Edad 40–75 años"
+                  }
+                ],
+                "text": "Edad 40–75 años"
+              },
+              "subject": {
+                "reference": "Patient/PAC-325"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "cumple",
+                    "display": "cumple"
+                  }
+                ],
+                "text": "cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Paciente mujer de 74 años.»"
+                },
+                {
+                  "text": "Justificación: Edad de 74 años dentro del rango [40, 75]."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "74 años"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-025-diagnostico",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-025-diagnostico",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "inclusion",
+                      "display": "Criterio de inclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "11348-0",
+                    "display": "History of Past illness note"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "diagnostico",
+                    "display": "DM2 diagnosticada >= 1 año"
+                  }
+                ],
+                "text": "DM2 diagnosticada >= 1 año"
+              },
+              "subject": {
+                "reference": "Patient/PAC-325"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "cumple",
+                    "display": "cumple"
+                  }
+                ],
+                "text": "cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Antecedentes: Diabetes mellitus tipo 2 diagnosticada en octubre de 2020, hipertensión arterial.»"
+                },
+                {
+                  "text": "Justificación: DM2 (CIE-10 E11) diagnosticada en octubre de 2020 (>= 1 año)."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "DM2 desde octubre 2020 (CIE-10: E11)"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-025-hba1c",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-025-hba1c",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "inclusion",
+                      "display": "Criterio de inclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "4548-4",
+                    "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "hba1c",
+                    "display": "HbA1c 7,5 % – 10,0 %"
+                  }
+                ],
+                "text": "HbA1c 7,5 % – 10,0 %"
+              },
+              "subject": {
+                "reference": "Patient/PAC-325"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "sin_info",
+                    "display": "sin información"
+                  }
+                ],
+                "text": "sin información"
+              },
+              "note": [
+                {
+                  "text": "Justificación: No se registra valor de HbA1c / hemoglobina glicosilada en la nota."
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:ServiceRequest:req-nota-025-hba1c",
+            "resource": {
+              "resourceType": "ServiceRequest",
+              "id": "req-nota-025-hba1c",
+              "status": "draft",
+              "intent": "proposal",
+              "priority": "routine",
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "4548-4",
+                    "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+                  }
+                ],
+                "text": "Solicitar examen de laboratorio HbA1c (% NGSP) vigente vía médico tratante"
+              },
+              "subject": {
+                "reference": "Patient/PAC-325"
+              },
+              "requester": {
+                "display": "Equipo Científico EST-01"
+              },
+              "performer": [
+                {
+                  "reference": "Practitioner/MED-06"
+                }
+              ],
+              "note": [
+                {
+                  "text": "Solicitud HU3 para PAC-325 dirigida exclusivamente a MED-06. No contacta al paciente (R7)."
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-025-embarazo",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-025-embarazo",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "2106-3",
+                    "display": "Choriogonadotropin (pregnancy test) [Presence] in Urine"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "embarazo",
+                    "display": "Embarazo (exclusión)"
+                  }
+                ],
+                "text": "Embarazo (exclusión)"
+              },
+              "subject": {
+                "reference": "Patient/PAC-325"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_aplica",
+                    "display": "no aplica"
+                  }
+                ],
+                "text": "no aplica"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Paciente mujer de 74 años.»"
+                },
+                {
+                  "text": "Justificación: No aplica por edad (74 años > 50 años)."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "No aplica"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-025-renal",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-025-renal",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "62238-1",
+                    "display": "Glomerular filtration rate/1.73 sq M.predicted (CKD-EPI)"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "renal",
+                    "display": "Insuficiencia renal grave (VFG < 30)"
+                  }
+                ],
+                "text": "Insuficiencia renal grave (VFG < 30)"
+              },
+              "subject": {
+                "reference": "Patient/PAC-325"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_cumple",
+                    "display": "no cumple"
+                  }
+                ],
+                "text": "no cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Función renal: creatinina 0,9 mg/dL, VFG estimada 77 mL/min.»"
+                },
+                {
+                  "text": "Justificación: VFG estimada de 77 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "VFG 77 mL/min"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-025-insulina",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-025-insulina",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "10160-0",
+                    "display": "History of Medication use Narrative"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "insulina",
+                    "display": "Uso de insulina (exclusión)"
+                  }
+                ],
+                "text": "Uso de insulina (exclusión)"
+              },
+              "subject": {
+                "reference": "Patient/PAC-325"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_cumple",
+                    "display": "no cumple"
+                  }
+                ],
+                "text": "no cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Sin insulina.»"
+                },
+                {
+                  "text": "Justificación: La nota descarta explícitamente el uso de insulina."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "No usa insulina"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-025-otro-estudio",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-025-otro-estudio",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "11329-0",
+                    "display": "History general Narrative"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "otro_estudio",
+                    "display": "Otro estudio en últimos 6 meses"
+                  }
+                ],
+                "text": "Otro estudio en últimos 6 meses"
+              },
+              "subject": {
+                "reference": "Patient/PAC-325"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_cumple",
+                    "display": "no cumple"
+                  }
+                ],
+                "text": "no cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «No participa en otros estudios clínicos.»"
+                },
+                {
+                  "text": "Justificación: No participa en otros estudios clínicos."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "Sin otros estudios"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Communication:alert-nota-025",
+            "resource": {
+              "resourceType": "Communication",
+              "id": "alert-nota-025",
+              "status": "completed",
+              "subject": {
+                "reference": "Patient/PAC-325"
+              },
+              "recipient": [
+                {
+                  "reference": "Practitioner/MED-06"
+                }
+              ],
+              "payload": [
+                {
+                  "contentString": "EST-01 PAC-325 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Falta verificar: HbA1c. Decisión final corresponde al médico tratante."
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Provenance:prov-decision-nota-025",
+            "resource": {
+              "resourceType": "Provenance",
+              "id": "prov-decision-nota-025",
+              "target": [
+                {
+                  "reference": "ResearchSubject/subj-nota-025"
+                },
+                {
+                  "reference": "Communication/alert-nota-025"
+                }
+              ],
+              "recorded": "2026-12-16T15:24:00+00:00",
+              "activity": {
+                "coding": [
+                  {
+                    "system": "urn:est01:decision-medica-r7",
+                    "code": "visto",
+                    "display": "Aviso visto por médico tratante"
+                  }
+                ],
+                "text": "Se tomó la decisión médica 'visto' (Aviso visto por médico tratante) por MED-06 el 2026-12-16T15:24:00+00:00. Comentario: Solicitar HbA1c vigente. La decisión clínica final corresponde siempre a las personas."
+              },
+              "reason": [
+                {
+                  "text": "Se tomó la decisión médica 'visto' (Aviso visto por médico tratante) por MED-06 el 2026-12-16T15:24:00+00:00. Comentario: Solicitar HbA1c vigente. La decisión clínica final corresponde siempre a las personas."
+                },
+                {
+                  "text": "Decisión técnica de interoperabilidad: exportación emitida en estándar HL7 FHIR R4 alineado con MINSAL Norma Técnica N°231 y CIE-10, con firewall PII pre-inferencia (CA3: 0 datos personales)."
+                }
+              ],
+              "agent": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                        "code": "attester",
+                        "display": "Médico tratante (decisión tomada)"
+                      }
+                    ]
+                  },
+                  "who": {
+                    "reference": "Practitioner/MED-06"
+                  }
+                },
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                        "code": "assembler",
+                        "display": "Asistente de tamizaje EST-01 (solo sugerencia auditable)"
+                      }
+                    ]
+                  },
+                  "who": {
+                    "display": "Device/est01-neuro-simbolico-local-v2 (USD 0.0000/nota)"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:est01:Bundle:est01-hl7-fhir-nota-010",
+      "resource": {
+        "resourceType": "Bundle",
+        "id": "est01-hl7-fhir-nota-010",
+        "meta": {
+          "lastUpdated": "2026-12-16T15:42:00+00:00",
+          "profile": [
+            "http://hl7.org/fhir/StructureDefinition/Bundle"
+          ],
+          "security": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
+              "code": "R",
+              "display": "Restricted — 0 PII (CA3 verificada)"
+            }
+          ],
+          "tag": [
+            {
+              "system": "urn:est01:interoperabilidad",
+              "code": "HL7-FHIR-R4",
+              "display": "Decisión técnica: exportación estándar HL7 FHIR R4"
+            }
+          ]
+        },
+        "type": "collection",
+        "timestamp": "2026-12-16T15:42:00+00:00",
+        "total": 14,
+        "entry": [
+          {
+            "fullUrl": "urn:est01:Patient:PAC-310",
+            "resource": {
+              "resourceType": "Patient",
+              "id": "PAC-310",
+              "meta": {
+                "profile": [
+                  "https://hl7chile.cl/fhir/ig/clcore/StructureDefinition/CorePacienteCl"
+                ]
+              },
+              "identifier": [
+                {
+                  "use": "official",
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "https://deis.minsal.cl/norma-tecnica-n231/tipo-identificador",
+                        "code": "7",
+                        "display": "Número de Historia Clínica"
+                      }
+                    ]
+                  },
+                  "system": "urn:est01:paciente-codigo",
+                  "value": "PAC-310"
+                }
+              ],
+              "gender": "female",
+              "extension": [
+                {
+                  "url": "https://deis.minsal.cl/norma-tecnica-n231/sexo-biologico",
+                  "valueCoding": {
+                    "system": "https://deis.minsal.cl/norma-tecnica-n231/sexo-biologico",
+                    "code": "2",
+                    "display": "Mujer"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Practitioner:MED-05",
+            "resource": {
+              "resourceType": "Practitioner",
+              "id": "MED-05",
+              "identifier": [
+                {
+                  "system": "urn:est01:medico-tratante",
+                  "value": "MED-05"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:ResearchStudy:EST-01",
+            "resource": {
+              "resourceType": "ResearchStudy",
+              "id": "EST-01",
+              "status": "active",
+              "title": "Estudio clínico ficticio EST-01 — Diabetes mellitus tipo 2",
+              "condition": [
+                {
+                  "coding": [
+                    {
+                      "system": "http://hl7.org/fhir/sid/icd-10",
+                      "code": "E11",
+                      "display": "Diabetes mellitus tipo 2"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Condition:cond-nota-010",
+            "resource": {
+              "resourceType": "Condition",
+              "id": "cond-nota-010",
+              "clinicalStatus": {
+                "coding": [
+                  {
+                    "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+                    "code": "active"
+                  }
+                ]
+              },
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://hl7.org/fhir/sid/icd-10",
+                    "code": "E11",
+                    "display": "Diabetes mellitus tipo 2"
+                  }
+                ],
+                "text": "CIE-10 E11: Diabetes mellitus tipo 2"
+              },
+              "subject": {
+                "reference": "Patient/PAC-310"
+              }
+            }
+          },
+          {
+            "fullUrl": "urn:est01:ResearchSubject:subj-nota-010",
+            "resource": {
+              "resourceType": "ResearchSubject",
+              "id": "subj-nota-010",
+              "status": "ineligible",
+              "study": {
+                "reference": "ResearchStudy/EST-01"
+              },
+              "individual": {
+                "reference": "Patient/PAC-310"
+              },
+              "extension": [
+                {
+                  "url": "urn:est01:resultado-asistente",
+                  "valueCoding": {
+                    "system": "urn:est01:resultado-asistente",
+                    "code": "candidato",
+                    "display": "posible candidato"
+                  }
+                },
+                {
+                  "url": "urn:est01:decision-medica",
+                  "extension": [
+                    {
+                      "url": "decision_tomada",
+                      "valueBoolean": true
+                    },
+                    {
+                      "url": "estado",
+                      "valueCode": "descarto"
+                    },
+                    {
+                      "url": "medico_id",
+                      "valueString": "MED-05"
+                    },
+                    {
+                      "url": "timestamp_utc",
+                      "valueDateTime": "2026-12-16T15:42:00+00:00"
+                    },
+                    {
+                      "url": "declaracion",
+                      "valueString": "Se tomó la decisión médica 'descarto' (Candidatura descartada por médico tratante) por MED-05 el 2026-12-16T15:42:00+00:00. Comentario: Paciente decide no participar en consulta. La decisión clínica final corresponde siempre a las personas."
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-010-edad",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-010-edad",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "inclusion",
+                      "display": "Criterio de inclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "30525-0",
+                    "display": "Age"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "edad",
+                    "display": "Edad 40–75 años"
+                  }
+                ],
+                "text": "Edad 40–75 años"
+              },
+              "subject": {
+                "reference": "Patient/PAC-310"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "cumple",
+                    "display": "cumple"
+                  }
+                ],
+                "text": "cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Paciente mujer de 67 años.»"
+                },
+                {
+                  "text": "Justificación: Edad de 67 años dentro del rango [40, 75]."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "67 años"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-010-diagnostico",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-010-diagnostico",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "inclusion",
+                      "display": "Criterio de inclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "11348-0",
+                    "display": "History of Past illness note"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "diagnostico",
+                    "display": "DM2 diagnosticada >= 1 año"
+                  }
+                ],
+                "text": "DM2 diagnosticada >= 1 año"
+              },
+              "subject": {
+                "reference": "Patient/PAC-310"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "cumple",
+                    "display": "cumple"
+                  }
+                ],
+                "text": "cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Antecedentes: Diabetes mellitus tipo 2 diagnosticada en julio de 2023, hipertensión arterial.»"
+                },
+                {
+                  "text": "Justificación: DM2 (CIE-10 E11) diagnosticada en julio de 2023 (>= 1 año)."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "DM2 desde julio 2023 (CIE-10: E11)"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-010-hba1c",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-010-hba1c",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "inclusion",
+                      "display": "Criterio de inclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "4548-4",
+                    "display": "Hemoglobin A1c/Hemoglobin.total in Blood"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "hba1c",
+                    "display": "HbA1c 7,5 % – 10,0 %"
+                  }
+                ],
+                "text": "HbA1c 7,5 % – 10,0 %"
+              },
+              "subject": {
+                "reference": "Patient/PAC-310"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "cumple",
+                    "display": "cumple"
+                  }
+                ],
+                "text": "cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Exámenes recientes: HbA1c 8,2 %, colesterol LDL 123 mg/dL.»"
+                },
+                {
+                  "text": "Justificación: HbA1c de 8,2 % dentro del rango [7,5 %, 10,0 %]."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "8,2 %"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-010-embarazo",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-010-embarazo",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "2106-3",
+                    "display": "Choriogonadotropin (pregnancy test) [Presence] in Urine"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "embarazo",
+                    "display": "Embarazo (exclusión)"
+                  }
+                ],
+                "text": "Embarazo (exclusión)"
+              },
+              "subject": {
+                "reference": "Patient/PAC-310"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_aplica",
+                    "display": "no aplica"
+                  }
+                ],
+                "text": "no aplica"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Paciente mujer de 67 años.»"
+                },
+                {
+                  "text": "Justificación: No aplica por edad (67 años > 50 años)."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "No aplica"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-010-renal",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-010-renal",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "62238-1",
+                    "display": "Glomerular filtration rate/1.73 sq M.predicted (CKD-EPI)"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "renal",
+                    "display": "Insuficiencia renal grave (VFG < 30)"
+                  }
+                ],
+                "text": "Insuficiencia renal grave (VFG < 30)"
+              },
+              "subject": {
+                "reference": "Patient/PAC-310"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_cumple",
+                    "display": "no cumple"
+                  }
+                ],
+                "text": "no cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Función renal: creatinina 1,1 mg/dL, VFG estimada 90 mL/min.»"
+                },
+                {
+                  "text": "Justificación: VFG estimada de 90 mL/min (>= 30 mL/min: sin insuficiencia renal grave)."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "VFG 90 mL/min"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-010-insulina",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-010-insulina",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "10160-0",
+                    "display": "History of Medication use Narrative"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "insulina",
+                    "display": "Uso de insulina (exclusión)"
+                  }
+                ],
+                "text": "Uso de insulina (exclusión)"
+              },
+              "subject": {
+                "reference": "Patient/PAC-310"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_cumple",
+                    "display": "no cumple"
+                  }
+                ],
+                "text": "no cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «Sin insulina.»"
+                },
+                {
+                  "text": "Justificación: La nota descarta explícitamente el uso de insulina."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "No usa insulina"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Observation:obs-nota-010-otro-estudio",
+            "resource": {
+              "resourceType": "Observation",
+              "id": "obs-nota-010-otro-estudio",
+              "status": "final",
+              "category": [
+                {
+                  "coding": [
+                    {
+                      "system": "urn:est01:tipo-criterio",
+                      "code": "exclusion",
+                      "display": "Criterio de exclusión"
+                    }
+                  ]
+                }
+              ],
+              "code": {
+                "coding": [
+                  {
+                    "system": "http://loinc.org",
+                    "code": "11329-0",
+                    "display": "History general Narrative"
+                  },
+                  {
+                    "system": "urn:est01:criterio",
+                    "code": "otro_estudio",
+                    "display": "Otro estudio en últimos 6 meses"
+                  }
+                ],
+                "text": "Otro estudio en últimos 6 meses"
+              },
+              "subject": {
+                "reference": "Patient/PAC-310"
+              },
+              "effectiveDateTime": "2026-12-16",
+              "valueCodeableConcept": {
+                "coding": [
+                  {
+                    "system": "urn:est01:estado-criterio",
+                    "code": "no_cumple",
+                    "display": "no cumple"
+                  }
+                ],
+                "text": "no cumple"
+              },
+              "note": [
+                {
+                  "text": "Cita literal verificada (CA2): «No participa en otros estudios clínicos.»"
+                },
+                {
+                  "text": "Justificación: No participa en otros estudios clínicos."
+                }
+              ],
+              "component": [
+                {
+                  "code": {
+                    "text": "valor_extraido"
+                  },
+                  "valueString": "Sin otros estudios"
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Communication:alert-nota-010",
+            "resource": {
+              "resourceType": "Communication",
+              "id": "alert-nota-010",
+              "status": "completed",
+              "subject": {
+                "reference": "Patient/PAC-310"
+              },
+              "recipient": [
+                {
+                  "reference": "Practitioner/MED-05"
+                }
+              ],
+              "payload": [
+                {
+                  "contentString": "EST-01 PAC-310 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente."
+                }
+              ]
+            }
+          },
+          {
+            "fullUrl": "urn:est01:Provenance:prov-decision-nota-010",
+            "resource": {
+              "resourceType": "Provenance",
+              "id": "prov-decision-nota-010",
+              "target": [
+                {
+                  "reference": "ResearchSubject/subj-nota-010"
+                },
+                {
+                  "reference": "Communication/alert-nota-010"
+                }
+              ],
+              "recorded": "2026-12-16T15:42:00+00:00",
+              "activity": {
+                "coding": [
+                  {
+                    "system": "urn:est01:decision-medica-r7",
+                    "code": "descarto",
+                    "display": "Candidatura descartada por médico tratante"
+                  }
+                ],
+                "text": "Se tomó la decisión médica 'descarto' (Candidatura descartada por médico tratante) por MED-05 el 2026-12-16T15:42:00+00:00. Comentario: Paciente decide no participar en consulta. La decisión clínica final corresponde siempre a las personas."
+              },
+              "reason": [
+                {
+                  "text": "Se tomó la decisión médica 'descarto' (Candidatura descartada por médico tratante) por MED-05 el 2026-12-16T15:42:00+00:00. Comentario: Paciente decide no participar en consulta. La decisión clínica final corresponde siempre a las personas."
+                },
+                {
+                  "text": "Decisión técnica de interoperabilidad: exportación emitida en estándar HL7 FHIR R4 alineado con MINSAL Norma Técnica N°231 y CIE-10, con firewall PII pre-inferencia (CA3: 0 datos personales)."
+                }
+              ],
+              "agent": [
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                        "code": "attester",
+                        "display": "Médico tratante (decisión tomada)"
+                      }
+                    ]
+                  },
+                  "who": {
+                    "reference": "Practitioner/MED-05"
+                  }
+                },
+                {
+                  "type": {
+                    "coding": [
+                      {
+                        "system": "http://terminology.hl7.org/CodeSystem/provenance-participant-type",
+                        "code": "assembler",
+                        "display": "Asistente de tamizaje EST-01 (solo sugerencia auditable)"
+                      }
+                    ]
+                  },
+                  "who": {
+                    "display": "Device/est01-neuro-simbolico-local-v2 (USD 0.0000/nota)"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

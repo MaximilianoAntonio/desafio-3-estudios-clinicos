@@ -106,13 +106,21 @@ _RE_DM2 = re.compile(
     r"\bdiab?v?etes?(?:\s+mell?itus)?\s+tipo\s*2\b|\bDM\s*2\b|\bE11\b",
     re.IGNORECASE,
 )
-_RE_MONTH_YEAR = re.compile(
-    r"\b(?:en|desde)\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+de\s+(\d{4})\b",
+_RE_EXACT_DATE = re.compile(
+    r"\b(?:(?:el|en|desde(?:\s+el)?)\s+)?(?:(\d{1,2})[/-](\d{1,2})[/-](\d{4})|(\d{4})-(\d{2})-(\d{2}))\b",
     re.IGNORECASE,
 )
-_RE_YEAR_ONLY = re.compile(r"\b(?:desde|en|ano|año)\s+(\d{4})\b", re.IGNORECASE)
+_RE_MONTH_YEAR = re.compile(
+    r"\b(?:en|desde|el)\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+(?:de|del))?\s+(\d{4})\b",
+    re.IGNORECASE,
+)
+_RE_YEAR_ONLY = re.compile(
+    r"\b(?:desde(?:\s+el)?|en(?:\s+el)?|diagnosticad[oa]\s+el|ano|año)\s+(\d{4})\b",
+    re.IGNORECASE,
+)
 _RE_REL_DURATION = re.compile(
-    r"\bhace\s+(\d+(?:[.,]\d+)?)\s*(a[ñn]os?|mes(?:es)?)\b",
+    r"(?:\bhace\s+(\d+(?:[.,]\d+)?)\s*(a[ñn]os?|mes(?:es)?)\b)"
+    r"|(?:\b(?:de|con)\s+(\d+(?:[.,]\d+)?)\s*(a[ñn]os?|mes(?:es)?)\s+de\s+(?:evolucion|antiguedad|diagnostico)\b)",
     re.IGNORECASE,
 )
 
@@ -194,7 +202,7 @@ _RE_STUDY_ACTIVE = re.compile(
 )
 _RE_STUDY_PAST = re.compile(
     r"\bparti[cs]ipo\s+en\s+(?:un\s+)?estudio[^.\n]{0,50}?(?:termino|finalizo)\s+en\s+"
-    r"(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)\s+de\s+(\d{4})\b",
+    r"(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)(?:\s+(?:de|del))?\s+(\d{4})\b",
     re.IGNORECASE,
 )
 _RE_STUDY_REL = re.compile(
@@ -304,6 +312,7 @@ def run_local_hybrid(
         justificacion="No se menciona la edad del paciente en la nota clínica.",
     )
     demo_quote: Tuple[str, Optional[int], Optional[int]] = ("", None, None)
+    sex_quote: Tuple[str, Optional[int], Optional[int]] = ("", None, None)
     sex_from_text: Optional[str] = None
 
     for sent in sentences:
@@ -311,8 +320,12 @@ def run_local_hybrid(
             continue
         if _RE_SEX_MALE.search(sent.norm):
             sex_from_text = "1"
+            if not sex_quote[0]:
+                sex_quote = _safe_quote_for_sentence(sent, redaction, _RE_SEX_MALE)
         elif _RE_SEX_FEMALE.search(sent.norm):
             sex_from_text = "2"
+            if not sex_quote[0]:
+                sex_quote = _safe_quote_for_sentence(sent, redaction, _RE_SEX_FEMALE)
 
         if _RE_AGE_SWAPPED.search(sent.norm):
             advertencias.append("Posible cruce de campos: se detectó un porcentaje asociado a 'Edad'.")
@@ -327,7 +340,27 @@ def run_local_hybrid(
         ):
             continue
 
-        m_age = _RE_AGE.search(sent.norm)
+        m_age = None
+        if edad_val is None:
+            for cand in _RE_AGE.finditer(sent.norm):
+                before_num = sent.norm[:cand.start(1)]
+                after = sent.norm[cand.end():]
+                if re.search(
+                    r"^\s*de\s+(?:evolucion|antiguedad|diagnostico|enfermedad|tratamiento|control)\b",
+                    after,
+                    re.IGNORECASE,
+                ):
+                    continue
+                if re.search(r"\bhace\s+$", before_num, re.IGNORECASE):
+                    continue
+                if re.search(
+                    r"(?:\bdm\s*[12]\b|\bdiabetes[^,;.\n]{0,25})\s+(?:de|con)\s+$",
+                    before_num,
+                    re.IGNORECASE,
+                ):
+                    continue
+                m_age = cand
+                break
         if m_age and edad_val is None:
             raw_age = int(m_age.group(1).replace("−", "-"))
             if not (1 <= raw_age <= 120):
@@ -402,11 +435,66 @@ def run_local_hybrid(
         if m_dm2:
             diabetes_type = "DM2"
             q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_DM2)
+            tail_after_dm2 = sent.norm[m_dm2.start():]
+            m_exact = _RE_EXACT_DATE.search(tail_after_dm2)
             m_my = _RE_MONTH_YEAR.search(sent.norm)
             m_rel = _RE_REL_DURATION.search(sent.norm)
             m_yr = _RE_YEAR_ONLY.search(sent.norm)
 
-            if m_my:
+            exact_date_obj: Optional[date] = None
+            if m_exact:
+                try:
+                    if m_exact.group(1):
+                        exact_date_obj = date(int(m_exact.group(3)), int(m_exact.group(2)), int(m_exact.group(1)))
+                    else:
+                        exact_date_obj = date(int(m_exact.group(4)), int(m_exact.group(5)), int(m_exact.group(6)))
+                except ValueError:
+                    exact_date_obj = None
+
+            if exact_date_obj is not None:
+                if exact_date_obj > reference_date or exact_date_obj.year < 1920:
+                    advertencias.append(
+                        f"Fecha de diagnóstico atípica/futura ({exact_date_obj.isoformat()} respecto del {reference_date.isoformat()})."
+                    )
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado="sin_info",
+                        cita="",
+                        valor_extraido=f"Fecha atípica: {exact_date_obj.isoformat()}",
+                        justificacion="Fecha de diagnóstico en el futuro o fuera de rango temporal plausible.",
+                    )
+                    break
+                if edad_val is not None and (reference_date.year - exact_date_obj.year) > edad_val:
+                    advertencias.append(
+                        f"Inconsistencia cronológica: diagnóstico en {exact_date_obj.year} anterior al nacimiento (edad {edad_val} años)."
+                    )
+                    dx_draft = RawCriterionDraft(
+                        criterio="diagnostico",
+                        estado="sin_info",
+                        cita="",
+                        valor_extraido=f"Inconsistencia: {exact_date_obj.year} vs {edad_val}a",
+                        justificacion="La fecha de diagnóstico precede al año de nacimiento estimado del paciente.",
+                    )
+                    break
+                try:
+                    one_year_ago = date(reference_date.year - 1, reference_date.month, reference_date.day)
+                except ValueError:
+                    one_year_ago = date(reference_date.year - 1, reference_date.month, 28)
+                dx_estado = "cumple" if exact_date_obj <= one_year_ago else "no_cumple"
+                dx_draft = RawCriterionDraft(
+                    criterio="diagnostico",
+                    estado=dx_estado,
+                    cita=q,
+                    start_char=qs,
+                    end_char=qe,
+                    valor_extraido=f"DM2 desde {exact_date_obj.isoformat()} (CIE-10: E11)",
+                    justificacion=(
+                        f"DM2 (CIE-10 E11) diagnosticada el {exact_date_obj.isoformat()} (>= 1 año)."
+                        if dx_estado == "cumple"
+                        else f"DM2 (CIE-10 E11) diagnosticada el {exact_date_obj.isoformat()} (< 1 año al {reference_date.isoformat()})."
+                    ),
+                )
+            elif m_my:
                 month_num = MONTHS_ES[m_my.group(1).lower()]
                 year_num = int(m_my.group(2))
                 # Plausibilidad cronológica: fecha futura, año < 1920 o anterior al nacimiento
@@ -437,7 +525,7 @@ def run_local_hybrid(
 
                 ref_ym = (reference_date.year - 1, reference_date.month)
                 if (year_num, month_num) < ref_ym:
-                    dx_estado: CriterionStatus = "cumple"
+                    dx_estado = "cumple"
                     just = f"DM2 (CIE-10 E11) diagnosticada en {m_my.group(1)} de {year_num} (>= 1 año)."
                 elif (year_num, month_num) > ref_ym:
                     dx_estado = "no_cumple"
@@ -456,8 +544,10 @@ def run_local_hybrid(
                     justificacion=just,
                 )
             elif m_rel:
-                qty = _to_float(m_rel.group(1))
-                unit = m_rel.group(2).lower()
+                qty_raw = m_rel.group(1) or m_rel.group(3)
+                unit_raw = m_rel.group(2) or m_rel.group(4)
+                qty = _to_float(qty_raw)
+                unit = unit_raw.lower()
                 months_elapsed = qty * 12 if unit.startswith("a") else qty
                 if edad_val is not None and months_elapsed / 12.0 > edad_val:
                     advertencias.append("Antigüedad del diagnóstico supera la edad del paciente.")
@@ -475,8 +565,8 @@ def run_local_hybrid(
                         cita=q,
                         start_char=qs,
                         end_char=qe,
-                        valor_extraido=f"DM2 hace {m_rel.group(1)} {m_rel.group(2)} (CIE-10: E11)",
-                        justificacion=f"DM2 con antigüedad declarada de {m_rel.group(1)} {m_rel.group(2)}.",
+                        valor_extraido=f"DM2 hace {qty_raw} {unit_raw} (CIE-10: E11)",
+                        justificacion=f"DM2 con antigüedad declarada de {qty_raw} {unit_raw}.",
                     )
             elif m_yr:
                 year_num = int(m_yr.group(1))
@@ -649,12 +739,13 @@ def run_local_hybrid(
             if effective_sex == "1"
             else f"No aplica por edad ({edad_val} años > 50 años)."
         )
+        na_quote = demo_quote if demo_quote[0] else (sex_quote if effective_sex == "1" else ("", None, None))
         embarazo_draft = RawCriterionDraft(
             criterio="embarazo",
             estado="no_aplica",
-            cita=demo_quote[0],
-            start_char=demo_quote[1],
-            end_char=demo_quote[2],
+            cita=na_quote[0],
+            start_char=na_quote[1],
+            end_char=na_quote[2],
             valor_extraido="No aplica",
             justificacion=reason,
         )

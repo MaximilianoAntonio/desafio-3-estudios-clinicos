@@ -20,6 +20,7 @@ CriterionType = Literal["inclusion", "exclusion"]
 CriterionStatus = Literal["cumple", "no_cumple", "sin_info", "no_aplica"]
 PatientOutcome = Literal["candidato", "no_candidato", "revisar"]
 DoctorAction = Literal["pendiente", "visto", "acepto_evaluar", "descarto"]
+Hl7Format = Literal["fhir", "v2"]
 
 CRITERION_ORDER: List[CriterionKey] = [
     "edad",
@@ -79,6 +80,7 @@ class ClinicalNoteInput(BaseModel):
 class PiiSummary(BaseModel):
     tiene_pii: bool = False
     tipos_ocultados: List[str] = Field(default_factory=list)
+    por_tipo: Dict[str, int] = Field(default_factory=dict)
     total_entidades: int = 0
 
 
@@ -162,3 +164,9 @@ class CustomNoteRequest(BaseModel):
     sexo_biologico_codigo: str = "2"
     medico_id: str = "MED-01"
     motor: Literal["local", "gemini"] = "local"
+
+
+class Hl7CustomExportRequest(CustomNoteRequest):
+    formato: Hl7Format = "fhir"
+    estado_decision: DoctorAction = "pendiente"
+    comentario_decision: str = ""

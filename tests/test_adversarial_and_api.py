@@ -147,3 +147,186 @@ def test_ui_accessibility_landmarks_and_openapi_docs():
     assert "Equipo Científico y Evaluación" in tag_names
     assert "/api/evaluar-nota" in spec["paths"]
     assert "/api/datos-faltantes" in spec["paths"]
+
+
+def test_chilean_clinical_phrasings_and_evolution_order():
+    """Soporta 'DM2 de X años de evolución' antes de la edad, 'diagnosticada el 2020' y fechas DD/MM/YYYY."""
+    t_evol = (
+        "Control crónico. Diabetes mellitus tipo 2 de 6 años de evolución. "
+        "Paciente hombre de 58 años. HbA1c 8,2 %. VFG estimada 78 mL/min. "
+        "Sin insulina. No participa en otros estudios clínicos."
+    )
+    r_evol = screen_note(
+        ClinicalNoteInput(nota_id="CL-001", paciente_id="PAC-931", sexo_biologico_codigo="1", texto=t_evol)
+    )
+    assert r_evol.criterios["edad"].estado == "cumple"
+    assert r_evol.criterios["edad"].valor_extraido == "58 años"
+    assert r_evol.criterios["diagnostico"].estado == "cumple"
+    assert r_evol.resultado == "candidato"
+
+    t_el_year = (
+        "Paciente masculino. Edad: 60 años. DM2 diagnosticada el 2020. "
+        "HbA1c 8,0 %. VFG 85 mL/min. No usa insulina. No participa en otros estudios."
+    )
+    r_el = screen_note(
+        ClinicalNoteInput(nota_id="CL-002", paciente_id="PAC-932", sexo_biologico_codigo="1", texto=t_el_year)
+    )
+    assert r_el.resultado == "candidato"
+    assert r_el.criterios["embarazo"].estado == "no_aplica"
+    assert r_el.criterios["embarazo"].cita in t_el_year
+
+    t_dmy = (
+        "Control del 15/12/2026. Paciente mujer de 46 años. DM2 diagnosticada el 15/03/2021. "
+        "HbA1c 8,4 %. VFG 74 mL/min. Test de embarazo negativo. Sin insulina. "
+        "No participa en otros estudios clínicos."
+    )
+    r_dmy = screen_note(
+        ClinicalNoteInput(nota_id="CL-003", paciente_id="PAC-933", sexo_biologico_codigo="2", texto=t_dmy)
+    )
+    assert r_dmy.resultado == "candidato"
+    assert r_dmy.criterios["diagnostico"].estado == "cumple"
+    assert "sin embarazo" in r_dmy.aviso_medico.texto
+    assert r_dmy.aviso_medico.conteo_palabras <= 60
+
+
+def test_doctor_alert_uses_sin_embarazo_for_negative_pregnancy_test():
+    """En mujeres <= 50 años con test negativo, el aviso dice 'sin embarazo' (sin ambigüedad clínica)."""
+    t = (
+        "Paciente mujer de 43 años. Diabetes mellitus tipo 2 diagnosticada en enero de 2024. "
+        "HbA1c 9,7 %. VFG estimada 67 mL/min. Sin insulina. Test de embarazo negativo. "
+        "No participa en otros estudios clínicos."
+    )
+    res = screen_note(
+        ClinicalNoteInput(nota_id="EMB-001", paciente_id="PAC-332", sexo_biologico_codigo="2", texto=t)
+    )
+    assert res.resultado == "candidato"
+    assert "sin embarazo" in res.aviso_medico.texto
+    assert res.aviso_medico.conteo_palabras <= 60
+
+
+def test_gemini_adapter_fallback_and_mocked_privacy_guard(monkeypatch):
+    """Verifica fallback limpio sin API key y mock del cliente Gemini (0 PII en prompt, costo y citas)."""
+    import json
+    import sys
+    import types
+
+    texto = (
+        "Paciente Carlos Fuentes Rojas, RUT 18.456.789-0, hombre de 54 años. "
+        "Diabetes mellitus tipo 2 diagnosticada en febrero de 2021. "
+        "HbA1c 8,2 %. VFG estimada 76 mL/min. No usa insulina. "
+        "No participa en otros estudios clínicos."
+    )
+    note = ClinicalNoteInput(
+        nota_id="GEM-001", paciente_id="PAC-940", sexo_biologico_codigo="1", texto=texto
+    )
+
+    # 1. Sin GEMINI_API_KEY -> fallback automático al motor local v2
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r_fb = screen_note(note, engine="gemini")
+    assert r_fb.resultado == "candidato"
+    assert r_fb.motor_usado == "neuro_simbolico_local_v2 (fallback_sin_api_key)"
+    assert r_fb.costo_usd == 0.0
+
+    # 2. Con cliente google.genai simulado -> 0 PII en el prompt y limpieza de placeholders en citas
+    captured_prompts = []
+
+    class _FakeUsage:
+        input_tokens = 450
+        output_tokens = 220
+
+    class _FakeInteraction:
+        usage = _FakeUsage()
+        output_text = json.dumps(
+            {
+                "diabetes_type": "DM2",
+                "edad": {
+                    "estado": "cumple",
+                    "cita": "Paciente [NOMBRE_OCULTO], [RUT_OCULTO], hombre de 54 años.",
+                    "valor_extraido": "54 años",
+                    "justificacion": "Edad en rango.",
+                },
+                "diagnostico": {
+                    "estado": "cumple",
+                    "cita": "Diabetes mellitus tipo 2 diagnosticada en febrero de 2021.",
+                    "valor_extraido": "DM2 desde febrero 2021",
+                    "justificacion": ">= 1 año.",
+                },
+                "hba1c": {
+                    "estado": "cumple",
+                    "cita": "HbA1c 8,2 %.",
+                    "valor_extraido": "8,2 %",
+                    "justificacion": "En rango.",
+                },
+                "embarazo": {
+                    "estado": "no_aplica",
+                    "cita": "hombre de 54 años.",
+                    "valor_extraido": "No aplica",
+                    "justificacion": "Sexo masculino.",
+                },
+                "renal": {
+                    "estado": "no_cumple",
+                    "cita": "VFG estimada 76 mL/min.",
+                    "valor_extraido": "VFG 76 mL/min",
+                    "justificacion": ">= 30.",
+                },
+                "insulina": {
+                    "estado": "no_cumple",
+                    "cita": "No usa insulina.",
+                    "valor_extraido": "No usa insulina",
+                    "justificacion": "Descartado.",
+                },
+                "otro_estudio": {
+                    "estado": "no_cumple",
+                    "cita": "No participa en otros estudios clínicos.",
+                    "valor_extraido": "Sin otros estudios",
+                    "justificacion": "Descartado.",
+                },
+            },
+            ensure_ascii=False,
+        )
+
+    class _FakeInteractions:
+        def create(self, **kwargs):
+            captured_prompts.append(kwargs["input"])
+            return _FakeInteraction()
+
+    class _FakeClient:
+        def __init__(self, api_key=None):
+            self.interactions = _FakeInteractions()
+
+    fake_genai = types.SimpleNamespace(Client=_FakeClient)
+    fake_google = types.ModuleType("google")
+    fake_google.genai = fake_genai
+    monkeypatch.setitem(sys.modules, "google", fake_google)
+    monkeypatch.setitem(sys.modules, "google.genai", fake_genai)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-mock")
+
+    r_mock = screen_note(note, engine="gemini")
+    assert r_mock.resultado == "candidato"
+    assert r_mock.motor_usado == "gemini:gemini-4-hydrogen"
+    assert r_mock.costo_usd > 0.0
+    assert captured_prompts and "Carlos" not in captured_prompts[0]
+    assert "18.456.789-0" not in captured_prompts[0]
+    assert r_mock.criterios["edad"].cita == "hombre de 54 años."
+    assert r_mock.criterios["edad"].cita in texto
+
+
+def test_abstention_curve_in_evaluation_and_unslop_css_invariants():
+    """Verifica curva de abstención selectiva R5 en /api/evaluacion e invariantes unslop en styles.css."""
+    client = TestClient(app)
+
+    r_eval = client.get("/api/evaluacion")
+    assert r_eval.status_code == 200
+    curve = r_eval.json()["curva_abstencion_selectiva"]
+    assert len(curve["puntos_umbral_gbdt_oof"]) == 7
+    assert curve["punto_asistente_est01"]["utilidad_clinica_u_clin"] == 1.0
+    assert curve["punto_asistente_est01"]["candidatos_perdidos_ca1"] == 0
+    assert curve["punto_asistente_est01"]["tasa_revision"] == 0.2
+    assert curve["punto_regla_simple"]["candidatos_perdidos_ca1"] == 10
+
+    css = client.get("/static/styles.css").text
+    assert "IBM Plex Sans" in css
+    assert "#0f766e" in css
+    assert "#5b21b6" not in css.lower()
+    assert "#6d28d9" not in css.lower()
+    assert "#f5f3ff" not in css.lower()

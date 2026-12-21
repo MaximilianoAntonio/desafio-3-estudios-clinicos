@@ -94,6 +94,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -114,7 +115,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 97.943,
+    "latencia_ms": 20.056,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -216,6 +217,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -236,7 +238,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 23.113,
+    "latencia_ms": 4.664,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -338,6 +340,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -358,7 +361,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 24.175,
+    "latencia_ms": 4.779,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -460,6 +463,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -479,7 +483,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 25.002,
+    "latencia_ms": 4.621,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -581,6 +585,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -600,7 +605,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 29.24,
+    "latencia_ms": 5.962,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -702,6 +707,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -722,7 +728,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 20.275,
+    "latencia_ms": 4.66,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -824,6 +830,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -844,7 +851,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 23.341,
+    "latencia_ms": 4.539,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -946,6 +953,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -965,7 +973,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 23.595,
+    "latencia_ms": 4.533,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1070,6 +1078,10 @@
         "nombre",
         "telefono"
       ],
+      "por_tipo": {
+        "nombre": 1,
+        "telefono": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
@@ -1089,7 +1101,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 26.612,
+    "latencia_ms": 4.943,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1191,6 +1203,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -1211,7 +1224,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 20.262,
+    "latencia_ms": 3.773,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1313,6 +1326,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -1333,7 +1347,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 19.386,
+    "latencia_ms": 3.758,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1435,6 +1449,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -1454,7 +1469,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 24.289,
+    "latencia_ms": 4.642,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1556,19 +1571,20 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": true,
       "paciente_id": "PAC-313",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-313 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina. Falta verificar: otros estudios. Decisión final corresponde al médico tratante.",
-      "conteo_palabras": 23,
+      "texto": "EST-01 PAC-313 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin insulina. Falta verificar: otros estudios. Decisión final corresponde al médico tratante.",
+      "conteo_palabras": 24,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina"
       ],
@@ -1578,7 +1594,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 44.377,
+    "latencia_ms": 7.329,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1691,6 +1707,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -1710,7 +1727,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 24.423,
+    "latencia_ms": 4.45,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1812,6 +1829,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -1833,7 +1851,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 29.422,
+    "latencia_ms": 6.159,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1949,19 +1967,23 @@
         "nombre",
         "telefono"
       ],
+      "por_tipo": {
+        "nombre": 1,
+        "telefono": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
       "requiere_aviso": false,
       "paciente_id": "PAC-316",
       "medico_id": "MED-02",
-      "texto": "EST-01 PAC-316 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
-      "conteo_palabras": 24,
+      "texto": "EST-01 PAC-316 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 25,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin otro estudio"
       ],
@@ -1969,7 +1991,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 27.743,
+    "latencia_ms": 5.491,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2071,6 +2093,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -2093,7 +2116,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 19.149,
+    "latencia_ms": 3.739,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2206,6 +2229,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -2225,7 +2249,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 23.224,
+    "latencia_ms": 4.596,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2330,6 +2354,10 @@
         "nombre",
         "telefono"
       ],
+      "por_tipo": {
+        "nombre": 1,
+        "telefono": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
@@ -2351,7 +2379,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 28.185,
+    "latencia_ms": 5.443,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2464,18 +2492,19 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": false,
       "paciente_id": "PAC-320",
       "medico_id": "MED-01",
-      "texto": "EST-01 PAC-320 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
-      "conteo_palabras": 28,
+      "texto": "EST-01 PAC-320 (E11): No candidato. Motivo: DM2 <1a o tipo 1. Cumple: edad, HbA1c, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 29,
       "criterios_cumplidos": [
         "edad",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina",
         "sin otro estudio"
@@ -2484,7 +2513,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 27.185,
+    "latencia_ms": 3.828,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2586,18 +2615,19 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": false,
       "paciente_id": "PAC-321",
       "medico_id": "MED-05",
-      "texto": "EST-01 PAC-321 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
-      "conteo_palabras": 27,
+      "texto": "EST-01 PAC-321 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 28,
       "criterios_cumplidos": [
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina",
         "sin otro estudio"
@@ -2606,7 +2636,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 16.172,
+    "latencia_ms": 3.039,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2708,6 +2738,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -2728,7 +2759,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 18.97,
+    "latencia_ms": 3.695,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2830,19 +2861,20 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": true,
       "paciente_id": "PAC-323",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-323 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
-      "conteo_palabras": 28,
+      "texto": "EST-01 PAC-323 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+      "conteo_palabras": 29,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina",
         "sin otro estudio"
@@ -2851,7 +2883,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 22.821,
+    "latencia_ms": 4.527,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2953,6 +2985,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -2974,7 +3007,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 15.291,
+    "latencia_ms": 3.01,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3087,6 +3120,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -3108,7 +3142,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 24.688,
+    "latencia_ms": 4.585,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3221,6 +3255,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -3240,7 +3275,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 21.818,
+    "latencia_ms": 5.108,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3342,6 +3377,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -3361,7 +3397,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 23.632,
+    "latencia_ms": 4.846,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3463,19 +3499,20 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": false,
       "paciente_id": "PAC-328",
       "medico_id": "MED-02",
-      "texto": "EST-01 PAC-328 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
-      "conteo_palabras": 24,
+      "texto": "EST-01 PAC-328 (E11): No candidato. Motivo: usa insulina. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 25,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin otro estudio"
       ],
@@ -3483,7 +3520,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 12.651,
+    "latencia_ms": 2.836,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3585,19 +3622,20 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": true,
       "paciente_id": "PAC-329",
       "medico_id": "MED-01",
-      "texto": "EST-01 PAC-329 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
-      "conteo_palabras": 28,
+      "texto": "EST-01 PAC-329 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+      "conteo_palabras": 29,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina",
         "sin otro estudio"
@@ -3606,7 +3644,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 14.942,
+    "latencia_ms": 3.543,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3711,6 +3749,10 @@
         "correo",
         "nombre"
       ],
+      "por_tipo": {
+        "correo": 1,
+        "nombre": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
@@ -3730,7 +3772,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 26.134,
+    "latencia_ms": 5.285,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3832,6 +3874,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -3852,7 +3895,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 15.084,
+    "latencia_ms": 3.258,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3954,19 +3997,20 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": true,
       "paciente_id": "PAC-332",
       "medico_id": "MED-01",
-      "texto": "EST-01 PAC-332 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
-      "conteo_palabras": 28,
+      "texto": "EST-01 PAC-332 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+      "conteo_palabras": 29,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina",
         "sin otro estudio"
@@ -3975,7 +4019,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 16.656,
+    "latencia_ms": 3.435,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4077,6 +4121,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -4096,7 +4141,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 25.226,
+    "latencia_ms": 4.671,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4198,6 +4243,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -4217,7 +4263,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 24.301,
+    "latencia_ms": 4.735,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4322,6 +4368,10 @@
         "correo",
         "nombre"
       ],
+      "por_tipo": {
+        "correo": 1,
+        "nombre": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
@@ -4342,7 +4392,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 17.182,
+    "latencia_ms": 3.894,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4444,6 +4494,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -4465,7 +4516,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 11.889,
+    "latencia_ms": 2.878,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4578,18 +4629,19 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": false,
       "paciente_id": "PAC-337",
       "medico_id": "MED-04",
-      "texto": "EST-01 PAC-337 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
-      "conteo_palabras": 27,
+      "texto": "EST-01 PAC-337 (E11): No candidato. Motivo: edad fuera de rango. Cumple: DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Sin aviso activo al paciente.",
+      "conteo_palabras": 28,
       "criterios_cumplidos": [
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina",
         "sin otro estudio"
@@ -4598,7 +4650,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 12.34,
+    "latencia_ms": 2.475,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4700,19 +4752,20 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": true,
       "paciente_id": "PAC-338",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-338 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
-      "conteo_palabras": 28,
+      "texto": "EST-01 PAC-338 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+      "conteo_palabras": 29,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina",
         "sin otro estudio"
@@ -4721,7 +4774,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 12.011,
+    "latencia_ms": 2.42,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4823,18 +4876,19 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": true,
       "paciente_id": "PAC-339",
       "medico_id": "MED-05",
-      "texto": "EST-01 PAC-339 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, embarazo, VFG>=30, sin insulina, sin otro estudio. Falta verificar: HbA1c. Decisión final corresponde al médico tratante.",
-      "conteo_palabras": 24,
+      "texto": "EST-01 PAC-339 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Falta verificar: HbA1c. Decisión final corresponde al médico tratante.",
+      "conteo_palabras": 25,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina",
         "sin otro estudio"
@@ -4845,7 +4899,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 17.635,
+    "latencia_ms": 3.593,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4958,19 +5012,20 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": true,
       "paciente_id": "PAC-340",
       "medico_id": "MED-06",
-      "texto": "EST-01 PAC-340 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin otro estudio. Falta verificar: uso de insulina. Decisión final corresponde al médico tratante.",
-      "conteo_palabras": 25,
+      "texto": "EST-01 PAC-340 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin otro estudio. Falta verificar: uso de insulina. Decisión final corresponde al médico tratante.",
+      "conteo_palabras": 26,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin otro estudio"
       ],
@@ -4980,7 +5035,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 27.353,
+    "latencia_ms": 4.763,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5096,6 +5151,10 @@
         "correo",
         "nombre"
       ],
+      "por_tipo": {
+        "correo": 1,
+        "nombre": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
@@ -5116,7 +5175,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 19.484,
+    "latencia_ms": 4.069,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5218,6 +5277,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -5237,7 +5297,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 35.323,
+    "latencia_ms": 5.604,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5339,6 +5399,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -5361,7 +5422,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 19.091,
+    "latencia_ms": 4.041,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5474,6 +5535,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -5493,7 +5555,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 23.076,
+    "latencia_ms": 4.058,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5595,6 +5657,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -5616,7 +5679,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 19.189,
+    "latencia_ms": 2.618,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5732,6 +5795,10 @@
         "nombre",
         "telefono"
       ],
+      "por_tipo": {
+        "nombre": 1,
+        "telefono": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
@@ -5751,7 +5818,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 25.424,
+    "latencia_ms": 4.259,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5856,6 +5923,10 @@
         "correo",
         "nombre"
       ],
+      "por_tipo": {
+        "correo": 1,
+        "nombre": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
@@ -5875,7 +5946,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 25.95,
+    "latencia_ms": 4.399,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5977,6 +6048,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -5996,7 +6068,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 26.384,
+    "latencia_ms": 3.968,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -6098,19 +6170,20 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
       "requiere_aviso": true,
       "paciente_id": "PAC-349",
       "medico_id": "MED-03",
-      "texto": "EST-01 PAC-349 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
-      "conteo_palabras": 28,
+      "texto": "EST-01 PAC-349 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+      "conteo_palabras": 29,
       "criterios_cumplidos": [
         "edad",
         "DM2>=1a",
         "HbA1c",
-        "embarazo",
+        "sin embarazo",
         "VFG>=30",
         "sin insulina",
         "sin otro estudio"
@@ -6119,7 +6192,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 22.728,
+    "latencia_ms": 3.284,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -6224,6 +6297,10 @@
         "correo",
         "nombre"
       ],
+      "por_tipo": {
+        "correo": 1,
+        "nombre": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
@@ -6243,7 +6320,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 22.277,
+    "latencia_ms": 3.423,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -6345,6 +6422,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -6365,7 +6443,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 15.505,
+    "latencia_ms": 2.493,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -6467,6 +6545,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -6487,7 +6566,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 11.308,
+    "latencia_ms": 2.465,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -6589,6 +6668,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -6608,7 +6688,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 18.493,
+    "latencia_ms": 4.146,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -6710,6 +6790,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -6729,7 +6810,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 24.801,
+    "latencia_ms": 4.927,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -6834,6 +6915,10 @@
         "correo",
         "nombre"
       ],
+      "por_tipo": {
+        "correo": 1,
+        "nombre": 1
+      },
       "total_entidades": 2
     },
     "aviso_medico": {
@@ -6853,7 +6938,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 17.022,
+    "latencia_ms": 3.508,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -6955,6 +7040,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -6975,7 +7061,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 15.885,
+    "latencia_ms": 3.481,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -7077,6 +7163,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -7097,7 +7184,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 21.105,
+    "latencia_ms": 4.037,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -7199,6 +7286,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -7220,7 +7308,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 19.208,
+    "latencia_ms": 3.841,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -7333,6 +7421,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -7352,7 +7441,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 12.385,
+    "latencia_ms": 2.474,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -7454,6 +7543,7 @@
     "pii_resumen": {
       "tiene_pii": false,
       "tipos_ocultados": [],
+      "por_tipo": {},
       "total_entidades": 0
     },
     "aviso_medico": {
@@ -7473,7 +7563,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 16.684,
+    "latencia_ms": 3.478,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,

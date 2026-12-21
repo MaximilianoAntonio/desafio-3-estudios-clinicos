@@ -12,6 +12,7 @@ Garantías de diseño:
 from __future__ import annotations
 
 import os
+import re
 from datetime import date
 from typing import Dict, Literal, Optional
 from pydantic import BaseModel, Field
@@ -23,6 +24,22 @@ from est01.schemas import CRITERION_ORDER, CriterionKey, CriterionStatus, REFERE
 # Tarifas referenciales estimadas (USD por millón de tokens) para reporte transparente de R8
 GEMINI_INPUT_USD_PER_M = 0.25
 GEMINI_OUTPUT_USD_PER_M = 1.00
+
+_RE_PII_PLACEHOLDER = re.compile(r"\[(?:CONTACTO|NOMBRE|TELEFONO|CORREO|RUT|PII)_OCULTO\]")
+
+
+def _strip_pii_placeholders_from_quote(cita: str) -> str:
+    """Si un LLM incluye un marcador [.._OCULTO] en la cita, extrae la sub-cláusula clínica literal más larga."""
+    if not cita or not _RE_PII_PLACEHOLDER.search(cita):
+        return cita
+    candidates = [
+        seg.strip(" ,;:-\t\r\n")
+        for seg in _RE_PII_PLACEHOLDER.split(cita)
+        if seg.strip(" ,;:-\t\r\n")
+    ]
+    if not candidates:
+        return ""
+    return max(candidates, key=len)
 
 
 class _LlmCriterionItem(BaseModel):
@@ -67,7 +84,7 @@ def run_gemini_with_fallback(
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         fallback = run_local_hybrid(redaction, sexo_biologico_codigo, reference_date)
-        fallback.motor_usado = "local_hibrido_v1 (fallback_sin_api_key)"
+        fallback.motor_usado = "neuro_simbolico_local_v2 (fallback_sin_api_key)"
         return fallback
 
     try:
@@ -83,7 +100,8 @@ def run_gemini_with_fallback(
             "- Exclusiones: embarazo (no_aplica si hombre o edad > 50), renal VFG < 30 mL/min, "
             "uso actual de insulina, otro estudio en últimos 6 meses.\n"
             "- En exclusiones, 'cumple' significa que la exclusión SÍ ocurre.\n"
-            "- Toda 'cita' debe ser subcadena LITERAL exacta de la nota; si es 'sin_info', cita=''.\n\n"
+            "- Toda 'cita' debe ser subcadena LITERAL exacta de la nota; si es 'sin_info', cita=''.\n"
+            "- Nunca incluyas marcadores [.._OCULTO] dentro de 'cita'; cita únicamente el fragmento clínico literal libre de marcadores (ej. 'hombre de 54 años').\n\n"
             f"NOTA:\n{redaction.sanitized_text}"
         )
         # Re-verificar que el prompt completo tampoco tenga PII
@@ -108,10 +126,15 @@ def run_gemini_with_fallback(
         criterios: Dict[CriterionKey, RawCriterionDraft] = {}
         for key in CRITERION_ORDER:
             item: _LlmCriterionItem = getattr(parsed, key)
+            clean_cita = (
+                _strip_pii_placeholders_from_quote(item.cita)
+                if item.estado != "sin_info"
+                else ""
+            )
             criterios[key] = RawCriterionDraft(
                 criterio=key,
                 estado=item.estado,
-                cita=item.cita if item.estado != "sin_info" else "",
+                cita=clean_cita,
                 valor_extraido=item.valor_extraido,
                 justificacion=item.justificacion,
             )
@@ -124,6 +147,6 @@ def run_gemini_with_fallback(
         )
     except Exception as exc:  # noqa: BLE001
         fallback = run_local_hybrid(redaction, sexo_biologico_codigo, reference_date)
-        fallback.motor_usado = "local_hibrido_v1 (fallback_error_llm)"
+        fallback.motor_usado = "neuro_simbolico_local_v2 (fallback_error_llm)"
         fallback.advertencias.append(f"Fallback a motor local por indisponibilidad de LLM: {type(exc).__name__}")
         return fallback

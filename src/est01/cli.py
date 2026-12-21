@@ -5,9 +5,18 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
-from est01.evaluation import load_stress_24_cases, run_full_evaluation
+from est01.alerts import DoctorAuditStore
+from est01.evaluation import load_clinical_notes, load_stress_24_cases, run_full_evaluation
+from est01.hl7_export import (
+    export_cohort_fhir_bundle,
+    export_cohort_hl7_v2,
+    export_to_fhir_r4,
+    export_to_hl7_v2,
+)
 from est01.pipeline import screen_note
+from est01.privacy import redact_pii
 from est01.schemas import ClinicalNoteInput
 
 
@@ -35,6 +44,15 @@ def main() -> None:
     p_serve.add_argument("--port", type=int, default=8000)
 
     sub.add_parser("stress", help="Ejecuta la batería de 24 casos de estrés, outliers, fuera de dominio y fallos reales.")
+
+    p_hl7 = sub.add_parser(
+        "export-hl7",
+        help="Exporta notas y decisiones médicas tomadas en estándar HL7 (FHIR R4 o HL7 v2.5.1).",
+    )
+    p_hl7.add_argument("--nota-id", default=None, help="ID de nota puntual (ej. NOTA-003). Si se omite, exporta las notas con decisión registrada.")
+    p_hl7.add_argument("--all", action="store_true", help="Exporta las 60 notas oficiales completas.")
+    p_hl7.add_argument("--formato", choices=["fhir", "v2"], default="fhir")
+    p_hl7.add_argument("--output", default=None, help="Ruta de archivo para guardar la exportación HL7.")
 
     args = parser.parse_args()
 
@@ -99,6 +117,57 @@ def main() -> None:
             )
         print("-" * 92)
         print(f"Verificados según comportamiento esperado: {ok_count}/{len(rows)}")
+    elif args.command == "export-hl7":
+        notes = load_clinical_notes()
+        notes_by_id = {n.nota_id: n for n in notes}
+        audit_store = DoctorAuditStore()
+        latest_decisions = audit_store.latest_by_note()
+
+        if args.nota_id:
+            if args.nota_id not in notes_by_id:
+                raise SystemExit(f"Error: nota {args.nota_id} no encontrada.")
+            n = notes_by_id[args.nota_id]
+            dec = latest_decisions.get(n.nota_id)
+            rev = dec.estado if dec else "pendiente"
+            red = redact_pii(n.texto)
+            res = screen_note(n, engine="local", estado_revision=rev)
+            if args.formato == "v2":
+                out_text = export_to_hl7_v2(res, redaction=red, decision=dec)
+            else:
+                out_text = json.dumps(
+                    export_to_fhir_r4(res, redaction=red, decision=dec),
+                    ensure_ascii=False,
+                    indent=2,
+                )
+        else:
+            if args.all:
+                selected_notes = notes
+            else:
+                decided_ids = list(latest_decisions.keys())
+                selected_notes = [notes_by_id[nid] for nid in decided_ids if nid in notes_by_id] or notes[:3]
+            items = []
+            for n in selected_notes:
+                dec = latest_decisions.get(n.nota_id)
+                rev = dec.estado if dec else "pendiente"
+                red = redact_pii(n.texto)
+                res = screen_note(n, engine="local", estado_revision=rev)
+                items.append((res, red, dec))
+            if args.formato == "v2":
+                out_text = export_cohort_hl7_v2(items)
+            else:
+                out_text = json.dumps(
+                    export_cohort_fhir_bundle(items),
+                    ensure_ascii=False,
+                    indent=2,
+                )
+
+        if args.output:
+            out_path = Path(args.output)
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(out_text, encoding="utf-8")
+            print(f"Exportación HL7 ({args.formato.upper()}) guardada en {out_path} ({len(out_text)} bytes, 0 PII).")
+        else:
+            print(out_text)
 
 
 if __name__ == "__main__":

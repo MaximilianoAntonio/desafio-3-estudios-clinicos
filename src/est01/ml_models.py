@@ -250,3 +250,62 @@ def evaluate_structured_ml_selective_oof(
             oof_confs[global_i] = round(max_p, 4)
 
     return oof_preds, oof_confs
+
+
+def evaluate_abstention_curve_oof(
+    screening_results: List[Any],
+    labels: Dict[str, Dict[str, str]],
+    thresholds: Tuple[float, ...] = (0.40, 0.50, 0.58, 0.65, 0.75, 0.85, 0.92),
+) -> List[Tuple[float, List[PatientOutcome]]]:
+    """Evalúa la curva empírica de abstención selectiva variando tau sobre el mismo 5-Fold OOF GBDT."""
+    status_enc = {"no_cumple": 0.0, "cumple": 1.0, "sin_info": -1.0, "no_aplica": 2.0}
+    ordered_keys: List[CriterionKey] = [
+        "edad",
+        "diagnostico",
+        "hba1c",
+        "embarazo",
+        "renal",
+        "insulina",
+        "otro_estudio",
+    ]
+
+    labeled_res = [r for r in screening_results if r.nota_id in labels]
+    X = np.array(
+        [
+            [status_enc[r.criterios[k].estado] for k in ordered_keys]
+            + [1.0 if r.cie10_codigo == "E11" else 0.0]
+            for r in labeled_res
+        ],
+        dtype=float,
+    )
+    y = np.array([OUTCOME_TO_INT[labels[r.nota_id]["resultado"]] for r in labeled_res])
+
+    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    oof_top_cls: List[PatientOutcome] = ["revisar"] * len(labeled_res)
+    oof_max_p: List[float] = [0.0] * len(labeled_res)
+
+    for train_idx, val_idx in skf.split(X, y):
+        clf = GradientBoostingClassifier(
+            n_estimators=60,
+            max_depth=3,
+            learning_rate=0.08,
+            random_state=42,
+        )
+        clf.fit(X[train_idx], y[train_idx])
+        probs = clf.predict_proba(X[val_idx])
+        classes = list(clf.classes_)
+
+        for local_i, global_i in enumerate(val_idx):
+            p_vec = probs[local_i]
+            best_pos = int(np.argmax(p_vec))
+            oof_top_cls[global_i] = INT_TO_OUTCOME[int(classes[best_pos])]
+            oof_max_p[global_i] = float(p_vec[best_pos])
+
+    curve: List[Tuple[float, List[PatientOutcome]]] = []
+    for tau in thresholds:
+        preds_tau: List[PatientOutcome] = [
+            "revisar" if p < tau else cls
+            for cls, p in zip(oof_top_cls, oof_max_p)
+        ]
+        curve.append((tau, preds_tau))
+    return curve

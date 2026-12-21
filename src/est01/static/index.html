@@ -3,25 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Servicio REST y consola clínica para tamizaje de candidatos al estudio EST-01 (DM2, CIE-10 E11) con firewall PII pre-inferencia y citas literales verificadas.">
-  <meta name="theme-color" content="#FAFAFA">
-  <title>EST-01 · Tamizaje clínico y API</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171717'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Servicio REST y hoja clínica de auditoría para tamizar candidatos al estudio EST-01 (DM2, CIE-10 E11) con firewall PII, citas literales verificadas y exportación HL7.">
+  <meta name="theme-color" content="#F7F7F5">
+  <title>EST-01 · Hoja clínica y auditoría</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M16 9v14M9 16h14' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css?v=20261216c">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css?v=20261221c">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 
-  <!-- Barra superior de 56 px: marca plana, navegación silenciosa, 1 enlace externo y 1 acción primaria -->
+  <!-- Barra superior de 56 px: marca plana, navegación silenciosa y 1 acción primaria -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-left">
         <div class="brand-lockup">
+          <span class="brand-mark" aria-hidden="true"></span>
           <span class="brand-name">EST-01</span>
-          <span class="brand-meta mono">E11 · 16-12-2026</span>
+          <span class="brand-meta mono">CIE-10 E11 · 16-12-2026</span>
         </div>
 
         <nav class="primary-nav" aria-label="Vistas principales">
@@ -37,7 +38,7 @@
       <div class="topbar-actions">
         <a href="/docs" target="_blank" rel="noopener" class="quiet-link">
           <span>Swagger /docs</span>
-          <svg viewBox="0 0 14 14" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h6v6M11 3 4.5 9.5"/></svg>
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h6v6M12 4 4.5 11.5"/></svg>
         </a>
         <a href="/openapi.json" target="_blank" rel="noopener" class="quiet-link mono">openapi.json</a>
         <button type="button" id="btn-go-sandbox" class="btn-primary">Probar nota</button>
@@ -52,98 +53,98 @@
       <button type="button" id="btn-retry-init" class="btn-secondary small">Reintentar</button>
     </div>
 
-    <!-- Franja plana de código de 5 colores (sin cajas) + guía desplegable -->
-    <section class="legend-strip" aria-label="Código de colores y explicación del sistema">
-      <div class="legend-row">
-        <div class="legend-items" role="group" aria-label="Filtrar por significado de color">
-          <button type="button" class="legend-item" data-legend-action="candidato">
-            <span class="dot dot-green" aria-hidden="true"></span>
-            <span>Posible candidato</span>
-          </button>
-          <button type="button" class="legend-item" data-legend-action="revisar">
-            <span class="dot dot-amber" aria-hidden="true"></span>
-            <span>Revisar / sin dato</span>
-          </button>
-          <button type="button" class="legend-item" data-legend-action="no_candidato">
-            <span class="dot dot-red" aria-hidden="true"></span>
-            <span>No candidato</span>
-          </button>
-          <button type="button" class="legend-item" data-legend-action="pii">
-            <span class="dot dot-blue" aria-hidden="true"></span>
-            <span>PII oculto / no aplica</span>
-          </button>
-          <button type="button" class="legend-item" data-legend-action="violeta">
-            <span class="dot dot-violet" aria-hidden="true"></span>
-            <span>Alerta y solución en 1 clic</span>
-          </button>
+    <!-- Franjas de contexto (visibles en Consola y Equipo científico) -->
+    <div id="global-context-strips" class="context-strips">
+      <section class="legend-strip" aria-label="Estados clínicos y guía del sistema">
+        <div class="legend-row">
+          <div class="legend-items" role="group" aria-label="Filtrar por estado clínico">
+            <button type="button" class="legend-item" data-legend-action="candidato">
+              <span class="dot dot-green" aria-hidden="true"></span>
+              <span>Posible candidato</span>
+            </button>
+            <button type="button" class="legend-item" data-legend-action="revisar">
+              <span class="dot dot-amber" aria-hidden="true"></span>
+              <span>Revisar / sin dato</span>
+            </button>
+            <button type="button" class="legend-item" data-legend-action="no_candidato">
+              <span class="dot dot-red" aria-hidden="true"></span>
+              <span>No candidato</span>
+            </button>
+            <button type="button" class="legend-item" data-legend-action="pii">
+              <span class="dot dot-blue" aria-hidden="true"></span>
+              <span>PII oculto / no aplica</span>
+            </button>
+            <button type="button" class="legend-item" data-legend-action="violeta">
+              <span class="dot dot-sentinel" aria-hidden="true"></span>
+              <span>Centinela y simulación</span>
+            </button>
+          </div>
+
+          <button type="button" id="btn-toggle-guide" class="quiet-btn" aria-expanded="false" aria-controls="guide-drawer">Cómo funciona</button>
         </div>
 
-        <button type="button" id="btn-toggle-guide" class="quiet-btn" aria-expanded="false" aria-controls="guide-drawer">Cómo funciona</button>
-      </div>
-
-      <div id="guide-drawer" class="guide-drawer" hidden>
-        <div class="guide-cols">
-          <div class="guide-step">
-            <span class="mono muted small">01</span>
-            <div>
-              <strong>Privacidad previa (CA3)</strong>
-              <p>Oculta nombres, RUT, teléfonos y correos antes de cualquier inferencia.</p>
+        <div id="guide-drawer" class="guide-drawer" hidden>
+          <div class="guide-cols">
+            <div class="guide-step">
+              <span class="mono muted small">01</span>
+              <div>
+                <strong>Privacidad previa (CA3)</strong>
+                <p>Oculta nombres, RUT, teléfonos y correos antes de cualquier inferencia</p>
+              </div>
             </div>
-          </div>
-          <div class="guide-step">
-            <span class="mono muted small">02</span>
-            <div>
-              <strong>Evidencia literal (CA2)</strong>
-              <p>Evalúa los 7 criterios EST-01 y enlaza la frase textual exacta de la nota.</p>
+            <div class="guide-step">
+              <span class="mono muted small">02</span>
+              <div>
+                <strong>Evidencia literal [I1–E4] (CA2)</strong>
+                <p>Subraya cada frase textual verificada en la hoja y la enlaza con su código LOINC</p>
+              </div>
             </div>
-          </div>
-          <div class="guide-step">
-            <span class="mono muted small">03</span>
-            <div>
-              <strong>Centinela violeta</strong>
-              <p>Detecta outliers, errores de ingreso o riesgos con simulación en 1 clic.</p>
+            <div class="guide-step">
+              <span class="mono muted small">03</span>
+              <div>
+                <strong>Centinela de anomalías</strong>
+                <p>Detecta valores atípicos o riesgos del modelo con simulación segura en 1 clic</p>
+              </div>
             </div>
-          </div>
-          <div class="guide-step">
-            <span class="mono muted small">04</span>
-            <div>
-              <strong>Decisión humana (R7)</strong>
-              <p>Emite aviso &le;&nbsp;60 palabras solo con PAC-### y registra la decisión médica.</p>
+            <div class="guide-step">
+              <span class="mono muted small">04</span>
+              <div>
+                <strong>Decisión humana y HL7 (R7)</strong>
+                <p>Emite aviso &le;&nbsp;60 palabras solo con PAC-### y exporta FHIR R4 o HL7 v2</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Franja editorial de 4 métricas clave (separadas por hairlines, sin tarjetas pesadas) -->
-    <section class="metrics-strip" aria-label="Garantías verificadas del estudio">
-      <button type="button" class="metric-cell" data-kpi-action="science-models">
-        <span class="metric-label">Retención candidatos (CA1)</span>
-        <span class="metric-value tabular" id="kpi-ca1">--</span>
-        <span class="metric-sub" id="kpi-ca1-sub">Cargando…</span>
-      </button>
-      <button type="button" class="metric-cell" data-kpi-action="science-models">
-        <span class="metric-label">Utilidad clínica U_clin</span>
-        <span class="metric-value tabular" id="kpi-uclin">--</span>
-        <span class="metric-sub" id="kpi-uclin-sub">vs regla simple</span>
-      </button>
-      <button type="button" class="metric-cell" data-kpi-action="highlight-quote">
-        <span class="metric-label">Citas literales (CA2)</span>
-        <span class="metric-value tabular" id="kpi-ca2">--</span>
-        <span class="metric-sub">408 de 408 exactas</span>
-      </button>
-      <button type="button" class="metric-cell" data-kpi-action="filter-pii">
-        <span class="metric-label">Fugas de PII (CA3)</span>
-        <span class="metric-value tabular" id="kpi-ca3">--</span>
-        <span class="metric-sub" id="kpi-ca3-sub">10 notas sanitizadas</span>
-      </button>
-    </section>
+      <section class="metrics-strip" aria-label="Garantías verificadas del estudio">
+        <button type="button" class="metric-cell" data-kpi-action="science-models">
+          <span class="metric-label">Retención candidatos (CA1)</span>
+          <span class="metric-value tabular accent" id="kpi-ca1">--</span>
+          <span class="metric-sub" id="kpi-ca1-sub">Cargando</span>
+        </button>
+        <button type="button" class="metric-cell" data-kpi-action="science-models">
+          <span class="metric-label">Utilidad clínica U_clin</span>
+          <span class="metric-value tabular" id="kpi-uclin">--</span>
+          <span class="metric-sub" id="kpi-uclin-sub">vs regla simple</span>
+        </button>
+        <button type="button" class="metric-cell" data-kpi-action="highlight-quote">
+          <span class="metric-label">Citas literales (CA2)</span>
+          <span class="metric-value tabular" id="kpi-ca2">--</span>
+          <span class="metric-sub">408 de 408 exactas</span>
+        </button>
+        <button type="button" class="metric-cell" data-kpi-action="filter-pii">
+          <span class="metric-label">Fugas de PII (CA3)</span>
+          <span class="metric-value tabular" id="kpi-ca3">--</span>
+          <span class="metric-sub" id="kpi-ca3-sub">10 notas sanitizadas</span>
+        </button>
+      </section>
+    </div>
 
     <!-- ================================================================ -->
-    <!-- VISTA 1: CONSOLA DEL MÉDICO (1 SUPERFICIE UNIFICADA DE 3 PANELES) -->
+    <!-- VISTA 1: CONSOLA DEL MÉDICO (HOJA CLÍNICA + 7 CRITERIOS)         -->
     <!-- ================================================================ -->
     <section id="panel-console" class="tab-panel" role="tabpanel" aria-labelledby="tab-console">
-      <!-- Una sola barra serena de filtros -->
       <div class="console-toolbar">
         <div class="toolbar-left">
           <div class="segmented" role="group" aria-label="Conjunto de notas">
@@ -160,7 +161,7 @@
             <button type="button" class="filter-link" data-filter="revisar" aria-pressed="false">Revisar</button>
             <button type="button" class="filter-link" data-filter="no_candidato" aria-pressed="false">Excluidos</button>
             <button type="button" class="filter-link" data-filter="pii" aria-pressed="false">PII</button>
-            <button type="button" class="filter-link" data-filter="violeta" aria-pressed="false">Alertas</button>
+            <button type="button" class="filter-link" data-filter="violeta" aria-pressed="false">Centinela</button>
           </div>
         </div>
 
@@ -171,20 +172,18 @@
           </select>
 
           <div class="search-field">
-            <label for="search-input" class="sr-only">Buscar nota o paciente</label>
-            <input id="search-input" type="search" class="control-input" placeholder="Buscar PAC o nota" autocomplete="off" spellcheck="false">
+            <label for="search-input" class="sr-only">Buscar PAC-### o nota</label>
+            <input id="search-input" type="search" class="control-input" placeholder="Buscar PAC-### o nota" autocomplete="off" spellcheck="false">
             <kbd class="keycap" aria-hidden="true">/</kbd>
           </div>
         </div>
       </div>
 
-      <!-- Superficie unificada de 3 paneles separados por hairlines -->
       <div class="workbench-shell">
-        <!-- Panel izquierdo: lista de notas -->
         <aside class="pane pane-list" aria-label="Lista de notas filtradas">
           <div class="pane-head">
             <span class="pane-title">Cohorte</span>
-            <span class="mono muted small" id="list-count">0</span>
+            <span class="mono muted small tabular" id="list-count">0</span>
           </div>
           <div id="note-list" class="note-list" role="listbox" aria-label="Seleccionar nota clínica" tabindex="0">
             <div class="skeleton-row"></div>
@@ -193,24 +192,32 @@
           </div>
         </aside>
 
-        <!-- Panel central: hoja clínica limpia + aviso R7 -->
         <div class="pane pane-sheet">
           <div class="sheet-head">
             <div class="min-w-0">
               <div class="mono muted small" id="detail-meta">Seleccione una nota</div>
-              <h1 class="sheet-title" id="detail-title">Nota clínica sanitizada</h1>
+              <h1 class="sheet-title" id="detail-title">Hoja clínica sanitizada</h1>
             </div>
             <div class="sheet-head-actions">
               <span id="detail-verdict"></span>
               <button type="button" id="btn-toggle-json" class="btn-secondary small mono" aria-expanded="false" aria-controls="note-json-drawer">JSON</button>
+              <button type="button" id="btn-toggle-hl7" class="btn-secondary small mono" aria-expanded="false" aria-controls="note-json-drawer">Exportar HL7</button>
             </div>
           </div>
 
           <div id="note-json-drawer" class="json-drawer" hidden>
             <div class="json-drawer-head">
-              <span class="mono small muted" id="note-json-endpoint">GET /api/notas</span>
+              <div class="inline-actions">
+                <div class="segmented" role="group" aria-label="Formato de exportación">
+                  <button type="button" class="seg-btn active" data-drawer-fmt="json" aria-pressed="true">JSON API</button>
+                  <button type="button" class="seg-btn" data-drawer-fmt="fhir" aria-pressed="false">HL7 FHIR R4</button>
+                  <button type="button" class="seg-btn" data-drawer-fmt="v2" aria-pressed="false">HL7 v2.5.1</button>
+                </div>
+                <span class="mono small muted" id="note-json-endpoint">GET /api/notas</span>
+              </div>
               <div class="inline-actions">
                 <button type="button" id="btn-copy-note-json" class="quiet-btn">Copiar</button>
+                <button type="button" id="btn-download-export" class="quiet-btn">Descargar</button>
                 <button type="button" id="btn-open-note-in-api" class="quiet-btn">Abrir en API</button>
               </div>
             </div>
@@ -221,21 +228,22 @@
           <div id="detail-warnings" class="notice-line notice-amber" hidden style="display:none"></div>
           <div id="remediation-panel" class="remediation-stack" aria-live="polite" hidden style="display:none"></div>
 
-          <!-- Texto clínico directo sobre papel blanco, sin sub-caja -->
           <div id="sanitized-note" class="clinical-prose" aria-live="polite">
-            <p class="muted">Cargando notas clínicas…</p>
+            <p class="muted">Cargando notas clínicas</p>
           </div>
 
           <div class="prose-foot">
-            <span class="small muted">Seleccione un criterio a la derecha para subrayar su cita literal</span>
+            <span class="small muted">Pulse cualquier cita [I1–E4] en el texto o un criterio a la derecha para cruzar evidencia literal</span>
             <span class="mono small muted" id="baseline-compare"></span>
           </div>
 
-          <!-- Sección integrada del Aviso al Médico (separada solo por hairline) -->
           <div class="alert-section" aria-label="Aviso al médico tratante">
             <div class="alert-head">
               <span class="section-label">Aviso al médico tratante (R7 · CA6)</span>
-              <span class="mono small muted tabular" id="alert-word-count">0 / 60 palabras</span>
+              <div class="inline-actions">
+                <span class="decision-seal" id="decision-seal">Pendiente de decisión</span>
+                <span class="mono small muted tabular" id="alert-word-count">0 / 60 palabras</span>
+              </div>
             </div>
 
             <p id="alert-text" class="alert-copy"></p>
@@ -254,11 +262,10 @@
           </div>
         </div>
 
-        <!-- Panel derecho: 7 criterios limpios con puntos semánticos -->
         <aside class="pane pane-criteria" aria-label="Evaluación de los 7 criterios EST-01">
           <div class="pane-head">
             <span class="pane-title">7 criterios EST-01</span>
-            <span class="mono muted small">3 incl · 4 excl</span>
+            <span class="mono muted small">I1–I3 · E1–E4</span>
           </div>
           <div id="criteria-list" class="criteria-list"></div>
         </aside>
@@ -266,31 +273,33 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- VISTA 2: EQUIPO CIENTÍFICO, BENCHMARK U_CLIN Y AUDITORÍA         -->
+    <!-- VISTA 2: EQUIPO CIENTÍFICO, GRÁFICO PRINCIPAL SVG Y LOINC HU3    -->
     <!-- ================================================================ -->
     <section id="panel-science" class="tab-panel" role="tabpanel" aria-labelledby="tab-science" hidden>
-      <!-- Momento visual 2: Comparación de U_clin con un único acento + tabla de criterios -->
       <div class="surface-block">
         <div class="block-head">
           <div>
-            <h2 class="block-title">Benchmark cuantitativo sobre 30 notas etiquetadas (CA7 · R8)</h2>
-            <p class="small muted m0">Utilidad clínica asimétrica U_clin: penaliza −5,0 perder un candidato real y premia +0,5 abstenerse hacia revisar</p>
+            <h2 class="block-title">Evaluación cuantitativa sobre 30 notas etiquetadas (CA7 · R8)</h2>
+            <p class="small muted m0">Utilidad clínica asimétrica U_clin (−5,0 si pierde un candidato real · +0,5 si abstiene a revisar) · USD 0,00 / nota</p>
           </div>
-          <span class="mono small muted">USD 0,00 / nota</span>
+          <div class="segmented" role="group" aria-label="Vista del gráfico principal">
+            <button type="button" id="btn-chart-uclin" class="seg-btn active" aria-pressed="true">Utilidad U_clin (IC 95 %)</button>
+            <button type="button" id="btn-chart-abstention" class="seg-btn" aria-pressed="false">Curva abstención R5</button>
+          </div>
         </div>
 
         <div class="science-split">
-          <div id="uclin-bars" class="bar-chart" aria-label="Gráfico comparativo de utilidad clínica U_clin"></div>
+          <div id="science-svg-stage" class="chart-stage" aria-live="polite"></div>
 
           <div tabindex="0" role="region" aria-labelledby="cap-criteria" class="table-wrapper">
             <table class="data-table" id="table-criteria">
-              <caption id="cap-criteria" class="sr-only">Exactitud por criterio clínico</caption>
+              <caption id="cap-criteria" class="sr-only">Exactitud por criterio clínico y código LOINC</caption>
               <thead>
                 <tr>
-                  <th scope="col">Criterio (n=30)</th>
-                  <th scope="col" class="num">Asistente</th>
-                  <th scope="col" class="num">Neg. básica</th>
-                  <th scope="col" class="num">Regla simple</th>
+                  <th scope="col">Criterio · LOINC</th>
+                  <th scope="col" class="num">Asist.</th>
+                  <th scope="col" class="num">Neg.</th>
+                  <th scope="col" class="num">Simple</th>
                 </tr>
               </thead>
               <tbody id="tbody-criteria"></tbody>
@@ -299,25 +308,24 @@
         </div>
       </div>
 
-      <!-- Bandeja de datos faltantes para el Equipo Científico (HU3) -->
       <div class="surface-block">
         <div class="block-head">
           <div>
-            <h2 class="block-title">Criterios sin verificar por solicitar (Equipo científico · HU3)</h2>
-            <p class="small muted m0">Pacientes con datos clínicos ausentes para gestionar el examen o antecedente faltante</p>
+            <h2 class="block-title">Criterios sin verificar y órdenes LOINC / HL7 ServiceRequest (HU3)</h2>
+            <p class="small muted m0">Solicitudes dirigidas exclusivamente al médico tratante para completar elegibilidad sin contactar al paciente</p>
           </div>
           <div id="missing-summary-chips" class="mono small muted"></div>
         </div>
 
         <div tabindex="0" role="region" aria-labelledby="cap-missing" class="table-wrapper">
           <table class="data-table" id="table-missing">
-            <caption id="cap-missing" class="sr-only">Pacientes con criterios sin información</caption>
+            <caption id="cap-missing" class="sr-only">Pacientes con criterios sin información y código LOINC</caption>
             <thead>
               <tr>
                 <th scope="col">Nota / Paciente</th>
                 <th scope="col">Médico</th>
                 <th scope="col">Estado</th>
-                <th scope="col">Dato faltante</th>
+                <th scope="col">Dato faltante · LOINC</th>
                 <th scope="col" class="num">Acciones</th>
               </tr>
             </thead>
@@ -326,13 +334,12 @@
         </div>
       </div>
 
-      <!-- Defensa Build Day (3 fallos reales) + Registro auditable R7 -->
       <div class="two-col-clean">
         <div class="surface-block">
           <div class="block-head">
             <div>
               <h2 class="block-title">3 fallos reales del asistente (Defensa Build Day)</h2>
-              <p class="small muted m0">Casos que muestran por qué la decisión clínica siempre es humana</p>
+              <p class="small muted m0">Casos que muestran por qué la decisión clínica siempre corresponde al médico</p>
             </div>
             <button type="button" id="btn-open-all-stress" class="quiet-btn">Ver 24 casos</button>
           </div>
@@ -343,7 +350,7 @@
           <div class="block-head">
             <div>
               <h2 class="block-title">Historial auditable de decisiones médicas (R7)</h2>
-              <p class="small muted m0">Registro JSONL vía POST /api/alertas/{nota_id}/decision</p>
+              <p class="small muted m0">Registro JSONL append-only vía POST /api/alertas/{nota_id}/decision</p>
             </div>
             <button type="button" id="btn-refresh-history" class="quiet-btn">Actualizar</button>
           </div>
@@ -366,7 +373,7 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- VISTA 3: NOTA LIBRE (2 COLUMNAS: ENTRADA IZQ · RESULTADO DER)    -->
+    <!-- VISTA 3: NOTA LIBRE (ENTRADA IZQ · RESULTADO Y HL7 DER)          -->
     <!-- ================================================================ -->
     <section id="panel-sandbox" class="tab-panel" role="tabpanel" aria-labelledby="tab-sandbox" hidden>
       <div class="sandbox-grid">
@@ -374,7 +381,7 @@
           <div class="block-head">
             <div>
               <h2 class="block-title">Evaluar nota clínica libre</h2>
-              <p class="small muted m0">Ejecuta POST /api/evaluar-nota en vivo</p>
+              <p class="small muted m0">Ejecuta POST /api/evaluar-nota y exporta en HL7 FHIR R4 o HL7 v2.5.1</p>
             </div>
           </div>
 
@@ -406,6 +413,16 @@
             </div>
 
             <div class="field">
+              <label for="s-decision">Decisión médica registrada al exportar HL7 (R7)</label>
+              <select id="s-decision" class="control-select">
+                <option value="pendiente">Pendiente de decisión médica</option>
+                <option value="visto">Visto por médico tratante</option>
+                <option value="acepto_evaluar">Aceptó evaluar con el paciente</option>
+                <option value="descarto">Descartado por médico tratante</option>
+              </select>
+            </div>
+
+            <div class="field">
               <label for="s-text">Nota clínica</label>
               <textarea id="s-text" rows="7" class="control-textarea" required>Paciente Sofía Morales Díaz, RUT 12.345.678-0, fono +56 9 5550 1122, mujer de 46 años. DM2 diagnosticada en marzo de 2021. HbA1c 8,3 %. VFG estimada 78 mL/min. No usa insulina. Test de embarazo negativo. No participa en otros estudios clínicos.</textarea>
               <span id="s-error" class="field-error" role="alert" hidden></span>
@@ -413,7 +430,7 @@
 
             <div class="form-actions">
               <button type="submit" id="btn-run-sandbox" class="btn-primary">Evaluar nota</button>
-              <span class="mono small muted" id="sandbox-latency" aria-live="polite"></span>
+              <span class="mono small muted tabular" id="sandbox-latency" aria-live="polite"></span>
             </div>
           </form>
         </div>
@@ -425,13 +442,16 @@
               <div class="segmented" role="group" aria-label="Formato de salida">
                 <button type="button" class="seg-btn active" id="btn-sb-view-clinical" aria-pressed="true">Vista clínica</button>
                 <button type="button" class="seg-btn" id="btn-sb-view-json" aria-pressed="false">JSON</button>
+                <button type="button" class="seg-btn" id="btn-sb-view-fhir" aria-pressed="false">HL7 FHIR</button>
+                <button type="button" class="seg-btn" id="btn-sb-view-v2" aria-pressed="false">HL7 v2</button>
               </div>
-              <button type="button" id="btn-copy-sandbox-json" class="quiet-btn" hidden>Copiar JSON</button>
+              <button type="button" id="btn-copy-sandbox-json" class="quiet-btn" hidden>Copiar</button>
+              <button type="button" id="btn-download-sandbox-hl7" class="quiet-btn" hidden>Descargar HL7</button>
             </div>
           </div>
 
           <div id="sandbox-empty" class="empty-state">
-            <p class="small muted m0">Elija un escenario rápido o escriba una nota y pulse «Evaluar nota» para inspeccionar el firewall PII, las citas literales y el contrato JSON.</p>
+            <p class="small muted m0">Elija un escenario rápido o escriba una nota y pulse «Evaluar nota» para auditar citas [I1–E4], firewall PII y exportación HL7</p>
           </div>
           <div id="sandbox-clinical-view" hidden></div>
           <pre id="sandbox-json-view" class="code-block mono" hidden></pre>
@@ -440,15 +460,14 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- VISTA 4: CÓMO FUNCIONA LA API Y PLAYGROUND REST EN VIVO          -->
+    <!-- VISTA 4: ARQUITECTURA REST Y EXPLORADOR EN VIVO (13 ENDPOINTS)   -->
     <!-- ================================================================ -->
     <section id="panel-api" class="tab-panel" role="tabpanel" aria-labelledby="tab-api" hidden>
-      <!-- Flujo horizontal limpio de las 4 etapas de la API -->
       <div class="surface-block">
         <div class="block-head">
           <div>
             <h2 class="block-title">Arquitectura del servicio REST</h2>
-            <p class="small muted m0">Seleccione una etapa para ver el módulo Python y la garantía que aplica en cada petición</p>
+            <p class="small muted m0">Seleccione una etapa para revisar el módulo Python y la garantía que aplica en cada petición</p>
           </div>
           <div class="inline-actions">
             <a href="/docs" target="_blank" rel="noopener" class="btn-secondary small">Swagger /docs</a>
@@ -472,19 +491,18 @@
           </button>
           <button type="button" class="pipe-btn" data-stage="alerts" aria-pressed="false">
             <span class="mono small muted">04</span>
-            <span>Aviso y auditoría</span>
+            <span>Aviso y HL7</span>
           </button>
         </div>
 
         <div id="pipeline-detail" class="pipe-detail" aria-live="polite"></div>
       </div>
 
-      <!-- Explorador unificado de 2 columnas (10 endpoints) -->
       <div class="api-shell">
         <aside class="pane pane-endpoints" aria-label="Endpoints REST disponibles">
           <div class="pane-head">
             <span class="pane-title">Endpoints</span>
-            <span class="mono muted small">10</span>
+            <span class="mono muted small tabular">13</span>
           </div>
           <div id="api-endpoint-list" class="endpoint-list" role="listbox" aria-label="Seleccionar endpoint"></div>
         </aside>
@@ -501,14 +519,14 @@
             <button type="button" id="btn-exec-api" class="btn-primary">Ejecutar</button>
           </div>
 
-          <div id="api-payload-wrap" class="field" style="margin-bottom:16px" hidden>
-            <label for="api-payload-input">Cuerpo JSON (editable)</label>
+          <div id="api-payload-wrap" class="field" hidden>
+            <label for="api-payload-input">Cuerpo JSON editable</label>
             <textarea id="api-payload-input" rows="6" class="control-textarea mono" spellcheck="false"></textarea>
           </div>
 
           <div class="runner-bar">
             <div class="segmented" role="group" aria-label="Ver respuesta o comando cURL">
-              <button type="button" class="seg-btn active" id="btn-api-tab-resp" aria-pressed="true">Respuesta JSON</button>
+              <button type="button" class="seg-btn active" id="btn-api-tab-resp" aria-pressed="true">Respuesta</button>
               <button type="button" class="seg-btn" id="btn-api-tab-curl" aria-pressed="false">cURL</button>
             </div>
             <div class="inline-actions">
@@ -518,7 +536,7 @@
             </div>
           </div>
 
-          <pre id="api-resp-body" class="code-block mono">Pulse «Ejecutar» para enviar la petición HTTP real contra FastAPI.</pre>
+          <pre id="api-resp-body" class="code-block mono">Pulse «Ejecutar» para enviar la petición HTTP real contra FastAPI</pre>
           <pre id="api-curl-preview" class="code-block mono" hidden></pre>
         </div>
       </div>
@@ -527,11 +545,11 @@
 
   <footer class="app-footer">
     <div class="footer-inner">
-      <span>Desafío 3 · Estudios clínicos EST-01 (datos 100&nbsp;% ficticios)</span>
+      <span>Desafío 3 · Estudios clínicos EST-01 (datos 100&nbsp;% ficticios · MINSAL N°231 · CIE-10 E11 · LOINC · HL7)</span>
       <span class="mono small">Motor local USD&nbsp;0,00 / nota · Decisión siempre humana</span>
     </div>
   </footer>
 
-  <script src="/static/app.js?v=20261216c"></script>
+  <script src="/static/app.js?v=20261221c"></script>
 </body>
 </html>

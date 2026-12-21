@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from est01.privacy import RedactionResult, assert_no_pii_leak
+from est01.privacy import RedactionResult, assert_no_pii_leak, redact_pii
 from est01.schemas import (
     CRITERION_ORDER,
     CRITERION_TYPES,
@@ -23,7 +23,7 @@ SHORT_NAMES: Dict[CriterionKey, str] = {
     "edad": "edad",
     "diagnostico": "DM2>=1a",
     "hba1c": "HbA1c",
-    "embarazo": "embarazo",
+    "embarazo": "sin embarazo",
     "renal": "VFG>=30",
     "insulina": "sin insulina",
     "otro_estudio": "sin otro estudio",
@@ -149,12 +149,14 @@ class DoctorAuditStore:
         estado: DoctorAction,
         comentario: str = "",
     ) -> DoctorDecisionRecord:
+        raw_comment = comentario.strip()
+        clean_comment = redact_pii(raw_comment).sanitized_text if raw_comment else ""
         rec = DoctorDecisionRecord(
             nota_id=nota_id,
             paciente_id=paciente_id,
             medico_id=medico_id,
             estado=estado,
-            comentario=comentario.strip(),
+            comentario=clean_comment,
             timestamp_utc=datetime.now(timezone.utc).isoformat(),
         )
         with self.path.open("a", encoding="utf-8") as fh:

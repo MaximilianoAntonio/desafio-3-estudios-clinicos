@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
 from est01.alerts import MISSING_NAMES, DoctorAuditStore
@@ -19,13 +20,23 @@ from est01.evaluation import (
     load_stress_24_cases,
     run_full_evaluation,
 )
+from est01.hl7_export import (
+    CRITERION_LOINC_MAP,
+    export_cohort_fhir_bundle,
+    export_cohort_hl7_v2,
+    export_to_fhir_r4,
+    export_to_hl7_v2,
+)
 from est01.pipeline import screen_note
+from est01.privacy import redact_pii
 from est01.schemas import (
     CRITERION_ORDER,
     ClinicalNoteInput,
     CustomNoteRequest,
     DoctorDecisionRecord,
     DoctorDecisionRequest,
+    Hl7CustomExportRequest,
+    Hl7Format,
     ScreeningResult,
 )
 
@@ -47,6 +58,10 @@ OPENAPI_TAGS = [
     {
         "name": "Auditoría Médica (R7)",
         "description": "Registro auditable append-only de decisiones del médico tratante (visto, acepto_evaluar, descarto).",
+    },
+    {
+        "name": "Interoperabilidad HL7",
+        "description": "Exportación estándar HL7 FHIR R4 (Bundle) y HL7 v2.5.1 (ORU^R01) alineada a Norma Técnica N°231 y CIE-10, con 0 PII (CA3) y constancia explícita de la decisión médica tomada (R7).",
     },
     {
         "name": "Sistema",
@@ -234,7 +249,17 @@ def get_datos_faltantes() -> Dict[str, Any]:
             ev = item["criterios"][k]
             if ev["estado"] == "sin_info":
                 resumen[k] += 1
-                faltantes.append({"criterio": k, "nombre": MISSING_NAMES[k]})
+                loinc = CRITERION_LOINC_MAP[k]
+                faltantes.append(
+                    {
+                        "criterio": k,
+                        "nombre": MISSING_NAMES[k],
+                        "loinc_codigo": loinc["code"],
+                        "loinc_display": loinc["display"],
+                        "fhir_recurso": "ServiceRequest",
+                        "orden_sugerida": loinc["order_text"],
+                    }
+                )
         if faltantes:
             nombres = ", ".join(f["nombre"] for f in faltantes)
             pendientes.append(
@@ -306,3 +331,158 @@ def record_doctor_decision(nota_id: str, body: DoctorDecisionRequest) -> DoctorD
 def get_doctor_history() -> Dict[str, Any]:
     records = _audit_store.list_records()
     return {"total": len(records), "registros": [r.model_dump() for r in records]}
+
+
+def _find_note_any_pool(nota_id: str) -> Optional[ClinicalNoteInput]:
+    for n in load_clinical_notes():
+        if n.nota_id == nota_id:
+            return n
+    for row in load_adversarial_notes():
+        if row["nota_id"] == nota_id:
+            return ClinicalNoteInput(
+                nota_id=row["nota_id"],
+                paciente_id=row["paciente_id"],
+                tipo_identificador="7",
+                sexo_biologico_codigo=row["sexo_biologico_codigo"],
+                medico_id="MED-ADV",
+                texto=row["texto"],
+            )
+    for row in load_stress_24_cases():
+        if row["case_id"] == nota_id:
+            return ClinicalNoteInput(
+                nota_id=row["case_id"],
+                paciente_id=row["paciente_id"],
+                tipo_identificador="7",
+                sexo_biologico_codigo=row["sexo_biologico_codigo"],
+                medico_id="MED-QA",
+                texto=row["texto"],
+            )
+    for row in load_documented_failures():
+        if row["nota_id"] == nota_id:
+            return ClinicalNoteInput(
+                nota_id=row["nota_id"],
+                paciente_id=row["paciente_id"],
+                tipo_identificador="7",
+                sexo_biologico_codigo=row["sexo_biologico_codigo"],
+                medico_id="MED-DEF",
+                texto=row["texto"],
+            )
+    return None
+
+
+@app.get(
+    "/api/exportar/hl7/{nota_id}",
+    tags=["Interoperabilidad HL7"],
+    summary="Exportar una nota y la decisión médica tomada en estándar HL7 (FHIR R4 o HL7 v2.5.1)",
+)
+def export_note_hl7(
+    nota_id: str,
+    formato: Hl7Format = Query(default="fhir", description="Estándar HL7: 'fhir' (FHIR R4 Bundle) o 'v2' (HL7 v2.5.1 ORU^R01)."),
+    download: bool = Query(default=False, description="Si es true, incluye Content-Disposition para descarga de archivo."),
+):
+    note = _find_note_any_pool(nota_id)
+    if note is None:
+        raise HTTPException(status_code=404, detail=f"Nota {nota_id} no encontrada.")
+
+    latest_dec = _audit_store.latest_by_note().get(nota_id)
+    rev_state = latest_dec.estado if latest_dec else "pendiente"
+    redaction = redact_pii(note.texto)
+    res = screen_note(note, engine="local", estado_revision=rev_state)
+
+    if formato == "v2":
+        hl7_msg = export_to_hl7_v2(res, redaction=redaction, decision=latest_dec)
+        headers = {"X-HL7-Standard": "HL7-v2.5.1-ORU-R01"}
+        if download:
+            headers["Content-Disposition"] = f'attachment; filename="EST01_{nota_id}.hl7"'
+        return PlainTextResponse(content=hl7_msg, media_type="text/plain; charset=utf-8", headers=headers)
+
+    bundle = export_to_fhir_r4(res, redaction=redaction, decision=latest_dec)
+    headers = {"X-HL7-Standard": "HL7-FHIR-R4"}
+    if download:
+        headers["Content-Disposition"] = f'attachment; filename="EST01_{nota_id}.fhir.json"'
+    return JSONResponse(content=bundle, media_type="application/fhir+json; charset=utf-8", headers=headers)
+
+
+@app.post(
+    "/api/exportar/hl7",
+    tags=["Interoperabilidad HL7"],
+    summary="Tamizar una nota libre y exportarla en estándar HL7 (FHIR R4 o HL7 v2.5.1) con la decisión tomada",
+)
+def export_custom_note_hl7(req: Hl7CustomExportRequest):
+    if not req.texto.strip():
+        raise HTTPException(status_code=422, detail="El texto de la nota clínica no puede estar vacío.")
+
+    pac_id = req.paciente_id.strip() or "PAC-999"
+    med_id = req.medico_id.strip() or "MED-01"
+    note = ClinicalNoteInput(
+        nota_id="CUSTOM-HL7",
+        paciente_id=pac_id,
+        tipo_identificador="7",
+        sexo_biologico_codigo=req.sexo_biologico_codigo,
+        medico_id=med_id,
+        texto=req.texto,
+    )
+    redaction = redact_pii(note.texto)
+    res = screen_note(note, engine=req.motor, estado_revision=req.estado_decision)
+
+    clean_comment = (
+        redact_pii(req.comentario_decision.strip()).sanitized_text
+        if req.comentario_decision.strip()
+        else ""
+    )
+    custom_dec: Optional[DoctorDecisionRecord] = None
+    if req.estado_decision != "pendiente":
+        custom_dec = DoctorDecisionRecord(
+            nota_id=note.nota_id,
+            paciente_id=pac_id,
+            medico_id=med_id,
+            estado=req.estado_decision,
+            comentario=clean_comment,
+            timestamp_utc=datetime.now(timezone.utc).isoformat(),
+        )
+
+    if req.formato == "v2":
+        hl7_msg = export_to_hl7_v2(res, redaction=redaction, decision=custom_dec)
+        return PlainTextResponse(
+            content=hl7_msg,
+            media_type="text/plain; charset=utf-8",
+            headers={"X-HL7-Standard": "HL7-v2.5.1-ORU-R01"},
+        )
+
+    bundle = export_to_fhir_r4(res, redaction=redaction, decision=custom_dec)
+    return JSONResponse(
+        content=bundle,
+        media_type="application/fhir+json; charset=utf-8",
+        headers={"X-HL7-Standard": "HL7-FHIR-R4"},
+    )
+
+
+@app.get(
+    "/api/exportar/hl7",
+    tags=["Interoperabilidad HL7"],
+    summary="Exportar la cohorte oficial de 60 notas en estándar HL7 (FHIR R4 o HL7 v2.5.1)",
+)
+def export_cohort_hl7(
+    formato: Hl7Format = Query(default="fhir", description="Estándar HL7: 'fhir' o 'v2'."),
+):
+    notes = load_clinical_notes()
+    latest_decisions = _audit_store.latest_by_note()
+    items = []
+    for n in notes:
+        dec = latest_decisions.get(n.nota_id)
+        rev_state = dec.estado if dec else "pendiente"
+        red = redact_pii(n.texto)
+        res = screen_note(n, engine="local", estado_revision=rev_state)
+        items.append((res, red, dec))
+
+    if formato == "v2":
+        return PlainTextResponse(
+            content=export_cohort_hl7_v2(items),
+            media_type="text/plain; charset=utf-8",
+            headers={"X-HL7-Standard": "HL7-v2.5.1-ORU-R01"},
+        )
+    return JSONResponse(
+        content=export_cohort_fhir_bundle(items),
+        media_type="application/fhir+json; charset=utf-8",
+        headers={"X-HL7-Standard": "HL7-FHIR-R4"},
+    )

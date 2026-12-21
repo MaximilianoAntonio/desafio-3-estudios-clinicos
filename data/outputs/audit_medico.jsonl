@@ -1,4 +1,3 @@
-{"nota_id":"NOTA-003","paciente_id":"PAC-303","medico_id":"MED-04","estado":"visto","comentario":"","timestamp_utc":"2026-12-16T21:16:37.764136+00:00"}
-{"nota_id":"NOTA-003","paciente_id":"PAC-303","medico_id":"MED-04","estado":"acepto_evaluar","comentario":"","timestamp_utc":"2026-12-16T21:16:38.968693+00:00"}
-{"nota_id":"NOTA-003","paciente_id":"PAC-303","medico_id":"MED-04","estado":"descarto","comentario":"","timestamp_utc":"2026-12-16T21:16:40.374095+00:00"}
-{"nota_id":"NOTA-003","paciente_id":"PAC-303","medico_id":"MED-04","estado":"acepto_evaluar","comentario":"","timestamp_utc":"2026-12-16T21:16:41.625079+00:00"}
+{"nota_id":"NOTA-003","paciente_id":"PAC-303","medico_id":"MED-04","estado":"acepto_evaluar","comentario":"Candidato confirmado para conversar en próximo control","timestamp_utc":"2026-12-16T15:10:00+00:00"}
+{"nota_id":"NOTA-025","paciente_id":"PAC-325","medico_id":"MED-06","estado":"visto","comentario":"Solicitar HbA1c vigente","timestamp_utc":"2026-12-16T15:24:00+00:00"}
+{"nota_id":"NOTA-010","paciente_id":"PAC-310","medico_id":"MED-05","estado":"descarto","comentario":"Paciente decide no participar en consulta","timestamp_utc":"2026-12-16T15:42:00+00:00"}

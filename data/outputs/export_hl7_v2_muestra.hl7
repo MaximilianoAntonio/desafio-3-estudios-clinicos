@@ -1,0 +1,70 @@
+MSH|^~\&|EST01_ASISTENTE|CENTRO_CLINICO_FICTICIO|HIS_RECEPTOR|ESTUDIO_EST01|20261216151000||ORU^R01^ORU_R01|MSG-NOTA-003|P|2.5.1|||AL|NE||UNICODE UTF-8
+PID|1||PAC-303^^^MINSAL_N231_TIPO_7^HC||ANONIMIZADO^SIN_PII_CA3|||M
+PV1|1|O|||||MED-04^Medico^Tratante
+DG1|1|I10|E11^Diabetes mellitus tipo 2^I10||20261216|W
+OBR|1||NOTA-003^EST01|EST-01^Tamizaje Elegibilidad Estudio Clinico DM2^LOCAL|||20261216|||||||20261216||MED-04
+OBX|1|CWE|RESULTADO^Resultado Tamizaje EST-01^EST01||candidato^posible candidato^EST01||||||F
+OBX|2|CWE|EDAD^Edad 40–75 años^EST01^30525-0^Age^LN||cumple^cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Paciente hombre de 50 años.
+OBX|3|CWE|DIAGNOSTICO^DM2 diagnosticada >= 1 año^EST01^11348-0^History of Past illness note^LN||cumple^cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Antecedentes: Diabetes mellitus tipo 2 diagnosticada en abril de 2019, hipertensión arterial.
+OBX|4|CWE|HBA1C^HbA1c 7,5 % – 10,0 %^EST01^4548-4^Hemoglobin A1c/Hemoglobin.total in Blood^LN||cumple^cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Exámenes recientes: HbA1c 9,1 %, colesterol LDL 104 mg/dL.
+OBX|5|CWE|EMBARAZO^Embarazo (exclusión)^EST01^2106-3^Choriogonadotropin (pregnancy test) [Presence] in Urine^LN||no_aplica^no aplica^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Paciente hombre de 50 años.
+OBX|6|CWE|RENAL^Insuficiencia renal grave (VFG < 30)^EST01^62238-1^Glomerular filtration rate/1.73 sq M.predicted (CKD-EPI)^LN||no_cumple^no cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Función renal: creatinina 1,1 mg/dL, VFG estimada 93 mL/min.
+OBX|7|CWE|INSULINA^Uso de insulina (exclusión)^EST01^10160-0^History of Medication use Narrative^LN||no_cumple^no cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Sin insulina.
+OBX|8|CWE|OTRO_ESTUDIO^Otro estudio en últimos 6 meses^EST01^11329-0^History general Narrative^LN||no_cumple^no cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): No participa en otros estudios clínicos.
+OBX|9|TX|AVISO_MEDICO^Aviso al Medico Tratante (R7 <=60 palabras)^EST01||EST-01 PAC-303 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.||||||F
+OBX|10|TX|DECISION_MEDICA^Decision Tomada por Medico Tratante (R7)^EST01||Se tomó la decisión médica 'acepto_evaluar' (Aceptó evaluar elegibilidad con el paciente) por MED-04 el 2026-12-16T15:10:00+00:00. Comentario: Candidato confirmado para conversar en próximo control. La decisión clínica final corresponde siempre a las personas.||||||F
+NTE|1|L|Decision tecnica: exportacion interoperable en estandar HL7 v2.5.1 (ORU^R01) alineada a MINSAL Norma N231 y CIE-10, con 0 PII (CA3), citas literales (CA2) y trazabilidad explicita de la decision tomada por el medico tratante.
+MSH|^~\&|EST01_ASISTENTE|CENTRO_CLINICO_FICTICIO|HIS_RECEPTOR|ESTUDIO_EST01|20261216152400||ORU^R01^ORU_R01|MSG-NOTA-025|P|2.5.1|||AL|NE||UNICODE UTF-8
+PID|1||PAC-325^^^MINSAL_N231_TIPO_7^HC||ANONIMIZADO^SIN_PII_CA3|||F
+PV1|1|O|||||MED-06^Medico^Tratante
+DG1|1|I10|E11^Diabetes mellitus tipo 2^I10||20261216|W
+OBR|1||NOTA-025^EST01|EST-01^Tamizaje Elegibilidad Estudio Clinico DM2^LOCAL|||20261216|||||||20261216||MED-06
+OBX|1|CWE|RESULTADO^Resultado Tamizaje EST-01^EST01||revisar^revisar^EST01||||||F
+OBX|2|CWE|EDAD^Edad 40–75 años^EST01^30525-0^Age^LN||cumple^cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Paciente mujer de 74 años.
+OBX|3|CWE|DIAGNOSTICO^DM2 diagnosticada >= 1 año^EST01^11348-0^History of Past illness note^LN||cumple^cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Antecedentes: Diabetes mellitus tipo 2 diagnosticada en octubre de 2020, hipertensión arterial.
+OBX|4|CWE|HBA1C^HbA1c 7,5 % – 10,0 %^EST01^4548-4^Hemoglobin A1c/Hemoglobin.total in Blood^LN||sin_info^sin información^EST01||||||F
+NTE|1|L|Sin cita literal (sin_info): No se registra valor de HbA1c / hemoglobina glicosilada en la nota.
+OBX|5|CWE|EMBARAZO^Embarazo (exclusión)^EST01^2106-3^Choriogonadotropin (pregnancy test) [Presence] in Urine^LN||no_aplica^no aplica^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Paciente mujer de 74 años.
+OBX|6|CWE|RENAL^Insuficiencia renal grave (VFG < 30)^EST01^62238-1^Glomerular filtration rate/1.73 sq M.predicted (CKD-EPI)^LN||no_cumple^no cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Función renal: creatinina 0,9 mg/dL, VFG estimada 77 mL/min.
+OBX|7|CWE|INSULINA^Uso de insulina (exclusión)^EST01^10160-0^History of Medication use Narrative^LN||no_cumple^no cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Sin insulina.
+OBX|8|CWE|OTRO_ESTUDIO^Otro estudio en últimos 6 meses^EST01^11329-0^History general Narrative^LN||no_cumple^no cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): No participa en otros estudios clínicos.
+OBX|9|CWE|SOLICITUD_HU3_HBA1C^Orden Dato Faltante (HU3)^EST01||4548-4^Solicitar examen de laboratorio HbA1c (% NGSP) vigente vía médico tratante (solo via MED-06, sin contactar paciente)^LN||||||I
+OBX|10|TX|AVISO_MEDICO^Aviso al Medico Tratante (R7 <=60 palabras)^EST01||EST-01 PAC-325 (E11): Revisar elegibilidad. Cumple: edad, DM2>=1a, VFG>=30, sin insulina, sin otro estudio. Falta verificar: HbA1c. Decisión final corresponde al médico tratante.||||||F
+OBX|11|TX|DECISION_MEDICA^Decision Tomada por Medico Tratante (R7)^EST01||Se tomó la decisión médica 'visto' (Aviso visto por médico tratante) por MED-06 el 2026-12-16T15:24:00+00:00. Comentario: Solicitar HbA1c vigente. La decisión clínica final corresponde siempre a las personas.||||||F
+NTE|1|L|Decision tecnica: exportacion interoperable en estandar HL7 v2.5.1 (ORU^R01) alineada a MINSAL Norma N231 y CIE-10, con 0 PII (CA3), citas literales (CA2) y trazabilidad explicita de la decision tomada por el medico tratante.
+MSH|^~\&|EST01_ASISTENTE|CENTRO_CLINICO_FICTICIO|HIS_RECEPTOR|ESTUDIO_EST01|20261216154200||ORU^R01^ORU_R01|MSG-NOTA-010|P|2.5.1|||AL|NE||UNICODE UTF-8
+PID|1||PAC-310^^^MINSAL_N231_TIPO_7^HC||ANONIMIZADO^SIN_PII_CA3|||F
+PV1|1|O|||||MED-05^Medico^Tratante
+DG1|1|I10|E11^Diabetes mellitus tipo 2^I10||20261216|W
+OBR|1||NOTA-010^EST01|EST-01^Tamizaje Elegibilidad Estudio Clinico DM2^LOCAL|||20261216|||||||20261216||MED-05
+OBX|1|CWE|RESULTADO^Resultado Tamizaje EST-01^EST01||candidato^posible candidato^EST01||||||F
+OBX|2|CWE|EDAD^Edad 40–75 años^EST01^30525-0^Age^LN||cumple^cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Paciente mujer de 67 años.
+OBX|3|CWE|DIAGNOSTICO^DM2 diagnosticada >= 1 año^EST01^11348-0^History of Past illness note^LN||cumple^cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Antecedentes: Diabetes mellitus tipo 2 diagnosticada en julio de 2023, hipertensión arterial.
+OBX|4|CWE|HBA1C^HbA1c 7,5 % – 10,0 %^EST01^4548-4^Hemoglobin A1c/Hemoglobin.total in Blood^LN||cumple^cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Exámenes recientes: HbA1c 8,2 %, colesterol LDL 123 mg/dL.
+OBX|5|CWE|EMBARAZO^Embarazo (exclusión)^EST01^2106-3^Choriogonadotropin (pregnancy test) [Presence] in Urine^LN||no_aplica^no aplica^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Paciente mujer de 67 años.
+OBX|6|CWE|RENAL^Insuficiencia renal grave (VFG < 30)^EST01^62238-1^Glomerular filtration rate/1.73 sq M.predicted (CKD-EPI)^LN||no_cumple^no cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Función renal: creatinina 1,1 mg/dL, VFG estimada 90 mL/min.
+OBX|7|CWE|INSULINA^Uso de insulina (exclusión)^EST01^10160-0^History of Medication use Narrative^LN||no_cumple^no cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): Sin insulina.
+OBX|8|CWE|OTRO_ESTUDIO^Otro estudio en últimos 6 meses^EST01^11329-0^History general Narrative^LN||no_cumple^no cumple^EST01||||||F
+NTE|1|L|Cita literal verificada (CA2): No participa en otros estudios clínicos.
+OBX|9|TX|AVISO_MEDICO^Aviso al Medico Tratante (R7 <=60 palabras)^EST01||EST-01 PAC-310 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.||||||F
+OBX|10|TX|DECISION_MEDICA^Decision Tomada por Medico Tratante (R7)^EST01||Se tomó la decisión médica 'descarto' (Candidatura descartada por médico tratante) por MED-05 el 2026-12-16T15:42:00+00:00. Comentario: Paciente decide no participar en consulta. La decisión clínica final corresponde siempre a las personas.||||||F
+NTE|1|L|Decision tecnica: exportacion interoperable en estandar HL7 v2.5.1 (ORU^R01) alineada a MINSAL Norma N231 y CIE-10, con 0 PII (CA3), citas literales (CA2) y trazabilidad explicita de la decision tomada por el medico tratante.

@@ -13,7 +13,7 @@
     "ca2_tasa_literalidad": 1.0,
     "ca3_notas_con_pii_detectadas": 10,
     "ca3_fugas_pii": 0,
-    "ca6_max_palabras_aviso": 28
+    "ca6_max_palabras_aviso": 29
   },
   "comparacion_modelos": {
     "asistente": {
@@ -94,7 +94,7 @@
           "no_candidato": 14
         }
       },
-      "latencia_media_ms": 20.538,
+      "latencia_media_ms": 3.934,
       "costo_por_nota_usd": 0.0
     },
     "ml_estructurado_selectivo": {
@@ -422,6 +422,81 @@
       "costo_por_nota_usd": 0.0
     }
   },
+  "curva_abstencion_selectiva": {
+    "descripcion": "Curva Cobertura vs. Utilidad Clínica U_clin (abstención selectiva R5/CA1, 5-Fold OOF GBDT)",
+    "puntos_umbral_gbdt_oof": [
+      {
+        "cobertura_decidida": 1.0,
+        "tasa_revision": 0.0,
+        "utilidad_clinica_u_clin": 0.6,
+        "exactitud_paciente": 0.8,
+        "candidatos_perdidos_ca1": 0,
+        "tau": 0.4
+      },
+      {
+        "cobertura_decidida": 1.0,
+        "tasa_revision": 0.0,
+        "utilidad_clinica_u_clin": 0.6,
+        "exactitud_paciente": 0.8,
+        "candidatos_perdidos_ca1": 0,
+        "tau": 0.5
+      },
+      {
+        "cobertura_decidida": 1.0,
+        "tasa_revision": 0.0,
+        "utilidad_clinica_u_clin": 0.6,
+        "exactitud_paciente": 0.8,
+        "candidatos_perdidos_ca1": 0,
+        "tau": 0.58
+      },
+      {
+        "cobertura_decidida": 1.0,
+        "tasa_revision": 0.0,
+        "utilidad_clinica_u_clin": 0.6,
+        "exactitud_paciente": 0.8,
+        "candidatos_perdidos_ca1": 0,
+        "tau": 0.65
+      },
+      {
+        "cobertura_decidida": 1.0,
+        "tasa_revision": 0.0,
+        "utilidad_clinica_u_clin": 0.6,
+        "exactitud_paciente": 0.8,
+        "candidatos_perdidos_ca1": 0,
+        "tau": 0.75
+      },
+      {
+        "cobertura_decidida": 0.8,
+        "tasa_revision": 0.2,
+        "utilidad_clinica_u_clin": 0.45,
+        "exactitud_paciente": 0.6,
+        "candidatos_perdidos_ca1": 0,
+        "tau": 0.85
+      },
+      {
+        "cobertura_decidida": 0.0667,
+        "tasa_revision": 0.9333,
+        "utilidad_clinica_u_clin": 0.5333,
+        "exactitud_paciente": 0.2667,
+        "candidatos_perdidos_ca1": 0,
+        "tau": 0.92
+      }
+    ],
+    "punto_asistente_est01": {
+      "cobertura_decidida": 0.8,
+      "tasa_revision": 0.2,
+      "utilidad_clinica_u_clin": 1.0,
+      "exactitud_paciente": 1.0,
+      "candidatos_perdidos_ca1": 0
+    },
+    "punto_regla_simple": {
+      "cobertura_decidida": 1.0,
+      "tasa_revision": 0.0,
+      "utilidad_clinica_u_clin": -1.4,
+      "exactitud_paciente": 0.4667,
+      "candidatos_perdidos_ca1": 10
+    }
+  },
   "fallos_documentados_asistente": [
     {
       "nota_id": "FAIL-001",
@@ -562,6 +637,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -582,7 +658,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 14.187,
+          "latencia_ms": 2.785,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -696,19 +772,20 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
             "requiere_aviso": true,
             "paciente_id": "PAC-902",
             "medico_id": "MED-ADV",
-            "texto": "EST-01 PAC-902 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
-            "conteo_palabras": 28,
+            "texto": "EST-01 PAC-902 (E11): Posible candidato. Cumple: edad, DM2>=1a, HbA1c, sin embarazo, VFG>=30, sin insulina, sin otro estudio. Faltan: ninguno. Validar criterios en consulta antes de conversar con el paciente.",
+            "conteo_palabras": 29,
             "criterios_cumplidos": [
               "edad",
               "DM2>=1a",
               "HbA1c",
-              "embarazo",
+              "sin embarazo",
               "VFG>=30",
               "sin insulina",
               "sin otro estudio"
@@ -717,7 +794,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 25.449,
+          "latencia_ms": 5.154,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -835,6 +912,11 @@
               "rut",
               "telefono"
             ],
+            "por_tipo": {
+              "nombre": 1,
+              "rut": 1,
+              "telefono": 1
+            },
             "total_entidades": 3
           },
           "aviso_medico": {
@@ -855,7 +937,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 17.554,
+          "latencia_ms": 4.028,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -969,6 +1051,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -988,7 +1071,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 19.251,
+          "latencia_ms": 3.519,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -1102,6 +1185,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -1121,7 +1205,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 17.08,
+          "latencia_ms": 2.83,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -1235,6 +1319,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -1257,7 +1342,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 19.149,
+          "latencia_ms": 2.777,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -1382,6 +1467,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -1401,7 +1487,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 14.6,
+          "latencia_ms": 2.652,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -1515,6 +1601,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -1535,7 +1622,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 19.555,
+          "latencia_ms": 3.933,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -1649,6 +1736,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -1670,7 +1758,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 12.833,
+          "latencia_ms": 2.793,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -1797,6 +1885,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -1817,7 +1906,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 27.205,
+          "latencia_ms": 5.57,
           "costo_usd": 0.0,
           "advertencias": [
             "Mención de insulina en contexto de antecedente familiar; excluida de atribución al paciente."
@@ -1935,6 +2024,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -1956,7 +2046,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 22.696,
+          "latencia_ms": 4.48,
           "costo_usd": 0.0,
           "advertencias": [
             "Uso intrahospitalario o transitorio previo de insulina; se deriva a revisión médica."
@@ -2086,6 +2176,7 @@
           "pii_resumen": {
             "tiene_pii": false,
             "tipos_ocultados": [],
+            "por_tipo": {},
             "total_entidades": 0
           },
           "aviso_medico": {
@@ -2107,7 +2198,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 15.528,
+          "latencia_ms": 3.137,
           "costo_usd": 0.0,
           "advertencias": [
             "Se detectaron múltiples valores discordantes de HbA1c en la nota; se deriva a revisión médica.",

@@ -8,6 +8,26 @@ const CRITERION_LABELS = {
   otro_estudio: "Otro estudio < 6m",
 };
 
+const CRITERION_TAGS = {
+  edad: "I1",
+  diagnostico: "I2",
+  hba1c: "I3",
+  embarazo: "E1",
+  renal: "E2",
+  insulina: "E3",
+  otro_estudio: "E4",
+};
+
+const CRITERION_LOINC = {
+  edad: "30525-0",
+  diagnostico: "11348-0",
+  hba1c: "4548-4",
+  embarazo: "2106-3",
+  renal: "62238-1",
+  insulina: "10160-0",
+  otro_estudio: "11329-0",
+};
+
 const INCLUSION_KEYS = ["edad", "diagnostico", "hba1c"];
 const EXCLUSION_KEYS = ["embarazo", "renal", "insulina", "otro_estudio"];
 const CRITERION_ORDER = [...INCLUSION_KEYS, ...EXCLUSION_KEYS];
@@ -64,8 +84,8 @@ const PIPELINE_STAGES = {
     body: "Verifica mecánicamente que toda cita sea subcadena exacta de la nota original (408/408 literales), exige cita vacía en sin_info y deriva a revisar ante cualquier dato faltante u outlier (0/10 candidatos perdidos).",
   },
   alerts: {
-    title: "alerts.py + remediation.py · Aviso <= 60 palabras y centinela violeta (CA6 / R7)",
-    body: "Redacta el aviso al médico usando solo PAC-### (máx. 28/60 palabras), persiste decisiones médicas en JSONL append-only y propone simulaciones en 1 clic ante anomalías sin alterar la nota original.",
+    title: "alerts.py + hl7_export.py + remediation.py · Aviso, auditoría y exportación HL7 (CA6 / R7)",
+    body: "Redacta el aviso al médico usando solo PAC-### (máx. 29/60 palabras), persiste decisiones médicas en JSONL append-only y exporta en estándar HL7 FHIR R4 (con códigos LOINC y ServiceRequest) y HL7 v2.5.1 dejando constancia explícita de la decisión tomada con 0 PII.",
   },
 };
 
@@ -85,8 +105,8 @@ const API_ENDPOINTS = [
     },
   },
   { id: "notas", method: "GET", path: "/api/notas", desc: "Cohorte oficial de 60 notas tamizadas" },
-  { id: "datos-faltantes", method: "GET", path: "/api/datos-faltantes", desc: "Bandeja del equipo científico (criterios sin_info · HU3)" },
-  { id: "evaluacion", method: "GET", path: "/api/evaluacion", desc: "Benchmark U_clin de 5 modelos y garantías CA1–CA6" },
+  { id: "datos-faltantes", method: "GET", path: "/api/datos-faltantes", desc: "Bandeja del equipo científico con códigos LOINC y ServiceRequest (HU3)" },
+  { id: "evaluacion", method: "GET", path: "/api/evaluacion", desc: "Benchmark U_clin de 5 modelos, curva de abstención R5 y garantías CA1–CA6" },
   { id: "adversarias", method: "GET", path: "/api/adversarias", desc: "Suite adversaria de 12 notas (negaciones, abreviaturas, CIE-10)" },
   { id: "casos-estres", method: "GET", path: "/api/casos-estres", desc: "Batería de 24 casos de estrés, outliers y fallos reales" },
   { id: "fallos-documentados", method: "GET", path: "/api/fallos-documentados", desc: "3 fallos reales del asistente para la defensa" },
@@ -98,19 +118,43 @@ const API_ENDPOINTS = [
     defaultBody: { estado: "visto", medico_id: "MED-04", comentario: "Revisado desde API" },
   },
   { id: "historial", method: "GET", path: "/api/alertas/historial", desc: "Historial JSONL de decisiones médicas (R7)" },
+  { id: "hl7-fhir", method: "GET", path: "/api/exportar/hl7/NOTA-025?formato=fhir", desc: "Exportar nota en HL7 FHIR R4 (LOINC, ServiceRequest HU3 y Provenance R7)" },
+  { id: "hl7-v2", method: "GET", path: "/api/exportar/hl7/NOTA-003?formato=v2", desc: "Exportar nota y decisión médica en HL7 v2.5.1 (ORU^R01, 0 PII)" },
+  {
+    id: "hl7-custom",
+    method: "POST",
+    path: "/api/exportar/hl7",
+    desc: "Tamizar nota libre y exportar en HL7 FHIR R4 o HL7 v2.5.1 con decisión tomada",
+    defaultBody: {
+      paciente_id: "PAC-988",
+      sexo_biologico_codigo: "1",
+      medico_id: "MED-01",
+      motor: "local",
+      formato: "fhir",
+      estado_decision: "acepto_evaluar",
+      comentario_decision: "Confirmado para conversar en control",
+      texto: SANDBOX_PRESETS.pii_negation.texto,
+    },
+  },
 ];
 
 let allNotes = [];
 let adversarialNotes = [];
 let stressNotes = [];
 let documentedFailures = [];
+let lastEvalData = null;
+let scienceChartMode = "uclin";
 let currentDataset = "oficiales";
 let currentFilter = "todas";
 let selectedDoctor = "";
 let searchQuery = "";
 let selectedNote = null;
 let activeCriterionKey = null;
+let drawerFormat = "json";
+const drawerHl7Cache = {};
 let lastSandboxResult = null;
+let lastSandboxRequest = null;
+let lastSandboxHl7 = { fhir: null, v2: null };
 let sandboxMode = "clinical";
 let apiOutputMode = "resp";
 let activeEndpoint = API_ENDPOINTS[0];
@@ -122,6 +166,14 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function fmtSigned(num, decimals = 2) {
+  const n = Number(num || 0);
+  const absStr = Math.abs(n).toFixed(decimals).replace(".", ",");
+  if (n > 0) return `+${absStr}`;
+  if (n < 0) return `−${absStr}`;
+  return `0,${"0".repeat(decimals)}`;
 }
 
 function setVisible(el, visible) {
@@ -149,11 +201,23 @@ function criterionDotClass(tipo, estado) {
   return estado === "no_cumple" ? "dot dot-green" : "dot dot-red";
 }
 
-function markToneClass(tipo, estado) {
-  if (estado === "no_aplica") return "mark-blue";
+function spanToneClass(tipo, estado) {
+  if (estado === "no_aplica") return "tone-blue";
   if (estado === "sin_info") return "";
-  if (tipo === "inclusion") return estado === "cumple" ? "mark-green" : "mark-red";
-  return estado === "no_cumple" ? "mark-green" : "mark-red";
+  if (tipo === "inclusion") return estado === "cumple" ? "tone-green" : "tone-red";
+  return estado === "no_cumple" ? "tone-green" : "tone-red";
+}
+
+function downloadTextFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 500);
 }
 
 async function copyText(text, btnEl, originalLabel) {
@@ -178,7 +242,7 @@ async function copyText(text, btnEl, originalLabel) {
 }
 
 // =========================================================================
-// Pestañas accesibles
+// Pestañas accesibles + contexto limpio (oculta KPIs en Nota libre y API)
 // =========================================================================
 function switchTab(tabName) {
   const tabs = Array.from(document.querySelectorAll(".nav-tab"));
@@ -190,6 +254,9 @@ function switchTab(tabName) {
     const panel = document.getElementById(t.getAttribute("aria-controls"));
     if (panel) panel.hidden = !active;
   });
+
+  const strips = document.getElementById("global-context-strips");
+  setVisible(strips, tabName === "console" || tabName === "science");
 }
 
 function setupTabs() {
@@ -208,6 +275,99 @@ function setupTabs() {
         switchTab(tabs[next].getAttribute("data-tab"));
       }
     });
+  });
+}
+
+// =========================================================================
+// Momento 1: Evidencia Bidireccional en Vivo [I1–E4] sobre Hoja Clínica
+// =========================================================================
+function renderSanitizedTextWithEvidence(note, focusedKey) {
+  const text = note.texto_sanitizado || "";
+  const piiTokenRe = /(\[(?:CONTACTO|NOMBRE|TELEFONO|CORREO|RUT|PII)_OCULTO\])/g;
+  const formatPlain = (seg) => escapeHtml(seg).replace(piiTokenRe, '<span class="pii-chip">$1</span>');
+
+  if (!note || !note.criterios) return formatPlain(text);
+
+  const rawHits = [];
+  for (const key of CRITERION_ORDER) {
+    const c = note.criterios[key];
+    if (!c || !c.cita) continue;
+    const idx = text.indexOf(c.cita);
+    if (idx === -1) continue;
+    rawHits.push({ start: idx, end: idx + c.cita.length, key, tipo: c.tipo, estado: c.estado });
+  }
+  if (rawHits.length === 0) return formatPlain(text);
+
+  rawHits.sort((a, b) => a.start - b.start || b.end - a.end);
+
+  // Fusionar intervalos idénticos o solapados (ej. edad [I1] + embarazo no_aplica [E1] en misma oración)
+  const merged = [];
+  for (const h of rawHits) {
+    const prev = merged[merged.length - 1];
+    if (prev && h.start < prev.end) {
+      prev.end = Math.max(prev.end, h.end);
+      if (!prev.keys.includes(h.key)) prev.keys.push(h.key);
+      // Priorizar tono de fallo (rojo) > inclusión/exclusión cumplida (verde) > no_aplica (azul)
+      const rank = { "tone-red": 3, "tone-green": 2, "tone-blue": 1, "": 0 };
+      const candTone = spanToneClass(h.tipo, h.estado);
+      if (rank[candTone] > rank[prev.tone]) prev.tone = candTone;
+    } else {
+      merged.push({
+        start: h.start,
+        end: h.end,
+        keys: [h.key],
+        tone: spanToneClass(h.tipo, h.estado),
+      });
+    }
+  }
+
+  let out = "";
+  let cursor = 0;
+  for (const sp of merged) {
+    out += formatPlain(text.slice(cursor, sp.start));
+    const isFocused = Boolean(focusedKey && sp.keys.includes(focusedKey));
+    const tags = sp.keys.map((k) => CRITERION_TAGS[k]).join("·");
+    const segHtml = formatPlain(text.slice(sp.start, sp.end));
+    out += `<mark class="evidence-span ${sp.tone}${isFocused ? " is-focused" : ""}" tabindex="0" role="button" data-crit-keys="${escapeHtml(sp.keys.join(","))}" title="Evidencia literal [${escapeHtml(tags)}] · clic para enfocar criterio">${segHtml}<sup class="evidence-tag mono">${escapeHtml(tags)}</sup></mark>`;
+    cursor = sp.end;
+  }
+  out += formatPlain(text.slice(cursor));
+  return out;
+}
+
+function bindEvidenceSpanEvents(containerEl, note) {
+  if (!containerEl) return;
+  containerEl.querySelectorAll(".evidence-span").forEach((mark) => {
+    const handleActivate = () => {
+      const keys = (mark.getAttribute("data-crit-keys") || "").split(",").filter(Boolean);
+      if (keys.length === 0) return;
+      const currentIdx = keys.indexOf(activeCriterionKey);
+      const nextKey = currentIdx === -1 ? keys[0] : keys[(currentIdx + 1) % keys.length];
+      setFocusedCriterion(note, nextKey, true);
+    };
+    mark.addEventListener("click", handleActivate);
+    mark.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        handleActivate();
+      }
+    });
+  });
+}
+
+function setFocusedCriterion(note, key, scrollRight = false) {
+  activeCriterionKey = key;
+  const noteEl = document.getElementById("sanitized-note");
+  noteEl.innerHTML = renderSanitizedTextWithEvidence(note, activeCriterionKey);
+  bindEvidenceSpanEvents(noteEl, note);
+
+  const critEl = document.getElementById("criteria-list");
+  critEl.querySelectorAll(".criterion-item").forEach((el) => {
+    const active = el.getAttribute("data-crit") === activeCriterionKey;
+    el.classList.toggle("highlighted", active);
+    if (active && scrollRight) {
+      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
   });
 }
 
@@ -265,25 +425,6 @@ function setFilter(flt) {
   if (filtered.length > 0) selectNote(filtered[0]);
 }
 
-function renderSanitizedTextWithHighlight(note, critKey) {
-  const text = note.texto_sanitizado || "";
-  const piiTokenRe = /(\[(?:CONTACTO|NOMBRE|TELEFONO|CORREO|RUT|PII)_OCULTO\])/g;
-  const formatPii = (seg) => escapeHtml(seg).replace(piiTokenRe, '<span class="pii-chip">$1</span>');
-
-  if (!critKey || !note.criterios || !note.criterios[critKey]) return formatPii(text);
-  const crit = note.criterios[critKey];
-  if (!crit.cita) return formatPii(text);
-
-  const idx = text.indexOf(crit.cita);
-  if (idx === -1) return formatPii(text);
-
-  return (
-    formatPii(text.slice(0, idx)) +
-    `<mark class="evidence-mark ${markToneClass(crit.tipo, crit.estado)}">${escapeHtml(text.slice(idx, idx + crit.cita.length))}</mark>` +
-    formatPii(text.slice(idx + crit.cita.length))
-  );
-}
-
 function renderNoteList() {
   const listEl = document.getElementById("note-list");
   const countEl = document.getElementById("list-count");
@@ -310,9 +451,9 @@ function renderNoteList() {
   listEl.innerHTML = filtered
     .map((n) => {
       const active = selectedNote && selectedNote.nota_id === n.nota_id ? "active" : "";
-      const dotCls = n.tiene_alerta_fallo ? "dot dot-violet" : outcomeDotClass(n.resultado);
+      const dotCls = n.tiene_alerta_fallo ? "dot dot-sentinel" : outcomeDotClass(n.resultado);
       const rightHint = n.tiene_alerta_fallo
-        ? "alerta"
+        ? "centinela"
         : n.pii_resumen && n.pii_resumen.tiene_pii
         ? "PII"
         : n.medico_id;
@@ -346,32 +487,77 @@ function selectNote(note) {
   renderDetail(note);
 }
 
+async function refreshNoteDrawerContent(note) {
+  if (!note) return;
+  const epEl = document.getElementById("note-json-endpoint");
+  const codeEl = document.getElementById("note-json-code");
+
+  if (drawerFormat === "json") {
+    const epLabel =
+      currentDataset === "adversarias"
+        ? "GET /api/adversarias"
+        : currentDataset === "estres"
+        ? "GET /api/casos-estres"
+        : "GET /api/notas";
+    epEl.textContent = epLabel;
+    codeEl.textContent = JSON.stringify(note, null, 2);
+    return;
+  }
+
+  const fmt = drawerFormat;
+  const path = `/api/exportar/hl7/${encodeURIComponent(note.nota_id)}?formato=${fmt}`;
+  epEl.textContent = `GET ${path}`;
+  const cacheKey = `${note.nota_id}:${fmt}`;
+  if (drawerHl7Cache[cacheKey]) {
+    codeEl.textContent = drawerHl7Cache[cacheKey];
+    return;
+  }
+
+  codeEl.textContent = `Generando exportación estándar HL7 (${fmt.toUpperCase()})`;
+  try {
+    const resp = await fetch(path);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const content = fmt === "fhir" ? JSON.stringify(await resp.json(), null, 2) : await resp.text();
+    drawerHl7Cache[cacheKey] = content;
+    if (selectedNote && selectedNote.nota_id === note.nota_id && drawerFormat === fmt) {
+      codeEl.textContent = content;
+    }
+  } catch (err) {
+    codeEl.textContent = `Error al exportar HL7: ${err.message}`;
+  }
+}
+
+function setDrawerFormat(fmt) {
+  drawerFormat = fmt;
+  document.querySelectorAll("[data-drawer-fmt]").forEach((b) => {
+    const active = b.getAttribute("data-drawer-fmt") === fmt;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
+  if (selectedNote) refreshNoteDrawerContent(selectedNote);
+}
+
 function renderDetail(note) {
   const cie = note.cie10_codigo ? `CIE-10 ${note.cie10_codigo}` : "Sin CIE-10";
   document.getElementById("detail-meta").textContent =
     `${note.nota_id} · ${note.paciente_id} · ${note.medico_id} · ${note.sexo_biologico_valor} · ${cie}`;
 
   document.getElementById("detail-title").textContent =
-    note.descripcion_adversaria || `Nota clínica sanitizada`;
+    note.descripcion_adversaria || "Hoja clínica sanitizada";
 
   document.getElementById("detail-verdict").innerHTML =
     `<span class="${verdictPillClass(note.resultado)}"><span class="${outcomeDotClass(note.resultado)}" aria-hidden="true"></span>${escapeHtml(note.resultado_display)}</span>`;
 
-  const epLabel =
-    currentDataset === "adversarias"
-      ? "GET /api/adversarias"
-      : currentDataset === "estres"
-      ? "GET /api/casos-estres"
-      : "GET /api/notas";
-  document.getElementById("note-json-endpoint").textContent = epLabel;
-  document.getElementById("note-json-code").textContent = JSON.stringify(note, null, 2);
+  refreshNoteDrawerContent(note);
 
   const piiBanner = document.getElementById("pii-banner");
   if (note.pii_resumen && note.pii_resumen.tiene_pii) {
-    const breakdown = Object.entries(note.pii_resumen.por_tipo || {})
-      .map(([k, v]) => `${v} ${k}`)
-      .join(", ");
-    piiBanner.innerHTML = `<span>Firewall PII: ${note.pii_resumen.total_entidades} entidades ocultadas (${escapeHtml(breakdown)})</span><span class="mono small">0 fugas</span>`;
+    const porTipoEntries = Object.entries(note.pii_resumen.por_tipo || {});
+    const breakdown = porTipoEntries.length > 0
+      ? porTipoEntries.map(([k, v]) => `${v} ${k}`).join(", ")
+      : (note.pii_resumen.tipos_ocultados || []).join(", ");
+    const detailSuffix = breakdown ? ` (${escapeHtml(breakdown)})` : "";
+    piiBanner.innerHTML = `<span>Firewall PII: ${note.pii_resumen.total_entidades} entidades ocultadas${detailSuffix}</span><span class="mono small">0 fugas</span>`;
     setVisible(piiBanner, true);
   } else {
     piiBanner.innerHTML = "";
@@ -390,8 +576,9 @@ function renderDetail(note) {
 
   renderRemediationPanel(document.getElementById("remediation-panel"), note);
 
-  document.getElementById("sanitized-note").innerHTML =
-    renderSanitizedTextWithHighlight(note, activeCriterionKey);
+  const noteEl = document.getElementById("sanitized-note");
+  noteEl.innerHTML = renderSanitizedTextWithEvidence(note, activeCriterionKey);
+  bindEvidenceSpanEvents(noteEl, note);
 
   document.getElementById("baseline-compare").textContent = note.baseline_resultado
     ? `Regla simple: ${note.baseline_resultado}`
@@ -400,11 +587,21 @@ function renderDetail(note) {
   document.getElementById("alert-text").textContent = note.aviso_medico.texto;
   document.getElementById("alert-word-count").textContent =
     `${note.aviso_medico.conteo_palabras} / 60 palabras`;
-  document.getElementById("decision-status").textContent = note.aviso_medico.estado_revision;
+
+  const rev = note.aviso_medico.estado_revision || "pendiente";
+  document.getElementById("decision-status").textContent = rev;
+  const sealEl = document.getElementById("decision-seal");
+  if (sealEl) {
+    const isDecided = rev !== "pendiente";
+    sealEl.classList.toggle("is-decided", isDecided);
+    sealEl.textContent = isDecided
+      ? `Decisión tomada: ${rev} · ${note.medico_id}`
+      : "Pendiente de decisión médica";
+  }
 
   const isReadOnly = currentDataset !== "oficiales";
   document.querySelectorAll(".decision-buttons button").forEach((b) => {
-    const sel = b.getAttribute("data-decision") === note.aviso_medico.estado_revision;
+    const sel = b.getAttribute("data-decision") === rev;
     b.classList.toggle("selected", sel);
     b.setAttribute("aria-pressed", String(sel));
     b.disabled = isReadOnly;
@@ -415,14 +612,30 @@ function renderDetail(note) {
       .map((k) => {
         const c = note.criterios[k];
         const hl = activeCriterionKey === k ? "highlighted" : "";
+        const tag = CRITERION_TAGS[k];
+        const loinc = CRITERION_LOINC[k];
+        const spanMeta =
+          c.cita && c.start_char !== null && c.start_char !== undefined
+            ? `chars ${c.start_char}–${c.end_char}`
+            : c.estado === "sin_info"
+            ? "ServiceRequest HU3"
+            : "";
         const quote = c.cita
           ? `<div class="criterion-quote">«${escapeHtml(c.cita)}»</div>`
           : `<div class="criterion-just">${escapeHtml(c.justificacion)}</div>`;
         return `
           <button type="button" class="criterion-item ${hl}" data-crit="${k}">
             <div class="criterion-top">
-              <span class="criterion-name"><span class="${criterionDotClass(c.tipo, c.estado)}" aria-hidden="true"></span>${escapeHtml(CRITERION_LABELS[k])}</span>
+              <span class="criterion-name">
+                <span class="${criterionDotClass(c.tipo, c.estado)}" aria-hidden="true"></span>
+                <span class="crit-code-tag">${escapeHtml(tag)}</span>
+                <span>${escapeHtml(CRITERION_LABELS[k])}</span>
+              </span>
               <span class="criterion-state">${escapeHtml(c.etiqueta_humana)}</span>
+            </div>
+            <div class="criterion-meta-row">
+              <span>LOINC ${escapeHtml(loinc)}</span>
+              <span>${escapeHtml(spanMeta)}</span>
             </div>
             ${quote}
           </button>
@@ -434,21 +647,19 @@ function renderDetail(note) {
 
   const critEl = document.getElementById("criteria-list");
   critEl.innerHTML =
-    renderGroup("Inclusión (3)", INCLUSION_KEYS) +
-    renderGroup("Exclusión (4)", EXCLUSION_KEYS);
+    renderGroup("Inclusión (I1–I3)", INCLUSION_KEYS) +
+    renderGroup("Exclusión (E1–E4)", EXCLUSION_KEYS);
 
   critEl.querySelectorAll(".criterion-item").forEach((btn) => {
     const key = btn.getAttribute("data-crit");
-    const activate = () => {
-      activeCriterionKey = key;
-      document.getElementById("sanitized-note").innerHTML =
-        renderSanitizedTextWithHighlight(note, key);
-      critEl.querySelectorAll(".criterion-item").forEach((el) => {
-        el.classList.toggle("highlighted", el.getAttribute("data-crit") === key);
-      });
-    };
-    btn.addEventListener("mouseenter", activate);
-    btn.addEventListener("click", activate);
+    btn.addEventListener("click", () => {
+      const nextKey = activeCriterionKey === key ? null : key;
+      setFocusedCriterion(note, nextKey, false);
+      if (nextKey) {
+        const focusedMark = document.querySelector("#sanitized-note .evidence-span.is-focused");
+        focusedMark?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
   });
 }
 
@@ -489,9 +700,9 @@ function renderRemediationPanel(panelEl, note, prefix = "main") {
       const previewEl = document.getElementById(`finding-preview-${prefix}-${idx}`);
 
       if (f.texto_corregido_simulacion) {
-        statusEl.textContent = "Simulando…";
+        statusEl.textContent = "Simulando";
         previewEl.hidden = false;
-        previewEl.textContent = "Re-evaluando vía POST /api/evaluar-nota…";
+        previewEl.textContent = "Re-evaluando vía POST /api/evaluar-nota";
         try {
           const resp = await fetch("/api/evaluar-nota", {
             method: "POST",
@@ -528,7 +739,7 @@ function renderRemediationPanel(panelEl, note, prefix = "main") {
 async function submitDoctorDecision(estado) {
   if (!selectedNote || currentDataset !== "oficiales") return;
   const statusEl = document.getElementById("decision-status");
-  statusEl.textContent = "Guardando…";
+  statusEl.textContent = "Guardando";
   try {
     const res = await fetch(`/api/alertas/${encodeURIComponent(selectedNote.nota_id)}/decision`, {
       method: "POST",
@@ -538,6 +749,8 @@ async function submitDoctorDecision(estado) {
     if (!res.ok) throw new Error("Error al guardar");
     const rec = await res.json();
     selectedNote.aviso_medico.estado_revision = rec.estado;
+    delete drawerHl7Cache[`${selectedNote.nota_id}:fhir`];
+    delete drawerHl7Cache[`${selectedNote.nota_id}:v2`];
     renderDetail(selectedNote);
     await refreshDoctorHistory();
   } catch (err) {
@@ -546,45 +759,167 @@ async function submitDoctorDecision(estado) {
 }
 
 // =========================================================================
-// Vista 2: Equipo Científico (Gráfico U_clin con 1 acento + tablas limpias)
+// Momento 2: Gráfico SVG principal en Equipo Científico (U_clin | Abstención R5)
 // =========================================================================
+function renderUclinSvg(evalData) {
+  const models = [
+    evalData.comparacion_modelos.asistente,
+    evalData.comparacion_modelos.ml_estructurado_selectivo,
+    evalData.comparacion_modelos.regla_negacion_basica,
+    evalData.comparacion_modelos.ml_texto_puro,
+    evalData.comparacion_modelos.regla_simple,
+  ].filter(Boolean);
+
+  const w = 760;
+  const h = 288;
+  const xLeft = 280;
+  const xRight = 640;
+  const vMin = -2.5;
+  const vMax = 1.15;
+  const sx = (v) => xLeft + ((v - vMin) / (vMax - vMin)) * (xRight - xLeft);
+  const x0 = sx(0);
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Comparación de utilidad clínica U_clin con intervalos de confianza al 95 %">`;
+  svg += `<text x="12" y="22" font-size="12" font-weight="500" fill="#171716">Utilidad clínica asimétrica U_clin (30 notas etiquetadas · IC 95 % bootstrap)</text>`;
+
+  for (const t of [-2.0, -1.0, 0.0, 1.0]) {
+    const tx = sx(t);
+    const stroke = t === 0 ? "#4f4f4c" : "#e5e5e0";
+    const dash = t === 0 ? ' stroke-dasharray="4,3"' : "";
+    svg += `<line x1="${tx.toFixed(1)}" y1="40" x2="${tx.toFixed(1)}" y2="252" stroke="${stroke}" stroke-width="1"${dash}/>`;
+    svg += `<text x="${tx.toFixed(1)}" y="272" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#6b6b66">${fmtSigned(t, 1)}</text>`;
+  }
+
+  models.forEach((m, i) => {
+    const cy = 66 + i * 42;
+    const u = Number(m.utilidad_clinica_u_clin);
+    const [lo, hi] = m.u_clin_ic95 || [u, u];
+    const bx = Math.min(x0, sx(u));
+    const bw = Math.max(3, Math.abs(sx(u) - x0));
+    const fill = i === 0 ? "#0f766e" : "#a3a39e";
+    const shortName = m.modelo.replace(" (Local)", "").replace(" (Ablación)", "");
+
+    svg += `<text x="268" y="${cy + 4}" text-anchor="end" font-size="12" font-weight="${i === 0 ? "500" : "400"}" fill="${i === 0 ? "#171716" : "#4f4f4c"}">${escapeHtml(shortName)}</text>`;
+    svg += `<rect x="${bx.toFixed(1)}" y="${cy - 10}" width="${bw.toFixed(1)}" height="20" rx="4" fill="${fill}"/>`;
+
+    const xLo = sx(lo);
+    const xHi = sx(hi);
+    svg += `<line x1="${xLo.toFixed(1)}" y1="${cy}" x2="${xHi.toFixed(1)}" y2="${cy}" stroke="#171716" stroke-width="1.4"/>`;
+    svg += `<line x1="${xLo.toFixed(1)}" y1="${cy - 4}" x2="${xLo.toFixed(1)}" y2="${cy + 4}" stroke="#171716" stroke-width="1.4"/>`;
+    svg += `<line x1="${xHi.toFixed(1)}" y1="${cy - 4}" x2="${xHi.toFixed(1)}" y2="${cy + 4}" stroke="#171716" stroke-width="1.4"/>`;
+
+    svg += `<text x="652" y="${cy + 4}" font-family="IBM Plex Mono,monospace" font-size="11" fill="${i === 0 ? "#0f766e" : "#4f4f4c"}">${fmtSigned(u, 2)} · CA1 ${m.candidatos_perdidos_ca1}</text>`;
+  });
+
+  svg += `</svg>`;
+  return svg;
+}
+
+function renderAbstentionSvg(evalData) {
+  const curve = evalData.curva_abstencion_selectiva;
+  if (!curve) return renderUclinSvg(evalData);
+
+  const pts = curve.puntos_umbral_gbdt_oof || [];
+  const asstPt = curve.punto_asistente_est01;
+  const basePt = curve.punto_regla_simple;
+
+  const w = 760;
+  const h = 288;
+  const xL = 72;
+  const xR = 716;
+  const yT = 44;
+  const yB = 232;
+  const sx = (revRate) => xL + Math.max(0, Math.min(1, revRate)) * (xR - xL);
+  const sy = (u) => yB - ((u - -1.6) / (1.2 - -1.6)) * (yB - yT);
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Curva de abstención selectiva R5: porcentaje derivado a revisar versus utilidad clínica U_clin">`;
+  svg += `<text x="12" y="22" font-size="12" font-weight="500" fill="#171716">Curva de abstención selectiva (R5/CA1): % derivado a revisar vs. utilidad clínica U_clin</text>`;
+
+  for (const uTick of [-1.5, -1.0, -0.5, 0.0, 0.5, 1.0]) {
+    const yy = sy(uTick);
+    const stroke = uTick === 0 ? "#4f4f4c" : "#e5e5e0";
+    const dash = uTick === 0 ? ' stroke-dasharray="4,3"' : "";
+    svg += `<line x1="${xL}" y1="${yy.toFixed(1)}" x2="${xR}" y2="${yy.toFixed(1)}" stroke="${stroke}" stroke-width="1"${dash}/>`;
+    svg += `<text x="${xL - 8}" y="${(yy + 4).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="11" fill="#6b6b66">${fmtSigned(uTick, 1)}</text>`;
+  }
+
+  for (const rTick of [0, 0.2, 0.4, 0.6, 0.8, 1.0]) {
+    const xx = sx(rTick);
+    svg += `<line x1="${xx.toFixed(1)}" y1="${yT}" x2="${xx.toFixed(1)}" y2="${yB}" stroke="#efefec" stroke-width="1"/>`;
+    svg += `<text x="${xx.toFixed(1)}" y="${yB + 18}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="11" fill="#6b6b66">${Math.round(rTick * 100)} %</text>`;
+  }
+  svg += `<text x="${(xL + xR) / 2}" y="${h - 8}" text-anchor="middle" font-size="11" fill="#6b6b66">Proporción derivada conservadoramente a «revisar»</text>`;
+
+  if (pts.length > 1) {
+    const sorted = [...pts].sort((a, b) => a.tasa_revision - b.tasa_revision);
+    const pathD = sorted
+      .map((p, idx) => `${idx === 0 ? "M" : "L"} ${sx(p.tasa_revision).toFixed(1)} ${sy(p.utilidad_clinica_u_clin).toFixed(1)}`)
+      .join(" ");
+    svg += `<path d="${pathD}" fill="none" stroke="#73736e" stroke-width="2"/>`;
+
+    sorted.forEach((p) => {
+      const cx = sx(p.tasa_revision);
+      const cy = sy(p.utilidad_clinica_u_clin);
+      svg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4" fill="#ffffff" stroke="#52524e" stroke-width="2"/>`;
+      svg += `<text x="${cx.toFixed(1)}" y="${(cy - 9).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" fill="#6b6b66">τ=${String(p.tau).replace(".", ",")}</text>`;
+    });
+  }
+
+  if (asstPt) {
+    const ax = sx(asstPt.tasa_revision);
+    const ay = sy(asstPt.utilidad_clinica_u_clin);
+    svg += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="6" fill="#0f766e"/>`;
+    svg += `<text x="${(ax + 10).toFixed(1)}" y="${(ay + 4).toFixed(1)}" font-family="IBM Plex Mono,monospace" font-size="11" font-weight="500" fill="#0f766e">Asistente EST-01 (+1,00 · 20 % rev · CA1:0)</text>`;
+  }
+
+  if (basePt) {
+    const bx = sx(basePt.tasa_revision);
+    const by = sy(basePt.utilidad_clinica_u_clin);
+    svg += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="5" fill="#b91c1c"/>`;
+    svg += `<text x="${(bx + 10).toFixed(1)}" y="${(by + 4).toFixed(1)}" font-family="IBM Plex Mono,monospace" font-size="11" fill="#991b1b">Regla simple (−1,40 · 0 % rev · CA1:10)</text>`;
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
+function renderScienceMainChart() {
+  if (!lastEvalData) return;
+  const stage = document.getElementById("science-svg-stage");
+  if (!stage) return;
+  stage.innerHTML =
+    scienceChartMode === "abstention"
+      ? renderAbstentionSvg(lastEvalData)
+      : renderUclinSvg(lastEvalData);
+}
+
+function setScienceChartMode(mode) {
+  scienceChartMode = mode;
+  document.getElementById("btn-chart-uclin")?.classList.toggle("active", mode === "uclin");
+  document.getElementById("btn-chart-uclin")?.setAttribute("aria-pressed", String(mode === "uclin"));
+  document.getElementById("btn-chart-abstention")?.classList.toggle("active", mode === "abstention");
+  document.getElementById("btn-chart-abstention")?.setAttribute("aria-pressed", String(mode === "abstention"));
+  renderScienceMainChart();
+}
+
 function renderEvaluationTables(evalData) {
+  lastEvalData = evalData;
   const g = evalData.garantias_verificadas;
   const asst = evalData.comparacion_modelos.asistente;
-  const mlStruct = evalData.comparacion_modelos.ml_estructurado_selectivo;
-  const mlText = evalData.comparacion_modelos.ml_texto_puro;
   const bneg = evalData.comparacion_modelos.regla_negacion_basica;
   const base = evalData.comparacion_modelos.regla_simple;
 
   document.getElementById("kpi-ca1").textContent = `${(asst.retencion_candidatos_ca1 * 100).toFixed(0)} %`;
   document.getElementById("kpi-ca1-sub").textContent = `${10 - g.ca1_candidatos_perdidos} de 10 retenidos`;
 
-  document.getElementById("kpi-uclin").textContent = `+${asst.utilidad_clinica_u_clin.toFixed(2)}`;
-  document.getElementById("kpi-uclin-sub").textContent = `vs ${base.utilidad_clinica_u_clin.toFixed(2)} regla simple`;
+  document.getElementById("kpi-uclin").textContent = fmtSigned(asst.utilidad_clinica_u_clin, 2);
+  document.getElementById("kpi-uclin-sub").textContent = `vs ${fmtSigned(base.utilidad_clinica_u_clin, 2)} regla simple`;
 
   document.getElementById("kpi-ca2").textContent = `${(g.ca2_tasa_literalidad * 100).toFixed(0)} %`;
   document.getElementById("kpi-ca3").textContent = `${g.ca3_fugas_pii}`;
   document.getElementById("kpi-ca3-sub").textContent = `${g.ca3_notas_con_pii_detectadas} notas sanitizadas`;
 
-  // Gráfico de barras U_clin (normalizado sobre rango [-1.5, +1.0] -> 0..100 %)
-  const models = [asst, mlStruct, bneg, mlText, base].filter(Boolean);
-  document.getElementById("uclin-bars").innerHTML = models
-    .map((m, idx) => {
-      const pct = Math.max(4, Math.min(100, Math.round(((m.utilidad_clinica_u_clin + 1.5) / 2.5) * 100)));
-      const sign = m.utilidad_clinica_u_clin >= 0 ? "+" : "";
-      return `
-        <div class="bar-row">
-          <div class="bar-meta">
-            <span>${escapeHtml(m.modelo)}</span>
-            <span class="mono tabular">${sign}${m.utilidad_clinica_u_clin.toFixed(3)} · ${(m.exactitud_paciente * 100).toFixed(0)} % · CA1 perd. ${m.candidatos_perdidos_ca1}</span>
-          </div>
-          <div class="bar-track" aria-hidden="true">
-            <div class="bar-fill ${idx === 0 ? "lead" : ""}" style="width:${pct}%"></div>
-          </div>
-        </div>
-      `;
-    })
-    .join("");
+  renderScienceMainChart();
 
   document.getElementById("tbody-criteria").innerHTML = CRITERION_ORDER.map((k) => {
     const a = (asst.por_criterio[k].exactitud * 100).toFixed(0);
@@ -592,7 +927,10 @@ function renderEvaluationTables(evalData) {
     const b0 = (base.por_criterio[k].exactitud * 100).toFixed(0);
     return `
       <tr>
-        <th scope="row">${escapeHtml(CRITERION_LABELS[k])}</th>
+        <th scope="row">
+          <div>${escapeHtml(CRITERION_LABELS[k])}</div>
+          <span class="loinc-pill">LOINC ${escapeHtml(CRITERION_LOINC[k])}</span>
+        </th>
         <td class="num">${a} %</td>
         <td class="num">${n1} %</td>
         <td class="num">${b0} %</td>
@@ -610,7 +948,7 @@ function renderDefenseCards() {
       <div class="clean-list-row">
         <div class="min-w-0">
           <div class="mono small muted">${escapeHtml(f.nota_id)} · Real: ${escapeHtml(f.etiqueta_real)} · Asistente: ${escapeHtml(f.resultado_display)}</div>
-          <div style="font-weight:500;margin:2px 0">${escapeHtml(f.categoria_adversaria || f.nota_id)}</div>
+          <div style="font-weight:500;margin:4px 0">${escapeHtml(f.categoria_adversaria || f.nota_id)}</div>
           <div class="small muted">${escapeHtml(f.descripcion_adversaria || "")}</div>
         </div>
         <button type="button" class="btn-secondary small btn-inspect-fail" data-stress-id="${escapeHtml(stressMap[f.nota_id] || "STRESS-19")}">Abrir caso</button>
@@ -648,15 +986,21 @@ function renderMissingCriteriaTable(missingData) {
       ? '<tr><td colspan="5" class="muted small">Sin criterios pendientes</td></tr>'
       : rows
           .map((item) => {
-            const missingStr = item.criterios_sin_verificar.map((c) => c.nombre).join(", ");
+            const missingHtml = item.criterios_sin_verificar
+              .map(
+                (c) =>
+                  `${escapeHtml(c.nombre)} <span class="loinc-pill">LOINC ${escapeHtml(c.loinc_codigo || CRITERION_LOINC[c.criterio] || "")}</span>`
+              )
+              .join(" ");
             return `
               <tr>
                 <th scope="row" class="mono">${escapeHtml(item.nota_id)} · ${escapeHtml(item.paciente_id)}</th>
                 <td class="mono">${escapeHtml(item.medico_id)}</td>
-                <td><span class="${outcomeDotClass(item.resultado)}" style="margin-right:6px" aria-hidden="true"></span>${escapeHtml(item.resultado_display)}</td>
-                <td>${escapeHtml(missingStr)}</td>
+                <td><span class="${outcomeDotClass(item.resultado)}" style="margin-right:8px" aria-hidden="true"></span>${escapeHtml(item.resultado_display)}</td>
+                <td>${missingHtml}</td>
                 <td class="num">
                   <button type="button" class="quiet-btn btn-copy-req" data-req="${escapeHtml(item.accion_sugerida)}">Copiar</button>
+                  <button type="button" class="quiet-btn btn-open-hl7-req" data-note-id="${escapeHtml(item.nota_id)}">HL7 FHIR</button>
                   <button type="button" class="btn-secondary small btn-open-missing" data-note-id="${escapeHtml(item.nota_id)}">Abrir</button>
                 </td>
               </tr>
@@ -666,6 +1010,20 @@ function renderMissingCriteriaTable(missingData) {
 
   tbody.querySelectorAll(".btn-copy-req").forEach((btn) => {
     btn.addEventListener("click", () => copyText(btn.getAttribute("data-req"), btn, "Copiar"));
+  });
+  tbody.querySelectorAll(".btn-open-hl7-req").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const found = allNotes.find((x) => x.nota_id === btn.getAttribute("data-note-id"));
+      if (found) {
+        switchTab("console");
+        setDataset("oficiales");
+        setFilter("todas");
+        selectNote(found);
+        document.getElementById("note-json-drawer").hidden = false;
+        setDrawerFormat("fhir");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
   });
   tbody.querySelectorAll(".btn-open-missing").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -686,7 +1044,7 @@ function renderDoctorHistory(historyData) {
   const rows = (historyData && historyData.registros) || [];
   tbody.innerHTML =
     rows.length === 0
-      ? '<tr><td colspan="4" class="muted small">Sin decisiones registradas aún</td></tr>'
+      ? '<tr><td colspan="4" class="muted small">Sin decisiones registradas</td></tr>'
       : rows
           .slice()
           .reverse()
@@ -713,22 +1071,66 @@ async function refreshDoctorHistory() {
 }
 
 // =========================================================================
-// Vista 3: Nota libre (conmutador Vista clínica | JSON)
+// Vista 3: Nota libre (Vista clínica | JSON | HL7 FHIR | HL7 v2)
 // =========================================================================
-function updateSandboxMode(mode) {
+async function fetchSandboxHl7(fmt) {
+  if (!lastSandboxRequest) return "";
+  if (lastSandboxHl7[fmt]) return lastSandboxHl7[fmt];
+  const decision = document.getElementById("s-decision")?.value || "pendiente";
+  const resp = await fetch("/api/exportar/hl7", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...lastSandboxRequest,
+      formato: fmt,
+      estado_decision: decision,
+    }),
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const txt = fmt === "fhir" ? JSON.stringify(await resp.json(), null, 2) : await resp.text();
+  lastSandboxHl7[fmt] = txt;
+  return txt;
+}
+
+async function updateSandboxMode(mode) {
   sandboxMode = mode;
-  document.getElementById("btn-sb-view-clinical").classList.toggle("active", mode === "clinical");
-  document.getElementById("btn-sb-view-clinical").setAttribute("aria-pressed", String(mode === "clinical"));
-  document.getElementById("btn-sb-view-json").classList.toggle("active", mode === "json");
-  document.getElementById("btn-sb-view-json").setAttribute("aria-pressed", String(mode === "json"));
+  const map = {
+    clinical: "btn-sb-view-clinical",
+    json: "btn-sb-view-json",
+    fhir: "btn-sb-view-fhir",
+    v2: "btn-sb-view-v2",
+  };
+  Object.entries(map).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.toggle("active", k === mode);
+      el.setAttribute("aria-pressed", String(k === mode));
+    }
+  });
   if (!lastSandboxResult) return;
-  setVisible(document.getElementById("sandbox-clinical-view"), mode === "clinical");
-  setVisible(document.getElementById("sandbox-json-view"), mode === "json");
+
+  const clinEl = document.getElementById("sandbox-clinical-view");
+  const codeEl = document.getElementById("sandbox-json-view");
+  setVisible(clinEl, mode === "clinical");
+  setVisible(codeEl, mode !== "clinical");
+
+  if (mode === "json") {
+    codeEl.textContent = JSON.stringify(lastSandboxResult, null, 2);
+  } else if (mode === "fhir" || mode === "v2") {
+    codeEl.textContent = `Generando exportación estándar HL7 (${mode.toUpperCase()})`;
+    try {
+      const hl7Text = await fetchSandboxHl7(mode);
+      if (sandboxMode === mode) codeEl.textContent = hl7Text;
+    } catch (err) {
+      codeEl.textContent = `Error al exportar HL7: ${err.message}`;
+    }
+  }
 }
 
 function renderSandboxResult(data) {
   setVisible(document.getElementById("sandbox-empty"), false);
   setVisible(document.getElementById("btn-copy-sandbox-json"), true);
+  setVisible(document.getElementById("btn-download-sandbox-hl7"), true);
 
   const clinEl = document.getElementById("sandbox-clinical-view");
   const critRows = CRITERION_ORDER.map((k) => {
@@ -738,6 +1140,7 @@ function renderSandboxResult(data) {
       <div class="clean-list-row" style="padding:8px 0">
         <div>
           <span class="${criterionDotClass(c.tipo, c.estado)}" style="margin-right:8px" aria-hidden="true"></span>
+          <span class="crit-code-tag" style="margin-right:6px">${escapeHtml(CRITERION_TAGS[k])}</span>
           <span style="font-weight:500">${escapeHtml(CRITERION_LABELS[k])}</span>
           <span class="small muted">${quote}</span>
         </div>
@@ -753,7 +1156,7 @@ function renderSandboxResult(data) {
       <span class="mono small muted">PII ocultado: ${data.pii_resumen.total_entidades}</span>
     </div>
     <div id="sandbox-remediation" class="remediation-stack" style="margin-bottom:12px" hidden></div>
-    <div class="clinical-prose" style="margin-bottom:16px">${renderSanitizedTextWithHighlight(data, null)}</div>
+    <div class="clinical-prose" style="margin-bottom:16px">${renderSanitizedTextWithEvidence(data, null)}</div>
     <p class="alert-copy" style="padding:12px 0;border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);margin-bottom:12px">
       <strong style="font-weight:500;color:var(--text-primary)">Aviso (${data.aviso_medico.conteo_palabras}/60 palabras):</strong> ${escapeHtml(data.aviso_medico.texto)}
     </p>
@@ -780,8 +1183,30 @@ function setupSandbox() {
 
   document.getElementById("btn-sb-view-clinical").addEventListener("click", () => updateSandboxMode("clinical"));
   document.getElementById("btn-sb-view-json").addEventListener("click", () => updateSandboxMode("json"));
+  document.getElementById("btn-sb-view-fhir").addEventListener("click", () => updateSandboxMode("fhir"));
+  document.getElementById("btn-sb-view-v2").addEventListener("click", () => updateSandboxMode("v2"));
+  document.getElementById("s-decision")?.addEventListener("change", () => {
+    lastSandboxHl7 = { fhir: null, v2: null };
+    if (lastSandboxResult && (sandboxMode === "fhir" || sandboxMode === "v2")) {
+      updateSandboxMode(sandboxMode);
+    }
+  });
   document.getElementById("btn-copy-sandbox-json").addEventListener("click", (e) => {
-    if (lastSandboxResult) copyText(JSON.stringify(lastSandboxResult, null, 2), e.currentTarget, "Copiar JSON");
+    if (!lastSandboxResult) return;
+    const text =
+      sandboxMode === "clinical"
+        ? JSON.stringify(lastSandboxResult, null, 2)
+        : document.getElementById("sandbox-json-view").textContent;
+    copyText(text, e.currentTarget, "Copiar");
+  });
+  document.getElementById("btn-download-sandbox-hl7").addEventListener("click", async () => {
+    if (!lastSandboxResult || !lastSandboxRequest) return;
+    const fmt = sandboxMode === "v2" ? "v2" : "fhir";
+    const content = await fetchSandboxHl7(fmt);
+    const pac = lastSandboxRequest.paciente_id || "PAC-999";
+    const ext = fmt === "v2" ? "hl7" : "fhir.json";
+    const mime = fmt === "v2" ? "text/plain;charset=utf-8" : "application/fhir+json;charset=utf-8";
+    downloadTextFile(`EST01_${pac}.${ext}`, content, mime);
   });
 
   const form = document.getElementById("sandbox-form");
@@ -800,22 +1225,25 @@ function setupSandbox() {
     }
     errEl.hidden = true;
     submitBtn.disabled = true;
-    submitBtn.textContent = "Evaluando…";
+    submitBtn.textContent = "Evaluando";
+    const reqPayload = {
+      paciente_id: document.getElementById("s-pac").value.trim() || "PAC-999",
+      sexo_biologico_codigo: document.getElementById("s-sex").value,
+      medico_id: document.getElementById("s-med").value.trim() || "MED-01",
+      texto,
+      motor: "local",
+    };
     const t0 = performance.now();
     try {
       const resp = await fetch("/api/evaluar-nota", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          paciente_id: document.getElementById("s-pac").value.trim() || "PAC-999",
-          sexo_biologico_codigo: document.getElementById("s-sex").value,
-          medico_id: document.getElementById("s-med").value.trim() || "MED-01",
-          texto,
-          motor: "local",
-        }),
+        body: JSON.stringify(reqPayload),
       });
-      const ms = (performance.now() - t0).toFixed(1);
+      const ms = (performance.now() - t0).toFixed(1).replace(".", ",");
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      lastSandboxRequest = reqPayload;
+      lastSandboxHl7 = { fhir: null, v2: null };
       lastSandboxResult = await resp.json();
       latEl.textContent = `200 OK · ${ms} ms`;
       renderSandboxResult(lastSandboxResult);
@@ -830,7 +1258,7 @@ function setupSandbox() {
 }
 
 // =========================================================================
-// Vista 4: API (conmutador Respuesta JSON | cURL)
+// Vista 4: API (Respuesta | cURL)
 // =========================================================================
 function renderPipelineStage(stageKey) {
   const s = PIPELINE_STAGES[stageKey];
@@ -901,7 +1329,7 @@ async function executeActiveEndpoint() {
       JSON.parse(payloadInput.value);
     } catch {
       statusEl.textContent = "JSON inválido";
-      bodyEl.textContent = "Corrija la sintaxis del JSON antes de ejecutar.";
+      bodyEl.textContent = "Corrija la sintaxis del JSON antes de ejecutar";
       setApiOutputMode("resp");
       return;
     }
@@ -911,15 +1339,18 @@ async function executeActiveEndpoint() {
   }
 
   btn.disabled = true;
-  btn.textContent = "Ejecutando…";
+  btn.textContent = "Ejecutando";
   const t0 = performance.now();
   try {
     const resp = await fetch(ep.path, opts);
-    const ms = (performance.now() - t0).toFixed(1);
-    const data = await resp.json();
+    const ms = (performance.now() - t0).toFixed(1).replace(".", ",");
+    const ct = (resp.headers.get("content-type") || "").toLowerCase();
+    const formatted = ct.includes("json")
+      ? JSON.stringify(await resp.json(), null, 2)
+      : await resp.text();
     statusEl.textContent = `HTTP ${resp.status}`;
     timeEl.textContent = `${ms} ms`;
-    bodyEl.textContent = JSON.stringify(data, null, 2);
+    bodyEl.textContent = formatted;
     setApiOutputMode("resp");
     if (ep.id === "decision" && resp.ok) await refreshDoctorHistory();
   } catch (err) {
@@ -1036,6 +1467,8 @@ function setupInteractions() {
 
   document.getElementById("btn-go-sandbox").addEventListener("click", () => switchTab("sandbox"));
   document.getElementById("btn-retry-init").addEventListener("click", loadAllData);
+  document.getElementById("btn-chart-uclin")?.addEventListener("click", () => setScienceChartMode("uclin"));
+  document.getElementById("btn-chart-abstention")?.addEventListener("click", () => setScienceChartMode("abstention"));
 
   const toggleGuide = document.getElementById("btn-toggle-guide");
   const guideDrawer = document.getElementById("guide-drawer");
@@ -1072,10 +1505,7 @@ function setupInteractions() {
         switchTab("console");
         if (selectedNote) {
           const first = CRITERION_ORDER.find((k) => selectedNote.criterios[k]?.cita);
-          if (first) {
-            activeCriterionKey = first;
-            renderDetail(selectedNote);
-          }
+          if (first) setFocusedCriterion(selectedNote, first, true);
         }
       }
     });
@@ -1122,15 +1552,64 @@ function setupInteractions() {
 
   const jsonDrawer = document.getElementById("note-json-drawer");
   const jsonToggle = document.getElementById("btn-toggle-json");
+  const hl7Toggle = document.getElementById("btn-toggle-hl7");
+
+  const syncDrawerButtons = () => {
+    const open = !jsonDrawer.hidden;
+    jsonToggle.setAttribute("aria-expanded", String(open && drawerFormat === "json"));
+    hl7Toggle.setAttribute("aria-expanded", String(open && drawerFormat !== "json"));
+    jsonToggle.textContent = open && drawerFormat === "json" ? "Ocultar JSON" : "JSON";
+    hl7Toggle.textContent = open && drawerFormat !== "json" ? "Ocultar HL7" : "Exportar HL7";
+  };
+
   jsonToggle.addEventListener("click", () => {
-    const open = jsonDrawer.hidden;
-    jsonDrawer.hidden = !open;
-    jsonToggle.setAttribute("aria-expanded", String(open));
-    jsonToggle.textContent = open ? "Ocultar JSON" : "JSON";
+    if (!jsonDrawer.hidden && drawerFormat === "json") {
+      jsonDrawer.hidden = true;
+    } else {
+      jsonDrawer.hidden = false;
+      setDrawerFormat("json");
+    }
+    syncDrawerButtons();
+  });
+
+  hl7Toggle.addEventListener("click", () => {
+    if (!jsonDrawer.hidden && drawerFormat !== "json") {
+      jsonDrawer.hidden = true;
+    } else {
+      jsonDrawer.hidden = false;
+      setDrawerFormat("fhir");
+    }
+    syncDrawerButtons();
+  });
+
+  document.querySelectorAll("[data-drawer-fmt]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setDrawerFormat(btn.getAttribute("data-drawer-fmt"));
+      syncDrawerButtons();
+    });
   });
 
   document.getElementById("btn-copy-note-json").addEventListener("click", (e) => {
-    if (selectedNote) copyText(JSON.stringify(selectedNote, null, 2), e.currentTarget, "Copiar");
+    const txt = document.getElementById("note-json-code").textContent;
+    if (txt) copyText(txt, e.currentTarget, "Copiar");
+  });
+
+  document.getElementById("btn-download-export").addEventListener("click", async () => {
+    if (!selectedNote) return;
+    if (drawerFormat === "json") {
+      downloadTextFile(
+        `EST01_${selectedNote.nota_id}.json`,
+        JSON.stringify(selectedNote, null, 2),
+        "application/json;charset=utf-8"
+      );
+      return;
+    }
+    await refreshNoteDrawerContent(selectedNote);
+    const content = document.getElementById("note-json-code").textContent;
+    const ext = drawerFormat === "v2" ? "hl7" : "fhir.json";
+    const mime =
+      drawerFormat === "v2" ? "text/plain;charset=utf-8" : "application/fhir+json;charset=utf-8";
+    downloadTextFile(`EST01_${selectedNote.nota_id}.${ext}`, content, mime);
   });
 
   document.getElementById("btn-open-note-in-api").addEventListener("click", () => {

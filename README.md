@@ -27,10 +27,14 @@ python -m venv .venv
 # 3. Batería de 24 casos distintos de estrés, outliers, fuera de dominio y fallos reales
 .\.venv\Scripts\python.exe -m est01.cli stress
 
-# 4. Suite completa de 46 pruebas automatizadas (CA1–CA7, privacidad, fuzzing 100 mutaciones, API y UI)
+# 4. Suite completa de 58 pruebas automatizadas (CA1–CA7, privacidad, HL7/LOINC, abstención R5, fuzzing 100 mutaciones, API y UI)
 .\.venv\Scripts\pytest.exe -v
 
-# 5. API REST FastAPI (Swagger en /docs) + consola web accesible en http://127.0.0.1:8000
+# 5. Exportación interoperable en estándar HL7 (FHIR R4 y HL7 v2.5.1 ORU^R01)
+.\.venv\Scripts\python.exe -m est01.cli export-hl7 --formato fhir --output data/outputs/export_hl7_fhir_muestra.json
+.\.venv\Scripts\python.exe -m est01.cli export-hl7 --formato v2 --output data/outputs/export_hl7_v2_muestra.hl7
+
+# 6. API REST FastAPI (Swagger en /docs) + consola web accesible en http://127.0.0.1:8000
 .\.venv\Scripts\python.exe -m est01.cli serve
 ```
 
@@ -72,9 +76,9 @@ El sistema opera 100 % en local sin llaves externas (`USD $0,00 / nota`). Opcion
 │   ├── adversarial_notes.csv          # 12 notas adversarias (negaciones, abreviaturas, CIE-10 E10/E11)
 │   ├── casos_fallo_asistente.csv      # 3 fallos reales reproducibles para la defensa del Build Day
 │   ├── casos_estres_y_fallos_24.csv   # 24 casos de estrés, outliers, inyecciones, XSS y fallos reales
-│   └── outputs/                       # tabla_resultados.csv, metricas.json, evaluacion_60_notas.json
+│   └── outputs/                       # tabla_resultados.csv, metricas.json, evaluacion_60_notas.json, muestras HL7
 ├── notebooks/
-│   └── evaluacion_EST01.ipynb         # Notebook ejecutable con tablas, gráficos y análisis de errores
+│   └── evaluacion_EST01.ipynb         # Notebook ejecutable con tablas, gráficos SVG y análisis de errores
 ├── src/est01/
 │   ├── privacy.py                     # Firewall PII pre-inferencia + guardia anti-fugas (CA3/R6)
 │   ├── n231.py                        # Decodificador oficial Norma Técnica N°231 + CIE-10 (E11/E10)
@@ -83,11 +87,12 @@ El sistema opera 100 % en local sin llaves externas (`USD $0,00 / nota`). Opcion
 │   ├── engines/gemini_adapter.py      # Adaptador LLM opcional sobre texto sanitizado con fallback
 │   ├── verifier.py                    # Verificador literal de citas (CA2) y compuerta conservadora (CA1)
 │   ├── alerts.py                      # Avisos <= 60 palabras solo PAC-### y registro JSONL (CA6/R7)
-│   ├── remediation.py                 # Centinela de anomalías (alerta violeta) y simulaciones en 1 clic
-│   ├── baseline.py / evaluation.py    # Regla simple, ablaciones, U_clin e IC 95 % bootstrap
-│   ├── pipeline.py / cli.py / api.py  # Orquestador, CLI y API FastAPI con 10 endpoints
-│   └── static/                        # Consola web accesible WCAG 2.1 AA + Explorador REST en vivo
-└── tests/                             # 46 pruebas automatizadas (CA1–CA7, PII, estrés, fuzzing, API)
+│   ├── hl7_export.py                  # Exportación HL7 FHIR R4 (LOINC, ServiceRequest HU3, Provenance) y HL7 v2.5.1
+│   ├── remediation.py                 # Centinela de anomalías y simulaciones seguras en 1 clic
+│   ├── baseline.py / evaluation.py    # Regla simple, ablaciones, U_clin, curva abstención R5 e IC 95 % bootstrap
+│   ├── pipeline.py / cli.py / api.py  # Orquestador, CLI y API FastAPI con 13 endpoints
+│   └── static/                        # Hoja clínica WCAG 2.1 AA (unslop), evidencia [I1–E4] y explorador REST/HL7
+└── tests/                             # 58 pruebas automatizadas (CA1–CA7, PII, HL7/LOINC, estrés, fuzzing, API)
 ```
 
 ### Catálogo de endpoints REST (`FastAPI` · Swagger `/docs` · ReDoc `/redoc`)
@@ -104,6 +109,9 @@ El sistema opera 100 % en local sin llaves externas (`USD $0,00 / nota`). Opcion
 | `GET` | `/api/fallos-documentados` | Retorna los 3 fallos reales documentados del asistente para la defensa |
 | `POST` | `/api/alertas/{nota_id}/decision` | Registra la decisión auditable del médico tratante (`visto`, `acepto_evaluar`, `descarto`) |
 | `GET` | `/api/alertas/historial` | Consulta el registro histórico append-only (JSONL) de decisiones médicas (`R7`) |
+| `GET` | `/api/exportar/hl7/{nota_id}` | Exporta la nota y la decisión médica tomada en estándar **HL7 FHIR R4** (`?formato=fhir`) o **HL7 v2.5.1** (`?formato=v2`) |
+| `POST` | `/api/exportar/hl7` | Tamiza una nota libre y la exporta en **HL7 FHIR R4** o **HL7 v2.5.1** con `0` PII y trazabilidad de la decisión |
+| `GET` | `/api/exportar/hl7` | Exporta la cohorte oficial de 60 notas en **HL7 FHIR R4** (`Bundle`) o **HL7 v2.5.1** batch |
 
 Ejemplo de consumo directo:
 
@@ -159,6 +167,12 @@ Se compararon los **5 paradigmas** sobre las 30 notas etiquetadas (`etiquetas.cs
 - **Frontera exacta de embarazo (`edad > 50`):** Confirmada al auditar `criterios_EST-01.md` y `etiquetas.csv` (`NOTA-023`, `NOTA-028`, `NOTA-039`): a los `50` años exactos el criterio aplica (`no_cumple` si hay test negativo o `sin_info` si falta); pasa a `no_aplica` en hombres o mujeres de `51` años o más.
 - **Estándares MINSAL:** Carga directa de `data/raw/codigos_n231/*.csv` (`UTF-8 BOM`, separador `;`) para decodificar `sexo_biologico` y `tipo_identificador`, y codificación **CIE-10** (`E11` diabetes tipo 2, `E10` diabetes tipo 1).
 
+### Decisión arquitectónica: exportación en estándar HL7 (`FHIR R4` y `HL7 v2.5.1`) con constancia de decisión médica
+Se tomó la decisión de implementar la exportación clínica en el **estándar internacional HL7** (`src/est01/hl7_export.py`), soportando tanto **HL7 FHIR R4 (`application/fhir+json`, `Bundle`)** alineado a **HL7 Chile Core-CL / MINSAL Norma Técnica N°231** como **HL7 v2.5.1 (`ORU^R01` ER7)** para sistemas HIS/ficha clínica legados:
+- **Interoperabilidad real (`LOINC` + `CIE-10` + `Norma N°231`):** `Patient` / `PID` transportan el código `PAC-###` con `tipo_identificador = 7` y `sexo_biologico` oficial; `Condition` / `DG1` codifican el diagnóstico en **CIE-10 (`E11`/`E10`)**; los 7 criterios viajan como `Observation` / `OBX` codificados en **LOINC** (`4548-4` HbA1c, `62238-1` VFG CKD-EPI, `2106-3` beta-hCG, `30525-0` edad, `10160-0` medicamentos, `11348-0` antecedentes, `11329-0` historia general) con sus **citas literales verificadas (`CA2`)**; y cada criterio `sin_info` genera automáticamente un recurso **`ServiceRequest` HL7 FHIR R4** dirigido exclusivamente al médico tratante (`HU3`, sin contactar al paciente `R7`).
+- **Trazabilidad explícita de la decisión tomada (`R7`):** Cada exportación consulta el historial de auditoría y registra de forma explícita en `Provenance` + `ResearchSubject.status` (`FHIR R4`) y en `OBX|10|TX|DECISION_MEDICA` (`HL7 v2.5.1`) que **se tomó la decisión médica** (`acepto_evaluar`, `visto`, `descarto`, quién la tomó y cuándo) o que permanece `pendiente`, dejando constancia de que la decisión final siempre corresponde a las personas.
+- **Privacidad garantizada (`CA3`):** Todo artefacto HL7 pasa por `assert_no_pii_leak()` antes de emitirse (`0` nombres, teléfonos, correos ni RUT; muestras reproducibles en `data/outputs/export_hl7_fhir_muestra.json` y `data/outputs/export_hl7_v2_muestra.hl7`).
+
 ---
 
 ## 4. Resguardos de privacidad desde el diseño (`R6` · `CA3`)
@@ -206,7 +220,7 @@ La exactitud simple trata todos los errores por igual, pero en reclutamiento cl�
 - **Distribución:** `20` posibles candidatos, `12` revisar (`2` diagnóstico, `2` HbA1c, `2` embarazo, `2` renal, `2` insulina, `2` otro estudio), `28` no candidatos.
 - **Citas literales (`CA2`):** `408 / 408` (`100.0 %`) verificadas como subcadena exacta en su nota original (`nota[start_char:end_char] == cita`) y `cita == ""` en todos los `sin_info`.
 - **Privacidad (`CA3`):** `10 / 10` notas con PII ocultadas, `0` fugas.
-- **Avisos médicos (`CA6` / `R7`):** máximo `28` palabras (límite `60`), `100 %` con `PAC-###`, criterios cumplidos/faltantes explícitos y `0` PII.
+- **Avisos médicos (`CA6` / `R7`):** máximo `29` palabras (límite `60`), `100 %` con `PAC-###`, criterios cumplidos/faltantes explícitos y `0` PII.
 
 ---
 
@@ -221,7 +235,7 @@ La exactitud simple trata todos los errores por igual, pero en reclutamiento cl�
 - **12 notas adversarias (`data/adversarial_notes.csv`, `12/12`):** abreviaturas (`DM2`, `HTA`, `c/12h`), negaciones (`gestante (-)`, `niega uso de insulina`), antecedentes familiares vs. paciente, DM tipo 1 (`CIE-10: E10`), RUTs con DV inválido y fechas límite.
 - **24 casos de estrés y fallos (`data/casos_estres_y_fallos_24.csv`, `python -m est01.cli stress`):** campos cruzados, notas truncadas, Mojibake UTF-8/Latin-1, outliers fisiológicos/cronológicos (`540 años`, `HbA1c 84 %`, `68 mmol/mol` IFCC, `VFG -25`, fecha futura `2029` o previa al nacimiento `1970`), textos fuera de dominio (receta, veterinaria, *Prompt/SQL Injection*, XSS `<img onerror>`), bytes nulos/ANSI/RTL, nota masiva de `25 KB` (`< 250 ms` contra ReDoS) y **6 fallos reales del modelo**.
 - **Fuzzing estocástico (`100` mutaciones aleatorias):** `0` caídas, `0` fugas PII, `100 %` citas literales y `0` candidatos perdidos.
-- **Centinela de anomalías (`src/est01/remediation.py`):** alerta en **violeta** ante outliers, unidades IFCC o patrones de riesgo y ofrece una **simulación segura en 1 clic** (sin modificar jamás la ficha original).
+- **Centinela de anomalías (`src/est01/remediation.py`):** alerta clínica sobria ante outliers, unidades IFCC o patrones de riesgo y ofrece una **simulación segura en 1 clic** (sin modificar jamás la ficha original). La consola (diseño *paper & instrument* sin violeta IA, `IBM Plex Sans`/`Mono`, grilla `4 px`) incluye **evidencia bidireccional en vivo `[I1–E4]`** que subraya todas las citas literales con sus offsets `CA2` y una **curva empírica Cobertura vs. `U_clin`** que demuestra matemáticamente el valor de la abstención selectiva (`R5`/`CA1`).
 
 ### Tres casos reales donde el propio asistente se equivoca (`data/casos_fallo_asistente.csv`) — Defensa Build Day
 1. **`FAIL-001` (Marca comercial pura):** `"Toujeo SoloStar 24 unidades subcutáneas cada noche"`. Un clínico identifica insulina glargina U300 (`no_candidato`); el asistente marca `insulina = sin_info` (`revisar`). Fallo conservador seguro, pero discrepante de la verdad clínica.
@@ -257,6 +271,6 @@ La exactitud simple trata todos los errores por igual, pero en reclutamiento cl�
 | **Quién lo usa (3 roles)** | **Médico tratante** (filtro `MED-##`, aviso `<= 60` palabras, citas literales, registro R7), **Equipo científico** (`/api/datos-faltantes`, métricas `U_clin`, análisis por criterio), **Responsable de privacidad** (firewall pre-inferencia, filtro PII, `0` fugas). |
 | **Historias de usuario (5/5)** | Aviso con evidencia (`alerts.py`), 7 criterios con cita literal (`local_hybrid.py`, `verifier.py`), bandeja de criterios no verificados (`/api/datos-faltantes`), ocultamiento PII (`privacy.py`) y evaluación cuantitativa (`evaluation.py`, `evaluacion_EST01.ipynb`). |
 | **Reglas `R1`–`R8`** | `R1` (7 criterios + `CIE-10 E11`), `R2`–`R3` (`408/408` citas literales), `R4`–`R5` (abstención a `revisar`, `0/10` perdidos), `R6` (PII oculto pre-inferencia), `R7` (aviso `<= 60` palabras solo `PAC-###`, `Cumple:` + `Faltan:`, auditoría JSONL), `R8` (`U_clin` vs. Regla Simple + costo). |
-| **Criterios `CA1`–`CA7`** | Verificados en `tests/test_criterios_aceptacion.py`: `CA1` (`0/10` perdidos), `CA2` (`408/408` literales), `CA3` (`10/10` notas PII ocultas, `0` fugas), `CA4` (`NOTA-025` -> `revisar`), `CA5` (`NOTA-028` -> `no_candidato`), `CA6` (máx `28/60` palabras), `CA7` (métricas + 3 errores explicados en este README). |
+| **Criterios `CA1`–`CA7`** | Verificados en `tests/test_criterios_aceptacion.py`: `CA1` (`0/10` perdidos), `CA2` (`408/408` literales), `CA3` (`10/10` notas PII ocultas, `0` fugas), `CA4` (`NOTA-025` -> `revisar`), `CA5` (`NOTA-028` -> `no_candidato`), `CA6` (máx `29/60` palabras), `CA7` (métricas + 3 errores explicados en este README). |
 | **Suma si… (4/4)** | Codificación **CIE-10 (`E11`/`E10`)** + Norma N°231, análisis por criterio (`30 × 7`), pruebas con negaciones/abreviaturas/ambigüedad (`12` adversarias + `24` estrés + `100` fuzzing) y ejecución 100 % sin servicios pagados (`USD $0,00`). |
 | **Defensa Build Day** | Caso `FAIL-003` (`STRESS-21`): contradicción *copy-paste* en ficha (`sin insulina` vs. `NPH`), demostrando por qué la decisión final siempre corresponde al médico tratante. |
