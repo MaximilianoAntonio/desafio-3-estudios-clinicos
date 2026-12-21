@@ -149,7 +149,8 @@ let currentFilter = "todas";
 let selectedDoctor = "";
 let searchQuery = "";
 let selectedNote = null;
-let activeCriterionKey = null;
+let pinnedCriterionKey = null;
+let hoveredCriterionKey = null;
 let drawerFormat = "json";
 const drawerHl7Cache = {};
 let lastSandboxResult = null;
@@ -335,16 +336,52 @@ function renderSanitizedTextWithEvidence(note, focusedKey) {
   return out;
 }
 
+function effectiveCriterionKey() {
+  return hoveredCriterionKey || pinnedCriterionKey;
+}
+
+function syncEvidenceHighlight(scrollRight = false) {
+  const key = effectiveCriterionKey();
+  const noteEl = document.getElementById("sanitized-note");
+  if (noteEl) {
+    noteEl.classList.toggle("has-active-focus", Boolean(key));
+    noteEl.querySelectorAll(".evidence-span").forEach((mark) => {
+      const keys = (mark.getAttribute("data-crit-keys") || "").split(",").filter(Boolean);
+      mark.classList.toggle("is-focused", Boolean(key && keys.includes(key)));
+    });
+  }
+
+  const critEl = document.getElementById("criteria-list");
+  if (critEl) {
+    critEl.querySelectorAll(".criterion-item").forEach((el) => {
+      const active = Boolean(key && el.getAttribute("data-crit") === key);
+      el.classList.toggle("highlighted", active);
+      if (active && scrollRight) {
+        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+  }
+}
+
 function bindEvidenceSpanEvents(containerEl, note) {
   if (!containerEl) return;
   containerEl.querySelectorAll(".evidence-span").forEach((mark) => {
+    const keys = (mark.getAttribute("data-crit-keys") || "").split(",").filter(Boolean);
+    if (keys.length === 0) return;
     const handleActivate = () => {
-      const keys = (mark.getAttribute("data-crit-keys") || "").split(",").filter(Boolean);
-      if (keys.length === 0) return;
-      const currentIdx = keys.indexOf(activeCriterionKey);
-      const nextKey = currentIdx === -1 ? keys[0] : keys[(currentIdx + 1) % keys.length];
-      setFocusedCriterion(note, nextKey, true);
+      const currentIdx = keys.indexOf(pinnedCriterionKey);
+      pinnedCriterionKey = currentIdx === -1 ? keys[0] : keys[(currentIdx + 1) % keys.length];
+      hoveredCriterionKey = null;
+      syncEvidenceHighlight(true);
     };
+    mark.addEventListener("mouseenter", () => {
+      hoveredCriterionKey = keys[0];
+      syncEvidenceHighlight(false);
+    });
+    mark.addEventListener("mouseleave", () => {
+      hoveredCriterionKey = null;
+      syncEvidenceHighlight(false);
+    });
     mark.addEventListener("click", handleActivate);
     mark.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
@@ -356,19 +393,9 @@ function bindEvidenceSpanEvents(containerEl, note) {
 }
 
 function setFocusedCriterion(note, key, scrollRight = false) {
-  activeCriterionKey = key;
-  const noteEl = document.getElementById("sanitized-note");
-  noteEl.innerHTML = renderSanitizedTextWithEvidence(note, activeCriterionKey);
-  bindEvidenceSpanEvents(noteEl, note);
-
-  const critEl = document.getElementById("criteria-list");
-  critEl.querySelectorAll(".criterion-item").forEach((el) => {
-    const active = el.getAttribute("data-crit") === activeCriterionKey;
-    el.classList.toggle("highlighted", active);
-    if (active && scrollRight) {
-      el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-  });
+  pinnedCriterionKey = key;
+  hoveredCriterionKey = null;
+  syncEvidenceHighlight(scrollRight);
 }
 
 // =========================================================================
@@ -482,7 +509,8 @@ function renderNoteList() {
 
 function selectNote(note) {
   selectedNote = note;
-  activeCriterionKey = null;
+  pinnedCriterionKey = null;
+  hoveredCriterionKey = null;
   renderNoteList();
   renderDetail(note);
 }
@@ -577,7 +605,7 @@ function renderDetail(note) {
   renderRemediationPanel(document.getElementById("remediation-panel"), note);
 
   const noteEl = document.getElementById("sanitized-note");
-  noteEl.innerHTML = renderSanitizedTextWithEvidence(note, activeCriterionKey);
+  noteEl.innerHTML = renderSanitizedTextWithEvidence(note, effectiveCriterionKey());
   bindEvidenceSpanEvents(noteEl, note);
 
   document.getElementById("baseline-compare").textContent = note.baseline_resultado
@@ -611,7 +639,7 @@ function renderDetail(note) {
     const rows = keys
       .map((k) => {
         const c = note.criterios[k];
-        const hl = activeCriterionKey === k ? "highlighted" : "";
+        const hl = effectiveCriterionKey() === k ? "highlighted" : "";
         const tag = CRITERION_TAGS[k];
         const loinc = CRITERION_LOINC[k];
         const spanMeta =
@@ -650,17 +678,39 @@ function renderDetail(note) {
     renderGroup("Inclusión (I1–I3)", INCLUSION_KEYS) +
     renderGroup("Exclusión (E1–E4)", EXCLUSION_KEYS);
 
+  critEl.onmouseleave = () => {
+    hoveredCriterionKey = null;
+    syncEvidenceHighlight(false);
+  };
+
   critEl.querySelectorAll(".criterion-item").forEach((btn) => {
     const key = btn.getAttribute("data-crit");
+    btn.addEventListener("mouseenter", () => {
+      hoveredCriterionKey = key;
+      syncEvidenceHighlight(false);
+    });
+    btn.addEventListener("focus", () => {
+      hoveredCriterionKey = key;
+      syncEvidenceHighlight(false);
+    });
+    btn.addEventListener("blur", () => {
+      if (hoveredCriterionKey === key) {
+        hoveredCriterionKey = null;
+        syncEvidenceHighlight(false);
+      }
+    });
     btn.addEventListener("click", () => {
-      const nextKey = activeCriterionKey === key ? null : key;
-      setFocusedCriterion(note, nextKey, false);
-      if (nextKey) {
+      pinnedCriterionKey = pinnedCriterionKey === key ? null : key;
+      hoveredCriterionKey = null;
+      syncEvidenceHighlight(false);
+      if (pinnedCriterionKey) {
         const focusedMark = document.querySelector("#sanitized-note .evidence-span.is-focused");
         focusedMark?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     });
   });
+
+  syncEvidenceHighlight(false);
 }
 
 function renderRemediationPanel(panelEl, note, prefix = "main") {

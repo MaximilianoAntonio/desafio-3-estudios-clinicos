@@ -972,19 +972,35 @@ button:disabled {
   background: var(--bg-raised);
 }
 
+.clinical-prose.has-active-focus .evidence-span:not(.is-focused) {
+  background: transparent;
+  border-bottom-color: var(--hairline);
+  opacity: 0.72;
+}
+
 .evidence-span.is-focused {
-  background: var(--accent-tint);
+  background: #ccfbf1;
+  color: var(--text-primary);
   border-bottom: 2px solid var(--accent);
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
 }
 
 .evidence-span.tone-red.is-focused {
-  background: var(--red-tint);
+  background: #fee2e2;
   border-bottom-color: var(--red-dot);
+  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.14);
 }
 
 .evidence-span.tone-green.is-focused {
-  background: var(--green-tint);
+  background: #dcfce7;
   border-bottom-color: var(--green-dot);
+  box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.14);
+}
+
+.evidence-span.tone-blue.is-focused {
+  background: #dbeafe;
+  border-bottom-color: var(--blue-dot);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
 }
 
 .evidence-tag {
