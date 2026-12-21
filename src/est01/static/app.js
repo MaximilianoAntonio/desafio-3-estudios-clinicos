@@ -109,6 +109,7 @@ const API_ENDPOINTS = [
   { id: "evaluacion", method: "GET", path: "/api/evaluacion", desc: "Benchmark U_clin de 5 modelos, curva de abstención R5 y garantías CA1–CA6" },
   { id: "adversarias", method: "GET", path: "/api/adversarias", desc: "Suite adversaria de 12 notas (negaciones, abreviaturas, CIE-10)" },
   { id: "casos-estres", method: "GET", path: "/api/casos-estres", desc: "Batería de 24 casos de estrés, outliers y fallos reales" },
+  { id: "chilegen-estres", method: "GET", path: "/api/chilegen-estres", desc: "Cohorte OOD de 30 casos sintéticos chilenos (ChileGen Clínico MINSAL/CL-Core)" },
   { id: "fallos-documentados", method: "GET", path: "/api/fallos-documentados", desc: "3 fallos reales del asistente para la defensa" },
   {
     id: "decision",
@@ -141,6 +142,7 @@ const API_ENDPOINTS = [
 let allNotes = [];
 let adversarialNotes = [];
 let stressNotes = [];
+let chilegenNotes = [];
 let documentedFailures = [];
 let lastEvalData = null;
 let scienceChartMode = "uclin";
@@ -151,6 +153,7 @@ let searchQuery = "";
 let selectedNote = null;
 let pinnedCriterionKey = null;
 let hoveredCriterionKey = null;
+let hoveredMedCita = null;
 let drawerFormat = "json";
 const drawerHl7Cache = {};
 let lastSandboxResult = null;
@@ -282,10 +285,21 @@ function setupTabs() {
 // =========================================================================
 // Momento 1: Evidencia Bidireccional en Vivo [I1–E4] sobre Hoja Clínica
 // =========================================================================
-function renderSanitizedTextWithEvidence(note, focusedKey) {
+function renderSanitizedTextWithEvidence(note, focusedKey, medCita = null) {
   const text = note.texto_sanitizado || "";
   const piiTokenRe = /(\[(?:CONTACTO|NOMBRE|TELEFONO|CORREO|RUT|PII)_OCULTO\])/g;
   const formatPlain = (seg) => escapeHtml(seg).replace(piiTokenRe, '<span class="pii-chip">$1</span>');
+
+  if (medCita) {
+    const mIdx = text.indexOf(medCita);
+    if (mIdx !== -1) {
+      return (
+        formatPlain(text.slice(0, mIdx)) +
+        `<mark class="evidence-span tone-med is-focused" title="Medicamento activo detectado (extra informativo)">${formatPlain(text.slice(mIdx, mIdx + medCita.length))}<sup class="evidence-tag mono">MED</sup></mark>` +
+        formatPlain(text.slice(mIdx + medCita.length))
+      );
+    }
+  }
 
   if (!note || !note.criterios) return formatPlain(text);
 
@@ -404,6 +418,7 @@ function setFocusedCriterion(note, key, scrollRight = false) {
 function getCurrentPool() {
   if (currentDataset === "adversarias") return adversarialNotes;
   if (currentDataset === "estres") return stressNotes;
+  if (currentDataset === "chilegen") return chilegenNotes;
   return allNotes;
 }
 
@@ -511,6 +526,7 @@ function selectNote(note) {
   selectedNote = note;
   pinnedCriterionKey = null;
   hoveredCriterionKey = null;
+  hoveredMedCita = null;
   renderNoteList();
   renderDetail(note);
 }
@@ -526,6 +542,8 @@ async function refreshNoteDrawerContent(note) {
         ? "GET /api/adversarias"
         : currentDataset === "estres"
         ? "GET /api/casos-estres"
+        : currentDataset === "chilegen"
+        ? "GET /api/chilegen-estres"
         : "GET /api/notas";
     epEl.textContent = epLabel;
     codeEl.textContent = JSON.stringify(note, null, 2);
@@ -711,6 +729,87 @@ function renderDetail(note) {
   });
 
   syncEvidenceHighlight(false);
+  renderMedicationsExtra(note);
+}
+
+function renderMedicationsExtra(note) {
+  const listEl = document.getElementById("meds-extra-list");
+  const badgeEl = document.getElementById("meds-extra-badge");
+  if (!listEl) return;
+
+  const meds = note.medicamentos_detectados || [];
+  if (badgeEl) {
+    badgeEl.textContent = meds.length > 0 ? `${meds.length} · extra (no evalúa EST-01)` : "Extra · fuera de criterios";
+  }
+
+  if (meds.length === 0) {
+    listEl.innerHTML = `<div class="meds-extra-empty small muted">Sin fármacos activos mencionados en la nota</div>`;
+    return;
+  }
+
+  listEl.innerHTML = meds
+    .map((m, idx) => {
+      const dotCls = m.es_insulina ? "dot dot-red" : "dot dot-med";
+      const insTag = m.es_insulina ? `<span class="med-ins-tag mono">Insulina</span>` : "";
+      const dose = m.dosis_esquema
+        ? `<div class="med-extra-dose mono">${escapeHtml(m.dosis_esquema)}</div>`
+        : "";
+      return `
+        <button type="button" class="med-extra-item" data-med-idx="${idx}" title="Pase el mouse para resaltar «${escapeHtml(m.cita)}» en la hoja">
+          <div class="med-extra-top">
+            <span class="med-extra-name"><span class="${dotCls}" aria-hidden="true"></span>${escapeHtml(m.nombre)}</span>
+            ${insTag}
+          </div>
+          ${dose}
+        </button>
+      `;
+    })
+    .join("");
+
+  const applyMedHover = (medObj) => {
+    hoveredMedCita = medObj ? medObj.cita : null;
+    const noteEl = document.getElementById("sanitized-note");
+    if (!noteEl) return;
+    if (hoveredMedCita) {
+      noteEl.innerHTML = renderSanitizedTextWithEvidence(note, null, hoveredMedCita);
+      noteEl.classList.add("has-active-focus");
+    } else {
+      noteEl.innerHTML = renderSanitizedTextWithEvidence(note, effectiveCriterionKey(), null);
+      bindEvidenceSpanEvents(noteEl, note);
+      syncEvidenceHighlight(false);
+    }
+  };
+
+  listEl.onmouseleave = () => {
+    if (hoveredMedCita) {
+      listEl.querySelectorAll(".med-extra-item.highlighted").forEach((x) => x.classList.remove("highlighted"));
+      applyMedHover(null);
+    }
+  };
+
+  listEl.querySelectorAll(".med-extra-item").forEach((btn) => {
+    const idx = Number(btn.getAttribute("data-med-idx"));
+    const med = meds[idx];
+    btn.addEventListener("mouseenter", () => {
+      listEl.querySelectorAll(".med-extra-item.highlighted").forEach((x) => x.classList.remove("highlighted"));
+      btn.classList.add("highlighted");
+      applyMedHover(med);
+    });
+    btn.addEventListener("focus", () => {
+      listEl.querySelectorAll(".med-extra-item.highlighted").forEach((x) => x.classList.remove("highlighted"));
+      btn.classList.add("highlighted");
+      applyMedHover(med);
+    });
+    btn.addEventListener("blur", () => {
+      btn.classList.remove("highlighted");
+      applyMedHover(null);
+    });
+    btn.addEventListener("click", () => {
+      applyMedHover(med);
+      const mark = document.querySelector("#sanitized-note .evidence-span.tone-med");
+      mark?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
 }
 
 function renderRemediationPanel(panelEl, note, prefix = "main") {
@@ -1199,6 +1298,35 @@ function renderSandboxResult(data) {
     `;
   }).join("");
 
+  const medsExtra = data.medicamentos_detectados || [];
+  const medsHtml =
+    medsExtra.length > 0
+      ? `
+        <div class="sandbox-meds-extra">
+          <div class="sandbox-meds-head">
+            <span class="section-label">Medicamentos activos detectados (${medsExtra.length})</span>
+            <span class="mono small muted">Extra · fuera de criterios EST-01</span>
+          </div>
+          <div class="sandbox-meds-chips">
+            ${medsExtra
+              .map(
+                (m) =>
+                  `<span class="med-chip${m.es_insulina ? " is-insulin" : ""}"><strong>${escapeHtml(m.nombre)}</strong>${m.dosis_esquema ? ` <span class="mono">${escapeHtml(m.dosis_esquema)}</span>` : ""}</span>`
+              )
+              .join("")}
+          </div>
+        </div>
+      `
+      : `
+        <div class="sandbox-meds-extra">
+          <div class="sandbox-meds-head">
+            <span class="section-label">Medicamentos activos detectados</span>
+            <span class="mono small muted">Extra · fuera de criterios EST-01</span>
+          </div>
+          <p class="small muted m0">Sin fármacos activos mencionados en la nota</p>
+        </div>
+      `;
+
   clinEl.innerHTML = `
     <div class="inline-actions" style="margin-bottom:12px">
       <span class="${verdictPillClass(data.resultado)}"><span class="${outcomeDotClass(data.resultado)}" aria-hidden="true"></span>${escapeHtml(data.resultado_display)}</span>
@@ -1211,6 +1339,7 @@ function renderSandboxResult(data) {
       <strong style="font-weight:500;color:var(--text-primary)">Aviso (${data.aviso_medico.conteo_palabras}/60 palabras):</strong> ${escapeHtml(data.aviso_medico.texto)}
     </p>
     <div class="clean-list">${critRows}</div>
+    ${medsHtml}
   `;
 
   renderRemediationPanel(document.getElementById("sandbox-remediation"), data, "sandbox");
@@ -1471,21 +1600,23 @@ async function loadAllData() {
   const errEl = document.getElementById("global-error");
   setVisible(errEl, false);
   try {
-    const [notasRes, advRes, stressRes, failRes, evalRes, missingRes, histRes] = await Promise.all([
+    const [notasRes, advRes, stressRes, chilegenRes, failRes, evalRes, missingRes, histRes] = await Promise.all([
       fetch("/api/notas"),
       fetch("/api/adversarias"),
       fetch("/api/casos-estres"),
+      fetch("/api/chilegen-estres"),
       fetch("/api/fallos-documentados"),
       fetch("/api/evaluacion"),
       fetch("/api/datos-faltantes"),
       fetch("/api/alertas/historial"),
     ]);
     if (!notasRes.ok || !evalRes.ok) throw new Error("Sin conexión con el servicio FastAPI");
-    const [notasData, advData, stressData, failData, evalData, missingData, histData] =
+    const [notasData, advData, stressData, chilegenData, failData, evalData, missingData, histData] =
       await Promise.all([
         notasRes.json(),
         advRes.ok ? advRes.json() : { notas: [] },
         stressRes.ok ? stressRes.json() : { notas: [] },
+        chilegenRes.ok ? chilegenRes.json() : { notas: [] },
         failRes.ok ? failRes.json() : { notas: [] },
         evalRes.json(),
         missingRes.ok ? missingRes.json() : { notas: [] },
@@ -1495,6 +1626,7 @@ async function loadAllData() {
     allNotes = notasData.notas || [];
     adversarialNotes = advData.notas || [];
     stressNotes = stressData.notas || [];
+    chilegenNotes = chilegenData.notas || [];
     documentedFailures = failData.notas || [];
 
     populateDoctorFilter(allNotes);

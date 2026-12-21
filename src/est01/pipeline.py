@@ -9,6 +9,7 @@ from typing import Literal
 from est01.alerts import build_doctor_alert
 from est01.engines.gemini_adapter import run_gemini_with_fallback
 from est01.engines.local_hybrid import run_local_hybrid
+from est01.medications import extract_active_medications
 from est01.n231 import decode_sexo_biologico, decode_tipo_identificador, resolve_cie10
 from est01.privacy import assert_no_pii_leak, redact_pii
 from est01.remediation import build_diagnostic_findings
@@ -78,6 +79,7 @@ def screen_note(
     has_failure_alert = any(
         f.tipo_alerta in {"anomalia_ingreso", "riesgo_modelo"} for f in findings
     )
+    meds = extract_active_medications(redaction)
 
     result = ScreeningResult(
         nota_id=note.nota_id,
@@ -101,6 +103,7 @@ def screen_note(
         advertencias=all_warnings,
         tiene_alerta_fallo=has_failure_alert,
         hallazgos_diagnosticos=findings,
+        medicamentos_detectados=meds,
     )
 
     # Barrera final post-salida: 0 fugas PII en el JSON completo serializado (CA3)

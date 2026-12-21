@@ -14,6 +14,7 @@ from est01.alerts import MISSING_NAMES, DoctorAuditStore
 from est01.baseline import evaluate_keyword_baseline
 from est01.evaluation import (
     load_adversarial_notes,
+    load_chilegen_ood_cases,
     load_clinical_notes,
     load_documented_failures,
     load_labels,
@@ -224,6 +225,38 @@ def list_casos_estres() -> Dict[str, Any]:
 
 
 @app.get(
+    "/api/chilegen-estres",
+    tags=["Robustez, Estrés y Defensa"],
+    summary="Evaluar cohorte OOD de 30 casos sintéticos chilenos (ChileGen Clínico MINSAL/CL-Core)",
+)
+def list_chilegen_estres() -> Dict[str, Any]:
+    rows = load_chilegen_ood_cases()
+    items: List[Dict[str, Any]] = []
+    for row in rows:
+        note = ClinicalNoteInput(
+            nota_id=row["nota_id"],
+            paciente_id=row["paciente_id"],
+            tipo_identificador=row.get("tipo_identificador", "1"),
+            sexo_biologico_codigo=row["sexo_biologico_codigo"],
+            medico_id=row.get("medico_id", "MED-CG"),
+            texto=row["texto"],
+        )
+        res = screen_note(note, engine="local")
+        res.baseline_resultado = evaluate_keyword_baseline(note).resultado
+        d = res.model_dump()
+        d["etiqueta_real"] = row["resultado_esperado"]
+        d["es_etiquetada"] = True
+        d["categoria_adversaria"] = f"ChileGen OOD ({row['arquetipo_id']})"
+        d["descripcion_adversaria"] = row["escenario"]
+        items.append(d)
+    return {
+        "total": len(items),
+        "fuente": "ChileGen Clínico v1.0.0 (MINSAL / HL7 CL-Core · 100% sintético)",
+        "notas": items,
+    }
+
+
+@app.get(
     "/api/evaluacion",
     tags=["Equipo Científico y Evaluación"],
     summary="Benchmark cuantitativo U_clin de 5 modelos y garantías CA1–CA6",
@@ -365,6 +398,16 @@ def _find_note_any_pool(nota_id: str) -> Optional[ClinicalNoteInput]:
                 tipo_identificador="7",
                 sexo_biologico_codigo=row["sexo_biologico_codigo"],
                 medico_id="MED-DEF",
+                texto=row["texto"],
+            )
+    for row in load_chilegen_ood_cases():
+        if row["nota_id"] == nota_id:
+            return ClinicalNoteInput(
+                nota_id=row["nota_id"],
+                paciente_id=row["paciente_id"],
+                tipo_identificador=row.get("tipo_identificador", "1"),
+                sexo_biologico_codigo=row["sexo_biologico_codigo"],
+                medico_id=row.get("medico_id", "MED-CG"),
                 texto=row["texto"],
             )
     return None

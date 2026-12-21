@@ -115,11 +115,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 20.056,
+    "latencia_ms": 23.946,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 303,
+        "end_char": 335
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 337,
+        "end_char": 362
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 364,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -238,11 +267,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.664,
+    "latencia_ms": 6.098,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 307,
+        "end_char": 339
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 341,
+        "end_char": 366
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 368,
+        "end_char": 390
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -361,11 +419,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.779,
+    "latencia_ms": 4.728,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 336
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 338,
+        "end_char": 363
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 365,
+        "end_char": 387
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -483,11 +570,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.621,
+    "latencia_ms": 4.953,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 307,
+        "end_char": 339
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 341,
+        "end_char": 366
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 368,
+        "end_char": 390
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -605,11 +721,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 5.962,
+    "latencia_ms": 12.698,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 306,
+        "end_char": 337
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 339,
+        "end_char": 367
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 369,
+        "end_char": 388
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -728,11 +873,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.66,
+    "latencia_ms": 3.896,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 307,
+        "end_char": 338
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 340,
+        "end_char": 368
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 370,
+        "end_char": 389
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -851,11 +1025,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.539,
+    "latencia_ms": 4.838,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 309,
+        "end_char": 340
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 342,
+        "end_char": 370
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 372,
+        "end_char": 391
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -973,11 +1176,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.533,
+    "latencia_ms": 5.005,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 303,
+        "end_char": 335
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 337,
+        "end_char": 362
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 364,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1101,11 +1333,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.943,
+    "latencia_ms": 5.533,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 307,
+        "end_char": 339
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 341,
+        "end_char": 366
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 368,
+        "end_char": 390
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1224,11 +1485,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.773,
+    "latencia_ms": 4.126,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 303,
+        "end_char": 335
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 337,
+        "end_char": 362
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 364,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1347,11 +1637,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.758,
+    "latencia_ms": 4.568,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 305,
+        "end_char": 337
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 339,
+        "end_char": 364
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 366,
+        "end_char": 388
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1469,11 +1788,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.642,
+    "latencia_ms": 4.987,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 306,
+        "end_char": 338
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 340,
+        "end_char": 365
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 367,
+        "end_char": 389
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1594,7 +1942,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 7.329,
+    "latencia_ms": 7.949,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1608,6 +1956,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Otro estudio en últimos 6 meses para PAC-313."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 307,
+        "end_char": 339
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 341,
+        "end_char": 366
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 368,
+        "end_char": 390
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -1727,11 +2104,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.45,
+    "latencia_ms": 4.994,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 284,
+        "end_char": 316
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 318,
+        "end_char": 343
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 345,
+        "end_char": 367
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -1851,7 +2257,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 6.159,
+    "latencia_ms": 6.647,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -1865,6 +2271,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Otro estudio en últimos 6 meses para PAC-315."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 335
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 337,
+        "end_char": 365
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 367,
+        "end_char": 386
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -1991,11 +2426,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 5.491,
+    "latencia_ms": 6.791,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 306,
+        "end_char": 337
+      },
+      {
+        "nombre": "Insulina Glargina",
+        "dosis_esquema": "20 UI cada noche",
+        "categoria": "insulina",
+        "es_insulina": true,
+        "cita": "insulina glargina 20 UI cada noche",
+        "start_char": 339,
+        "end_char": 373
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 375,
+        "end_char": 397
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2116,7 +2580,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.739,
+    "latencia_ms": 5.063,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2130,6 +2594,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Embarazo (exclusión) para PAC-317."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 308,
+        "end_char": 340
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 342,
+        "end_char": 367
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 369,
+        "end_char": 391
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -2249,11 +2742,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.596,
+    "latencia_ms": 5.457,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 303,
+        "end_char": 334
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 336,
+        "end_char": 364
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 366,
+        "end_char": 385
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2379,7 +2901,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 5.443,
+    "latencia_ms": 5.873,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -2395,6 +2917,7 @@
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Uso de insulina (exclusión) para PAC-319."
       }
     ],
+    "medicamentos_detectados": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2513,11 +3036,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.828,
+    "latencia_ms": 4.203,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 308,
+        "end_char": 340
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 342,
+        "end_char": 367
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 369,
+        "end_char": 391
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2636,11 +3188,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.039,
+    "latencia_ms": 3.397,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 303,
+        "end_char": 335
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 337,
+        "end_char": 362
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 364,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2759,11 +3340,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.695,
+    "latencia_ms": 4.326,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 305,
+        "end_char": 337
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 339,
+        "end_char": 364
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 366,
+        "end_char": 388
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -2883,11 +3493,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.527,
+    "latencia_ms": 5.28,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 309,
+        "end_char": 341
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 343,
+        "end_char": 368
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 370,
+        "end_char": 392
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3007,7 +3646,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.01,
+    "latencia_ms": 3.309,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3021,6 +3660,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de DM2 diagnosticada >= 1 año para PAC-324."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 290,
+        "end_char": 322
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 324,
+        "end_char": 349
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 351,
+        "end_char": 373
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -3142,7 +3810,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.585,
+    "latencia_ms": 4.837,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -3156,6 +3824,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de HbA1c 7,5 % – 10,0 % para PAC-325."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 321,
+        "end_char": 353
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 355,
+        "end_char": 380
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 382,
+        "end_char": 404
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -3275,11 +3972,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 5.108,
+    "latencia_ms": 5.069,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 311,
+        "end_char": 343
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 345,
+        "end_char": 370
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 372,
+        "end_char": 394
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3397,11 +4123,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.846,
+    "latencia_ms": 4.939,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 308,
+        "end_char": 340
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 342,
+        "end_char": 367
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 369,
+        "end_char": 391
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3520,11 +4275,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 2.836,
+    "latencia_ms": 2.7,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 308,
+        "end_char": 339
+      },
+      {
+        "nombre": "Insulina Glargina",
+        "dosis_esquema": "20 UI cada noche",
+        "categoria": "insulina",
+        "es_insulina": true,
+        "cita": "insulina glargina 20 UI cada noche",
+        "start_char": 341,
+        "end_char": 375
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 377,
+        "end_char": 399
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3644,11 +4428,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.543,
+    "latencia_ms": 3.573,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 309,
+        "end_char": 340
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 342,
+        "end_char": 370
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 372,
+        "end_char": 391
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3772,11 +4585,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 5.285,
+    "latencia_ms": 5.643,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 306,
+        "end_char": 338
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 340,
+        "end_char": 365
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 367,
+        "end_char": 389
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -3895,11 +4737,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.258,
+    "latencia_ms": 5.106,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 309,
+        "end_char": 341
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 343,
+        "end_char": 368
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 370,
+        "end_char": 392
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4019,11 +4890,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.435,
+    "latencia_ms": 3.865,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 303,
+        "end_char": 335
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 337,
+        "end_char": 362
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 364,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4141,11 +5041,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.671,
+    "latencia_ms": 5.068,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 283,
+        "end_char": 314
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 316,
+        "end_char": 344
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 346,
+        "end_char": 365
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4263,11 +5192,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.735,
+    "latencia_ms": 5.117,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 303,
+        "end_char": 334
+      },
+      {
+        "nombre": "Insulina NPH",
+        "dosis_esquema": "18 UI en la mañana",
+        "categoria": "insulina",
+        "es_insulina": true,
+        "cita": "insulina NPH 18 UI en la mañana",
+        "start_char": 336,
+        "end_char": 367
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 369,
+        "end_char": 391
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4392,11 +5350,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.894,
+    "latencia_ms": 3.681,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 308,
+        "end_char": 339
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 341,
+        "end_char": 369
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 371,
+        "end_char": 390
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4516,7 +5503,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 2.878,
+    "latencia_ms": 2.627,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4530,6 +5517,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Insuficiencia renal grave (VFG < 30) para PAC-336."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 247,
+        "end_char": 278
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 280,
+        "end_char": 308
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 310,
+        "end_char": 329
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -4650,11 +5666,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 2.475,
+    "latencia_ms": 2.658,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 307,
+        "end_char": 338
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 340,
+        "end_char": 368
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 370,
+        "end_char": 389
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4774,11 +5819,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 2.42,
+    "latencia_ms": 2.602,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 303,
+        "end_char": 335
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 337,
+        "end_char": 362
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 364,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -4899,7 +5973,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.593,
+    "latencia_ms": 3.795,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -4913,6 +5987,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de HbA1c 7,5 % – 10,0 % para PAC-339."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 321,
+        "end_char": 352
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 354,
+        "end_char": 382
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 384,
+        "end_char": 403
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -5035,7 +6138,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.763,
+    "latencia_ms": 6.721,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5051,6 +6154,7 @@
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Uso de insulina (exclusión) para PAC-340."
       }
     ],
+    "medicamentos_detectados": [],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5175,11 +6279,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.069,
+    "latencia_ms": 5.182,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 335
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 337,
+        "end_char": 365
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 367,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5297,11 +6430,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 5.604,
+    "latencia_ms": 5.809,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 305,
+        "end_char": 336
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 338,
+        "end_char": 366
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 368,
+        "end_char": 387
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5422,7 +6584,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.041,
+    "latencia_ms": 9.939,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5436,6 +6598,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Embarazo (exclusión) para PAC-343."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 336
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 338,
+        "end_char": 363
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 365,
+        "end_char": 387
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -5555,11 +6746,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.058,
+    "latencia_ms": 4.247,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 335
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 337,
+        "end_char": 365
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 367,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5679,7 +6899,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 2.618,
+    "latencia_ms": 2.634,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -5693,6 +6913,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Insuficiencia renal grave (VFG < 30) para PAC-345."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 243,
+        "end_char": 275
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 277,
+        "end_char": 302
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 304,
+        "end_char": 326
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -5818,11 +7067,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.259,
+    "latencia_ms": 4.558,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 335
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 337,
+        "end_char": 365
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 367,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -5946,11 +7224,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.399,
+    "latencia_ms": 4.68,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 306,
+        "end_char": 338
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 340,
+        "end_char": 365
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 367,
+        "end_char": 389
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6068,11 +7375,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.968,
+    "latencia_ms": 4.193,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 305,
+        "end_char": 337
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 339,
+        "end_char": 364
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 366,
+        "end_char": 388
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6192,11 +7528,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.284,
+    "latencia_ms": 3.46,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 303,
+        "end_char": 335
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 337,
+        "end_char": 362
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 364,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6320,11 +7685,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.423,
+    "latencia_ms": 3.741,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 310,
+        "end_char": 342
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 344,
+        "end_char": 369
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 371,
+        "end_char": 393
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6443,11 +7837,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 2.493,
+    "latencia_ms": 2.704,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 305,
+        "end_char": 336
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 338,
+        "end_char": 366
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 368,
+        "end_char": 387
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6566,11 +7989,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 2.465,
+    "latencia_ms": 2.724,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 308,
+        "end_char": 340
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 342,
+        "end_char": 367
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 369,
+        "end_char": 391
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6688,11 +8140,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.146,
+    "latencia_ms": 4.115,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 335
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 337,
+        "end_char": 365
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 367,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6810,11 +8291,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.927,
+    "latencia_ms": 5.031,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 335
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 337,
+        "end_char": 365
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 367,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -6938,11 +8448,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.508,
+    "latencia_ms": 3.703,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 335
+      },
+      {
+        "nombre": "Insulina Glargina",
+        "dosis_esquema": "20 UI cada noche",
+        "categoria": "insulina",
+        "es_insulina": true,
+        "cita": "insulina glargina 20 UI cada noche",
+        "start_char": 337,
+        "end_char": 371
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 373,
+        "end_char": 395
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -7061,11 +8600,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.481,
+    "latencia_ms": 4.133,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 307,
+        "end_char": 339
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 341,
+        "end_char": 366
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 368,
+        "end_char": 390
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -7184,11 +8752,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 4.037,
+    "latencia_ms": 5.798,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "850 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 850 mg cada 12 horas",
+        "start_char": 304,
+        "end_char": 335
+      },
+      {
+        "nombre": "Empagliflozina",
+        "dosis_esquema": "10 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "empagliflozina 10 mg diarios",
+        "start_char": 337,
+        "end_char": 365
+      },
+      {
+        "nombre": "Atorvastatina",
+        "dosis_esquema": "20 mg",
+        "categoria": "hipolipemiante",
+        "es_insulina": false,
+        "cita": "atorvastatina 20 mg",
+        "start_char": 367,
+        "end_char": 386
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -7308,7 +8905,7 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.841,
+    "latencia_ms": 4.113,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
@@ -7322,6 +8919,35 @@
         "accion_boton": "Generar solicitud de dato faltante",
         "texto_corregido_simulacion": null,
         "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de DM2 diagnosticada >= 1 año para PAC-358."
+      }
+    ],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 292,
+        "end_char": 324
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 326,
+        "end_char": 351
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 353,
+        "end_char": 375
       }
     ],
     "baseline_resultado": "no_candidato"
@@ -7441,11 +9067,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 2.474,
+    "latencia_ms": 2.457,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 308,
+        "end_char": 340
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 342,
+        "end_char": 367
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 369,
+        "end_char": 391
+      }
+    ],
     "baseline_resultado": "no_candidato"
   },
   {
@@ -7563,11 +9218,40 @@
       "estado_revision": "pendiente"
     },
     "motor_usado": "neuro_simbolico_local_v2",
-    "latencia_ms": 3.478,
+    "latencia_ms": 3.282,
     "costo_usd": 0.0,
     "advertencias": [],
     "tiene_alerta_fallo": false,
     "hallazgos_diagnosticos": [],
+    "medicamentos_detectados": [
+      {
+        "nombre": "Metformina",
+        "dosis_esquema": "1000 mg cada 12 horas",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "metformina 1000 mg cada 12 horas",
+        "start_char": 306,
+        "end_char": 338
+      },
+      {
+        "nombre": "Linagliptina",
+        "dosis_esquema": "5 mg diarios",
+        "categoria": "antidiabetico_no_insulinico",
+        "es_insulina": false,
+        "cita": "linagliptina 5 mg diarios",
+        "start_char": 340,
+        "end_char": 365
+      },
+      {
+        "nombre": "Losartán",
+        "dosis_esquema": "50 mg diarios",
+        "categoria": "cardiovascular_antihipertensivo",
+        "es_insulina": false,
+        "cita": "losartán 50 mg diarios",
+        "start_char": 367,
+        "end_char": 389
+      }
+    ],
     "baseline_resultado": "no_candidato"
   }
 ]

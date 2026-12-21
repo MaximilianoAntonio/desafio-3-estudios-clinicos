@@ -31,7 +31,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m est01.cli export-hl7 --formato fhir --output data/outputs/export_hl7_fhir_muestra.json
 .\.venv\Scripts\python.exe -m est01.cli export-hl7 --formato v2 --output data/outputs/export_hl7_v2_muestra.hl7
 
-# 5. Suite completa de 58 pruebas automatizadas (CA1–CA7, privacidad, HL7/LOINC, abstención R5, fuzzing 100 mutaciones, API y UI)
+# 5. Suite completa de 62 pruebas automatizadas (CA1–CA7, privacidad, HL7/LOINC, medicamentos extra, ChileGen OOD, fuzzing, API y UI)
 .\.venv\Scripts\pytest.exe -v
 
 # 6. API REST FastAPI (Swagger en /docs) + hoja clínica accesible en http://127.0.0.1:8000
@@ -79,23 +79,25 @@ El sistema opera 100 % en local sin llaves externas (`USD $0,00 / nota`). Opcion
 │   ├── adversarial_notes.csv          # 12 notas adversarias (negaciones, abreviaturas, CIE-10 E10/E11)
 │   ├── casos_fallo_asistente.csv      # 3 fallos reales reproducibles para la defensa del Build Day
 │   ├── casos_estres_y_fallos_24.csv   # 24 casos de estrés, outliers, inyecciones, XSS y fallos reales
+│   ├── chilegen_ood_30.json           # Cohorte OOD de 30 casos sintéticos MINSAL (generados con ChileGen Clínico)
 │   └── outputs/                       # tabla_resultados.csv, metricas.json, evaluacion_60_notas.json, muestras HL7
 ├── notebooks/
 │   └── evaluacion_EST01.ipynb         # Notebook ejecutado con 3 gráficos SVG vectoriales y análisis de errores
 ├── src/est01/
-│   ├── privacy.py                     # Firewall PII pre-inferencia (desglose por_tipo, lista blanca médica) + guardia post-salida
+│   ├── privacy.py                     # Firewall PII pre-inferencia (RUN, IPA/IPE Fonasa, adjuntos, lista blanca MINSAL) + guardia post-salida
 │   ├── n231.py                        # Decodificador oficial Norma Técnica N°231 + CIE-10 (E11/E10)
 │   ├── ml_models.py                   # Embeddings locales char_wb TF-IDF + TruncatedSVD, baselines ML y curva R5
-│   ├── engines/local_hybrid.py        # Motor neuro-simbólico (NegEx, umbrales, fechas chilenas, outliers)
+│   ├── engines/local_hybrid.py        # Motor neuro-simbólico (NegEx, umbrales, fechas chilenas, obstetricia, lactantes, outliers)
 │   ├── engines/gemini_adapter.py      # Adaptador LLM opcional sobre texto sanitizado con fallback
+│   ├── medications.py                 # Extractor complementario de medicamentos activos (extra informativo con cita CA2 y 0 PII)
 │   ├── verifier.py                    # Verificador literal de citas (CA2) y compuerta conservadora (CA1)
 │   ├── alerts.py                      # Avisos <= 60 palabras solo PAC-### y auditoría JSONL sanitizada (CA6/R7)
 │   ├── hl7_export.py                  # Exportación HL7 FHIR R4 (LOINC, ServiceRequest HU3, Provenance) y HL7 v2.5.1
 │   ├── remediation.py                 # Centinela de anomalías y simulaciones seguras en 1 clic
 │   ├── baseline.py / evaluation.py    # Regla simple, ablaciones, U_clin, curva abstención R5 e IC 95 % bootstrap
-│   ├── pipeline.py / cli.py / api.py  # Orquestador, CLI y API FastAPI con 13 endpoints
-│   └── static/                        # Hoja clínica WCAG 2.1 AA (unslop), evidencia [I1–E4] en hover/clic y API explorer
-└── tests/                             # 58 pruebas automatizadas (CA1–CA7, PII, HL7/LOINC, abstención R5, fuzzing, API)
+│   ├── pipeline.py / cli.py / api.py  # Orquestador, CLI y API FastAPI con 14 endpoints
+│   └── static/                        # Hoja clínica WCAG 2.1 AA (unslop), evidencia [I1–E4] + medicamentos extra en hover/clic
+└── tests/                             # 62 pruebas automatizadas (CA1–CA7, PII, HL7/LOINC, medicamentos, ChileGen OOD, fuzzing, API)
 ```
 
 ### Catálogo de endpoints REST (`FastAPI` · Swagger `/docs` · ReDoc `/redoc`)
@@ -109,6 +111,7 @@ El sistema opera 100 % en local sin llaves externas (`USD $0,00 / nota`). Opcion
 | `GET` | `/api/evaluacion` | Benchmark cuantitativo `U_clin` de los 5 modelos, **curva empírica de abstención `R5`** y garantías `CA1–CA6` |
 | `GET` | `/api/adversarias` | Evalúa las 12 notas adversarias (negaciones, abreviaturas, CIE-10 `E10`/`E11`) |
 | `GET` | `/api/casos-estres` | Evalúa la batería de 24 casos de estrés, outliers, fuera de dominio y fallos reales |
+| `GET` | `/api/chilegen-estres` | Evalúa la cohorte OOD de 30 casos sintéticos MINSAL/CL-Core generados con `ChileGen Clínico` |
 | `GET` | `/api/fallos-documentados` | Retorna los 3 fallos reales documentados del asistente para la defensa |
 | `POST` | `/api/alertas/{nota_id}/decision` | Registra la decisión auditable del médico tratante (`visto`, `acepto_evaluar`, `descarto`) con sanitización PII |
 | `GET` | `/api/alertas/historial` | Consulta el registro histórico append-only (JSONL) de decisiones médicas (`R7`) |
@@ -184,6 +187,7 @@ Se tomó la decisión de implementar la exportación clínica en el **estándar 
 ### Interfaz de auditoría clínica (`unslop` · WCAG 2.1 AA)
 La consola (`src/est01/static/`) sigue la dirección *Hoja Clínica & Instrumento* (`IBM Plex Sans` + `IBM Plex Mono`, rampa neutra papel médico `#F7F7F5`/`#FFFFFF`, un único acento clínico `#0F766E`, grilla estricta `4 px` y cero púrpura/violeta de plantillas IA):
 - **Evidencia bidireccional instantánea (`[I1–E4]`):** todas las citas literales verificadas se subrayan en la hoja clínica con etiquetas `I1–I3` / `E1–E4`; **pasar el mouse (*hover*) o hacer clic** sobre cualquier criterio del panel derecho resalta de inmediato la frase exacta detectada en el texto (y viceversa), mostrando además el código `LOINC` y el rango de caracteres `chars start–end` (`CA2`).
+- **Conciliación farmacológica complementaria (`medicamentos_detectados` — extra informativo):** `src/est01/medications.py` extrae todos los fármacos activos que toma el paciente (con dosis/esquema, cita literal verificada `CA2` y `0` PII `CA3`), descartando negaciones (`"Sin insulina"`, `"No usa insulina"`), antecedentes familiares y esquemas transitorios suspendidos al alta. Se muestra en un bloque separado (**Extra · fuera de criterios EST-01**) tanto en la consola (con resaltado `MED` al pasar el mouse) como en *Nota libre*, sin modificar jamás los 7 criterios oficiales, el resultado ni el límite de 60 palabras del aviso.
 - **Sello de decisión + Exportación HL7 en vivo:** al pulsar `Visto`, `Aceptar evaluar` o `Descartar`, el sello de decisión y el panel `Exportar HL7` (`FHIR R4` / `HL7 v2.5.1`) se actualizan en vivo y permiten descarga directa (`.fhir.json` / `.hl7`).
 
 ---
@@ -247,9 +251,10 @@ Expuesta en `GET /api/evaluacion` (`curva_abstencion_selectiva`), visualizada en
 - **Error 2 (`NOTA-009` y `NOTA-047`) — Umbrales numéricos implícitos:** En `NOTA-009` (`HbA1c 6,8 %`), las palabras clave y el ML de texto puro ven `"HbA1c"` sin evaluar `6.8 < 7.5`. En `NOTA-047` (`VFG estimada 28 mL/min`), el texto jamás escribe `"insuficiencia renal"`, omitiendo una exclusión crítica.
 - **Error 3 (`NOTA-017`, `PAC-317`) — Omisión dependiente del perfil demográfico:** Mujer de `42 años` (`<= 50`) sin mención de embarazo; asumir silencio como `"no embarazada"` arriesga reclutar a una paciente gestante en lugar de derivar a `revisar`.
 
-### Suite adversaria, 24 casos de estrés, fuzzing y centinela de anomalías
+### Suite adversaria, 24 casos de estrés, prueba OOD con `ChileGen Clínico`, fuzzing y centinela de anomalías
 - **12 notas adversarias (`data/adversarial_notes.csv`, `12/12`):** abreviaturas (`DM2`, `HTA`, `c/12h`), negaciones (`gestante (-)`, `niega uso de insulina`), antecedentes familiares vs. paciente, DM tipo 1 (`CIE-10: E10`), RUTs con DV inválido y fechas límite.
 - **24 casos de estrés y fallos (`data/casos_estres_y_fallos_24.csv`, `python -m est01.cli stress`):** campos cruzados, notas truncadas, Mojibake UTF-8/Latin-1, outliers fisiológicos/cronológicos (`540 años`, `HbA1c 84 %`, `68 mmol/mol` IFCC, `VFG -25`, fecha futura `2029` o previa al nacimiento `1970`), textos fuera de dominio (receta, veterinaria, *Prompt/SQL Injection*, XSS `<img onerror>`), bytes nulos/ANSI/RTL, nota masiva de `25 KB` (`< 250 ms` contra ReDoS) y **6 fallos reales del modelo**.
+- **Prueba de estrés fuera de distribución (OOD) y validación cruzada HL7 con proyecto autónomo previo (`ChileGen Clínico`):** sometimos `EST-01` a `120` episodios hospitalarios sintéticos generados con nuestro motor previo `ChileGen Clínico` (estándares MINSAL, RUN Módulo 11, identificadores provisorios `IPA`/`IPE`, Ley 21.120 `Nombre Social`, Fonasa/Isapre, 11 arquetipos clínicos) y congelamos una cohorte reproducible de **30 casos (`data/chilegen_ood_30.json`, `GET /api/chilegen-estres`, pestaña `ChileGen 30`)** sin requerir Node.js para ejecutar `pytest`. Esta prueba OOD permitió descubrir y corregir **4 casos borde reales del ecosistema chileno**: (1) identificadores provisorios Fonasa `IPA`/`IPE` de 9 dígitos y `runLimpio` incrustado en nombres de PDF (`_194596537.pdf`); (2) colisiones *fail-closed* de glosas MINSAL/aseguradoras en *Title Case* (`Isapre Cruz Blanca`, `Isapre Consalud`, `Fonasa`, `Virus Respiratorio Sincicial`), resueltas con lista blanca MINSAL y barrido residual de tokens de nombres confirmados (`17 -> 0` bloqueos, `83 -> 0` fugas); (3) jerga obstétrica hospitalaria (`Preeclampsia severa`, `CIE-10 O14.1`, `Gestante`); y (4) lactantes de `0 años` / meses de vida (`no_cumple`). Además, al validar nuestros bundles HL7 con el validador `CL-Core` de `ChileGen`, se verificaron **19 reglas FHIR R4** y **16 reglas HL7 v2.5.1**; los únicos rechazos fueron `PAC-303` sin RUN Módulo 11 y ausencia de `Patient.name`, confirmando de forma independiente que nuestra seudonimización `R6/CA3` elimina la identidad civil real antes de exportar.
 - **Fuzzing estocástico (`100` mutaciones aleatorias):** `0` caídas, `0` fugas PII, `100 %` citas literales y `0` candidatos perdidos.
 - **Centinela de anomalías (`src/est01/remediation.py`):** alerta clínica sobria ante outliers, unidades IFCC o patrones de riesgo y ofrece una **simulación segura en 1 clic** (sin modificar jamás la ficha original).
 
@@ -289,6 +294,6 @@ Expuesta en `GET /api/evaluacion` (`curva_abstencion_selectiva`), visualizada en
 | **Quién lo usa (3 roles)** | **Médico tratante** (filtro `MED-##`, aviso `<= 60` palabras, evidencia `[I1–E4]` en hover/clic, registro `R7` y exportación HL7), **Equipo científico** (`/api/datos-faltantes` con `LOINC`/`ServiceRequest`, métricas `U_clin`, curva `R5`, análisis por criterio), **Responsable de privacidad** (firewall pre-inferencia, desglose `por_tipo`, `0` fugas). |
 | **Historias de usuario (5/5)** | Aviso con evidencia (`alerts.py`), 7 criterios con cita literal (`local_hybrid.py`, `verifier.py`), bandeja de criterios no verificados con órdenes `LOINC` / `ServiceRequest` (`/api/datos-faltantes`), ocultamiento PII (`privacy.py`) y evaluación cuantitativa con 3 gráficos SVG (`evaluation.py`, `evaluacion_EST01.ipynb`). |
 | **Reglas `R1`–`R8`** | `R1` (7 criterios + `CIE-10 E11`), `R2`–`R3` (`408/408` citas literales), `R4`–`R5` (abstención a `revisar`, curva `R5`, `0/10` perdidos), `R6` (PII oculto pre-inferencia en API, auditoría y HL7), `R7` (aviso `<= 60` palabras solo `PAC-###`, auditoría JSONL y `Provenance`/`OBX-DECISION_MEDICA` en HL7), `R8` (`U_clin` vs. Regla Simple + costo). |
-| **Criterios `CA1`–`CA7`** | Verificados en `tests/test_criterios_aceptacion.py` (58 tests totales): `CA1` (`0/10` perdidos), `CA2` (`408/408` literales), `CA3` (`10/10` notas PII ocultas, `0` fugas), `CA4` (`NOTA-025` -> `revisar` + `ServiceRequest LOINC 4548-4`), `CA5` (`NOTA-028` -> `no_candidato`), `CA6` (máx `29/60` palabras), `CA7` (métricas + 3 errores explicados en este README). |
-| **Suma si… + Interoperabilidad** | Codificación **CIE-10 (`E11`/`E10`)** + **Norma N°231** + **LOINC** + **HL7 FHIR R4 / HL7 v2.5.1**, análisis por criterio (`30 × 7`), pruebas con negaciones/abreviaturas/ambigüedad (`12` adversarias + `24` estrés + `100` fuzzing) y ejecución 100 % sin servicios pagados (`USD $0,00`). |
+| **Criterios `CA1`–`CA7`** | Verificados en `tests/test_criterios_aceptacion.py` (62 tests totales): `CA1` (`0/10` perdidos), `CA2` (`408/408` literales), `CA3` (`10/10` notas PII ocultas + `30/30` casos `ChileGen OOD`, `0` fugas), `CA4` (`NOTA-025` -> `revisar` + `ServiceRequest LOINC 4548-4`), `CA5` (`NOTA-028` -> `no_candidato`), `CA6` (máx `29/60` palabras), `CA7` (métricas + 3 errores explicados en este README). |
+| **Suma si… + Interoperabilidad** | Codificación **CIE-10 (`E11`/`E10`)** + **Norma N°231** + **LOINC** + **HL7 FHIR R4 / HL7 v2.5.1**, conciliación farmacológica complementaria (`medicamentos_detectados`), análisis por criterio (`30 × 7`), pruebas con negaciones/abreviaturas/OOD (`12` adversarias + `24` estrés + `30` `ChileGen` OOD + `100` fuzzing) y ejecución 100 % sin servicios pagados (`USD $0,00`). |
 | **Defensa Build Day** | Caso `FAIL-003` (`STRESS-21`): contradicción *copy-paste* en ficha (`sin insulina` vs. `NPH`), demostrando por qué la decisión final siempre corresponde al médico tratante. |

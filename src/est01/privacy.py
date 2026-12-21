@@ -91,6 +91,64 @@ _CLINICAL_CAPITALIZED_WHITELIST: Set[str] = {
     "amlodipino", "hidroclorotiazida", "furosemida", "aspirina",
     "rosuvastatina", "levotiroxina", "pastor", "alemán", "aleman", "canino",
     "felino",
+    # Terminología hospitalaria, previsional y farmacológica MINSAL / Red Asistencial Chile
+    "fonasa", "isapre", "consalud", "colmena", "banmedica", "banmédica",
+    "vidatres", "masvida", "prais", "ges", "auge", "cudyr", "iaas", "samr",
+    "vrs", "kpc", "ndm", "minsal", "samu", "ugcc", "ssvq", "uci", "uti",
+    "upc", "ueh", "uco", "vmi", "cnaf", "bic", "virus", "respiratorio",
+    "sincicial", "shock", "séptico", "septico", "foco", "pulmonar", "falla",
+    "multiorgánica", "multiorganica", "infarto", "miocardio", "transmural",
+    "pared", "anterior", "apendicitis", "peritonitis", "localizada",
+    "bronquiolitis", "apremio", "lactante", "preeclampsia", "eclampsia",
+    "severa", "crisis", "hipertensiva", "proteinuria", "gestante",
+    "pielonefritis", "bilateral", "fractura", "expuesta", "tutor", "externo",
+    "neumonía", "neumonia", "comunidad", "neoplasia", "gástrica", "gastrica",
+    "avanzada", "paliativos", "confort", "cerebral", "isquémico", "isquemico",
+    "cuidados", "medios", "intensivos", "intermedio", "unidad", "laboratorio",
+    "hemodinamia", "maternidad", "obstetricia", "gineco", "pediatría",
+    "pediatria", "neonatología", "neonatologia", "cardiología", "cardiologia",
+    "neurología", "neurologia", "urología", "urologia", "geriatría",
+    "geriatria", "traumatología", "traumatologia", "cirugía", "cirugia",
+    "pabellón", "pabellon", "aislamiento", "precaución", "precaucion",
+    "solicitud", "traslado", "rescate", "cama", "camas", "gestora", "gestor",
+    "coordinadora", "coordinador", "regulador", "residente", "internista",
+    "urgenciólogo", "urgenciologo", "matrona", "enfermera", "enfermero",
+    "referente", "avenida", "calle", "pasaje", "depto", "norte", "sur",
+    "oriente", "poniente", "central", "provincial", "biprovincial",
+    "regional", "metropolitano", "metropolitana", "emergencia", "adulto",
+    "general", "suero", "ringer", "lactato", "solución", "solucion",
+    "glucosalina", "isotónica", "isotonica", "cánula", "canula", "nasal",
+    "flujo", "ácido", "acido", "acetilsalicílico", "acetilsalicilico",
+    "heparina", "fraccionada", "enoxaparina", "sódica", "sodica",
+    "profiláctica", "profilactica", "noradrenalina", "fentanilo", "midazolam",
+    "ceftriaxona", "vancomicina", "meropenem", "metronidazol", "cefazolina",
+    "clopidogrel", "salbutamol", "ipratropio", "bromuro", "paracetamol",
+    "ketoprofeno", "ketorolaco", "trometamol", "tramadol", "clorhidrato",
+    "morfina", "metoclopramida", "haloperidol", "sulfato", "magnesio",
+    "labetalol", "betametasona", "apósito", "aposito", "hidrocoloide",
+    "adjuntos", "fármacos", "farmacos", "activos", "previsión", "prevision",
+    "principal", "diagnóstico", "diagnostico", "edad", "sexo", "ingresada",
+    "ingresado", "solicitada", "solicitado", "antibiograma", "cultivo",
+    "bacteriológico", "bacteriologico", "cinética", "cinetica", "gases",
+    "arteriales", "informe", "hemodinámico", "hemodinamico", "intubación",
+    "intubacion", "certificado", "ley", "riesgo", "vital", "electrocardiograma",
+    "radiografía", "radiografia", "tórax", "torax", "ecografía", "ecografia",
+    "epicrisis", "protocolo", "scanner", "cerebro", "trombolisis",
+}
+
+# Frases institucionales, aseguradoras, hospitales y comunas de Chile que NO son nombres de personas.
+_NON_PERSON_PHRASES: Set[str] = {
+    "cruz blanca", "vida tres", "nueva masvida", "san martín", "san martin",
+    "san borja", "san camilo", "san agustín", "san agustin", "santo tomás",
+    "santo tomas", "marga marga", "los andes", "la florida", "la calera",
+    "la ligua", "puente alto", "villa alemana", "viña del mar", "vina del mar",
+    "san felipe", "los carrera", "blanco encalada", "troncal sur",
+    "gustavo fricke", "sótero del río", "sotero del rio", "eloísa díaz",
+    "eloisa diaz", "el carmen", "del salvador", "borja arriarán",
+    "borja arriaran", "martín de quillota", "martin de quillota",
+    "juan de dios", "valparaíso", "valparaiso", "santiago", "providencia",
+    "maipú", "maipu", "quilpué", "quilpue", "limache", "olmué", "olmue",
+    "quintero", "quillota",
 }
 
 _RE_CONTACT_BLOCK = re.compile(
@@ -104,16 +162,23 @@ _RE_PHONE = re.compile(
     r"|(?:\b9[\s\-–]*\d{4}[\s\-–]*\d{4}\b)",
     re.IGNORECASE,
 )
-# Detecta RUT/RUN chilenos con o sin puntos, independientemente de validez de Módulo 11.
+# Detecta RUT/RUN chilenos (con o sin puntos, DV válido o inválido), identificadores
+# provisorios Fonasa/MINSAL IPA/IPE (9 dígitos, Circular A15 N°4) y RUN limpio en adjuntos.
 _RE_RUT = re.compile(
-    r"(?:\b(?:RUT|RUN)\s*:?\s*\d{1,2}\.?\d{3}\.?\d{3}[-–−][\dkK]\b)"
+    r"(?:\b(?:IPA|IPE)\s*[-–−:]?\s*\d{1,3}(?:\.\d{3}){2}[-–−][\dkK]\b)"
+    r"|(?:\b(?:IPA|IPE)\s*[-–−:]?\s*\d{7,9}[-–−]?[\dkK]\b)"
+    r"|(?:\b(?:RUT|RUN)\s*:?\s*\d{1,2}\.?\d{3}\.?\d{3}[-–−][\dkK]\b)"
+    r"|(?:\b(?:RUT|RUN)\s*:?\s*\d{7,9}[\dkK]\b)"
     r"|(?:\b\d{1,2}\.\d{3}\.\d{3}[-–−][\dkK]\b)"
-    r"|(?:\b\d{7,8}[-–−][\dkK]\b)",
+    r"|(?:\b\d{7,8}[-–−][\dkK]\b)"
+    r"|(?<=[_-])\d{7,9}[\dkK](?=\.(?:pdf|jpe?g|png|dcm|docx?|xlsx?|csv|txt|zip|hl7|xml|json)\b)",
     re.IGNORECASE,
 )
 _RE_CONTEXT_NAME = re.compile(
-    r"(?:Datos\s+de\s+contacto|Nombre(?:\s+completo)?|Acompañante|Contacto|Sr\.?|Sra\.?|Srta\.?|Don|Doña)\s*:?\s*"
-    r"([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+(?:de(?:\s+la)?|del\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){1,3})"
+    r"(?:Datos\s+de\s+contacto|Nombre(?:\s+completo|\s+social)?|Acompañante|Contacto|"
+    r"Ingresad[oa]\s+por|Solicitad[oa]\s+por|Sr\.?|Sra\.?|Srta\.?|Don|Doña|"
+    r"Dr\.?|Dra\.?|Enf\.?|Matr\.?|Klgo\.?)\s*:?\s*"
+    r"([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+(?:de(?:\s+la)?|del\s+)?[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+){1,3}(?:\s+[A-ZÁÉÍÓÚÑ]\.)?)"
 )
 _RE_PATIENT_NAME = re.compile(
     r"\bPaciente\s+(?!(?:hombre|mujer|masculino|femenin[oa]|de\s+\d+|refiere|con|sin|en|que|presenta)\b)"
@@ -125,7 +190,17 @@ _RE_STANDALONE_NAME = re.compile(
 
 
 def _is_probable_person_name(candidate: str) -> bool:
-    tokens = [t for t in candidate.split() if t.lower() not in {"de", "del", "la", "las", "los"}]
+    norm_cand = re.sub(r"\s+", " ", candidate).strip().lower()
+    if norm_cand in _NON_PERSON_PHRASES:
+        return False
+    for phrase in _NON_PERSON_PHRASES:
+        if " " in phrase and phrase in norm_cand:
+            return False
+    tokens = [
+        t.rstrip(".")
+        for t in candidate.split()
+        if t.lower() not in {"de", "del", "la", "las", "los"} and len(t.rstrip(".")) >= 2
+    ]
     if len(tokens) < 2:
         return False
     return all(t.lower() not in _CLINICAL_CAPITALIZED_WHITELIST for t in tokens)
@@ -176,6 +251,20 @@ def redact_pii(texto: str) -> RedactionResult:
             detected_kinds.add("nombre")
             secret_values.append(name_val)
             _register_name_tokens(name_val, secret_name_tokens)
+
+    # Barrido residual de valores y tokens ya confirmados (ej. misma identidad en otro adjunto o mayúsculas)
+    for val in sorted(set(secret_values), key=len, reverse=True):
+        if len(val) < 6:
+            continue
+        for m in re.finditer(re.escape(val), texto, re.IGNORECASE):
+            if not any(sp.start <= m.start() and m.end() <= sp.end for sp in raw_spans):
+                raw_spans.append(PiiSpan(m.start(), m.end(), "rut" if re.search(r"\d{6,}", val) else "nombre", m.group(0)))
+
+    for tok in sorted(secret_name_tokens, key=len, reverse=True):
+        for m in re.finditer(rf"\b{re.escape(tok)}\b", texto, re.IGNORECASE):
+            if not any(sp.start <= m.start() and m.end() <= sp.end for sp in raw_spans):
+                raw_spans.append(PiiSpan(m.start(), m.end(), "nombre", m.group(0)))
+                detected_kinds.add("nombre")
 
     # 2. Detectar bloque completo "Datos de contacto: ..." para limpieza integral del texto sanitizado
     block_spans: List[PiiSpan] = []

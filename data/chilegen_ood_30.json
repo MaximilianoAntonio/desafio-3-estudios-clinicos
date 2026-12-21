@@ -1,0 +1,624 @@
+{
+  "fuente": "ChileGen Clínico v1.0.0 (MINSAL / HL7 CL-Core · datos 100% sintéticos Ley 21.719)",
+  "total": 30,
+  "casos": [
+    {
+      "nota_id": "CGEN-001",
+      "paciente_id": "PAC-701",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "obstetrico-urgencia",
+      "escenario": "ChileGen Urgencia Obstétrica / Preeclampsia (C2 - Maternidad Fricke) (RUN · Dipreca · 24a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "10.882.255-4",
+        "10882255-4",
+        "108822554",
+        "+56 9 3185 8482",
+        "Francisca Javiera Rojas Marambio",
+        "Rojas",
+        "Marambio",
+        "Enf. Natalia Andrea Carvajal Peña"
+      ],
+      "texto": "Paciente Francisca Javiera Rojas Marambio, RUN 10.882.255-4, teléfono +56 9 3185 8482, domicilio Av. 1 Norte 1275, La Calera. Edad 24 años, sexo femenino, previsión Dipreca. Diagnóstico principal (O14.1): Preeclampsia severa con crisis hipertensiva y proteinuria significativa. PACIENTE DE 24 AÑOS, GESTANTE DE 33 SEMANAS CON EMBARAZO CONTROLADO, CONSULTA POR CEFALEA INTENSA HOLOCRÁNEA, ESCOTOMAS CENTELLEANTES Y EPIGASTRALGIA. REGISTRO TENSIONAL DE INGRESO 175/112 MMHG. SE INICIA PROTOCOLO DE CRISIS HIPERTENSIVA CON LABETALOL EV Y ESQUEMA DE ZUSPAN CON SULFATO DE MAGNESIO ENDOVENOSO. SE SOLICITA TRASLADO URGENTE A MATERNIDAD DE ALTA COMPLEJIDAD CON DISPONIBILIDAD DE UCI NEONATAL POR RIESGO DE INTERRUPCIÓN PREMATURA. Fármacos activos: Sulfato de Magnesio Bolo 4g EV en 20 min, luego 1g/h BIC, Labetalol clorhidrato 20 mg bolo EV lento EV, Betametasona 12 mg SC. Adjuntos: Monitoreo_Cardiotocografico_108822554.pdf, Perfil_Toxemico_Laboratorio_108822554.pdf, Hoja_Seguimiento_Sulfato_Magnesio_108822554.pdf. Solicitud ingresada por Enf. Natalia Andrea Carvajal Peña."
+    },
+    {
+      "nota_id": "CGEN-002",
+      "paciente_id": "PAC-702",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "obstetrico-urgencia",
+      "escenario": "ChileGen Urgencia Obstétrica / Preeclampsia (C2 - Maternidad Fricke) (RUN · Fonasa D · 33a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "11.688.886-6",
+        "11688886-6",
+        "116888866",
+        "+56 9 6176 8981",
+        "Ana María Vásquez Carrasco",
+        "Vásquez",
+        "Carrasco",
+        "Dr. Rodrigo Salgado Valenzuela"
+      ],
+      "texto": "Paciente Ana María Vásquez Carrasco, RUN 11.688.886-6, teléfono +56 9 6176 8981, domicilio Calle Condell 1864, Viña del Mar. Edad 33 años, sexo femenino, previsión Fonasa D. Diagnóstico principal (O14.1): Preeclampsia severa con crisis hipertensiva y proteinuria significativa. PACIENTE DE 33 AÑOS, GESTANTE DE 33 SEMANAS CON EMBARAZO CONTROLADO, CONSULTA POR CEFALEA INTENSA HOLOCRÁNEA, ESCOTOMAS CENTELLEANTES Y EPIGASTRALGIA. REGISTRO TENSIONAL DE INGRESO 175/112 MMHG. SE INICIA PROTOCOLO DE CRISIS HIPERTENSIVA CON LABETALOL EV Y ESQUEMA DE ZUSPAN CON SULFATO DE MAGNESIO ENDOVENOSO. SE SOLICITA TRASLADO URGENTE A MATERNIDAD DE ALTA COMPLEJIDAD CON DISPONIBILIDAD DE UCI NEONATAL POR RIESGO DE INTERRUPCIÓN PREMATURA. Fármacos activos: Sulfato de Magnesio Bolo 4g EV en 20 min, luego 1g/h BIC, Labetalol clorhidrato 20 mg bolo EV lento EV, Betametasona 12 mg SC. Adjuntos: Monitoreo_Cardiotocografico_116888866.pdf, Perfil_Toxemico_Laboratorio_116888866.pdf, Hoja_Seguimiento_Sulfato_Magnesio_116888866.pdf. Solicitud ingresada por Dr. Rodrigo Salgado Valenzuela."
+    },
+    {
+      "nota_id": "CGEN-003",
+      "paciente_id": "PAC-703",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "pediatrico-respiratorio",
+      "escenario": "ChileGen Bronquiolitis Grave por VRS (C2 - Pediatría HPMM / Fricke) (RUN · Isapre Cruz Blanca · 0a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "28.398.684-5",
+        "28398684-5",
+        "283986845",
+        "+56 9 6673 4866",
+        "Jorge Antonio Vilches Morales",
+        "Vilches",
+        "Morales",
+        "Enf. Paulina Abarca Riquelme"
+      ],
+      "texto": "Paciente Jorge Antonio Vilches Morales, RUN 28.398.684-5, teléfono +56 9 6673 4866, domicilio Av. Errázuriz 2478, Depto. 201, La Calera. Edad 0 años, sexo masculino, previsión Isapre Cruz Blanca. Diagnóstico principal (J21.0): Bronquiolitis aguda debida a virus respiratorio sincicial (VRS) con apremio respiratorio. PACIENTE PEDIÁTRICO DE 0 AÑOS CON CUADRO DE 3 DÍAS DE RINORREA Y ALZAS TÉRMICAS QUE EVOLUCIONA CON DIFICULTAD RESPIRATORIA MARCADA, POLIPNEA (FR 56 X MIN), RETRACCIÓN SUBCOSTAL E INTERCOSTAL MODERADA Y ALETEO NASAL. SCORE TAL 8 PUNTOS. PANEL IFI POSITIVO A VIRUS RESPIRATORIO SINCICIAL (VRS). REQUIERE HOSPITALIZACIÓN EN CAMA MEDIA PEDIÁTRICA CON SOPORTE DE CÁNULA NASAL DE ALTO FLUJO (CNAF) Y AISLAMIENTO DE CONTACTO Y GOTITAS. Fármacos activos: Salbutamol en aerosol 2 puff con aerocámara Inhalatoria, Paracetamol jarabe 120mg/5ml 15 mg/kg VO, Cánula Nasal de Alto Flujo (CNAF) 2 L/kg/min (FiO2 40%) Inhalatoria. Adjuntos: Panel_Viral_Respiratorio_IFI_283986845.pdf, Radiografia_Torax_Pediatrica_283986845.pdf, Registro_Enfermeria_Score_Tal_283986845.pdf. Solicitud ingresada por Enf. Paulina Abarca Riquelme."
+    },
+    {
+      "nota_id": "CGEN-004",
+      "paciente_id": "PAC-704",
+      "tipo_identificador": "5",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "pediatrico-respiratorio",
+      "escenario": "ChileGen Bronquiolitis Grave por VRS (C2 - Pediatría HPMM / Fricke) (IPE · Fonasa C · 2a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "IPE-108.321.445-K",
+        "IPE-108321445-K",
+        "IPE108321445K",
+        "+56 9 8898 5394",
+        "Valery Aniluz Rodríguez Cáceres",
+        "Rodríguez",
+        "Cáceres",
+        "Enf. Paulina Abarca Riquelme"
+      ],
+      "texto": "Paciente Valery Aniluz Rodríguez Cáceres, IPE IPE-108.321.445-K, teléfono +56 9 8898 5394, domicilio Av. Marga Marga 2705, Los Andes. Edad 2 años, sexo femenino, previsión Fonasa C. Diagnóstico principal (J21.0): Bronquiolitis aguda debida a virus respiratorio sincicial (VRS) con apremio respiratorio. PACIENTE PEDIÁTRICO DE 2 AÑOS CON CUADRO DE 3 DÍAS DE RINORREA Y ALZAS TÉRMICAS QUE EVOLUCIONA CON DIFICULTAD RESPIRATORIA MARCADA, POLIPNEA (FR 56 X MIN), RETRACCIÓN SUBCOSTAL E INTERCOSTAL MODERADA Y ALETEO NASAL. SCORE TAL 8 PUNTOS. PANEL IFI POSITIVO A VIRUS RESPIRATORIO SINCICIAL (VRS). REQUIERE HOSPITALIZACIÓN EN CAMA MEDIA PEDIÁTRICA CON SOPORTE DE CÁNULA NASAL DE ALTO FLUJO (CNAF) Y AISLAMIENTO DE CONTACTO Y GOTITAS. Fármacos activos: Salbutamol en aerosol 2 puff con aerocámara Inhalatoria, Paracetamol jarabe 120mg/5ml 15 mg/kg VO, Cánula Nasal de Alto Flujo (CNAF) 2 L/kg/min (FiO2 40%) Inhalatoria. Adjuntos: Panel_Viral_Respiratorio_IFI_281267124.pdf, Radiografia_Torax_Pediatrica_281267124.pdf, Registro_Enfermeria_Score_Tal_281267124.pdf. Solicitud ingresada por Enf. Paulina Abarca Riquelme."
+    },
+    {
+      "nota_id": "CGEN-005",
+      "paciente_id": "PAC-705",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "critico-shock",
+      "escenario": "ChileGen Shock Séptico Grave (C1 - Crítico UPC / UCI) (RUN · Fonasa D · 44a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "15.678.717-5",
+        "15678717-5",
+        "156787175",
+        "+56 9 6017 4973",
+        "Constanza Belén Castro Valenzuela",
+        "Castro",
+        "Valenzuela",
+        "Matr. Francisca Andrea Orellana Cruz"
+      ],
+      "texto": "Paciente Constanza Belén Castro Valenzuela, RUN 15.678.717-5, teléfono +56 9 6017 4973, domicilio Calle Condell 222, La Florida. Edad 44 años, sexo femenino, previsión Fonasa D. Diagnóstico principal (A41.9): Shock séptico de foco pulmonar con falla multiorgánica. PACIENTE DE 44 AÑOS, SEXO FEMENINO, CURSANDO SHOCK SÉPTICO EN FASE DE RESUCITACIÓN ACTIVA TRAS RESUCITACIÓN CON CRISTALOIDES Y DROGAS VASOACTIVAS (NORADRENALINA A 0.28 MCG/KG/MIN). CONECTADO A VENTILACIÓN MECÁNICA INVASIVA (VMI), PEEP 10, FIO2 0.55, PAFI 185. CUENTA CON ACCESO VENOSO CENTRAL Y LÍNEA ARTERIAL FUNCIONANTE. SE SOLICITA CAMA UCI EN RED POR REQUERIMIENTO DE MONITORIZACIÓN HEMODINÁMICA INVASIVA Y DESTETE DE DVA. Fármacos activos: Noradrenalina 0.28 mcg/kg/min BIC, Fentanilo 100 mcg/h BIC, Midazolam 5 mg/h BIC, Ceftriaxona + Vancomicina 2g EV c/24h + 1g EV c/12h EV. Adjuntos: Gases_Arteriales_y_Lactato_156787175.pdf, Informe_Hemodinamico_Intubacion_156787175.pdf, Certificado_Ley_19650_Riesgo_Vital_156787175.pdf. Solicitud ingresada por Matr. Francisca Andrea Orellana Cruz."
+    },
+    {
+      "nota_id": "CGEN-006",
+      "paciente_id": "PAC-706",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "critico-shock",
+      "escenario": "ChileGen Shock Séptico Grave (C1 - Crítico UPC / UCI) (RUN · Fonasa D · 61a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "13.056.982-K",
+        "13056982-K",
+        "13056982K",
+        "+56 9 9630 3943",
+        "Hernán Patricio Muñoz Díaz",
+        "Muñoz",
+        "Díaz",
+        "Enf. Natalia Andrea Carvajal Peña"
+      ],
+      "texto": "Paciente Hernán Patricio Muñoz Díaz, RUN 13.056.982-K, teléfono +56 9 9630 3943, domicilio Av. Troncal Sur 1196, Los Andes. Edad 61 años, sexo masculino, previsión Fonasa D. Diagnóstico principal (A41.9): Shock séptico de foco pulmonar con falla multiorgánica. PACIENTE DE 61 AÑOS, SEXO MASCULINO, CURSANDO SHOCK SÉPTICO EN FASE DE RESUCITACIÓN ACTIVA TRAS RESUCITACIÓN CON CRISTALOIDES Y DROGAS VASOACTIVAS (NORADRENALINA A 0.28 MCG/KG/MIN). CONECTADO A VENTILACIÓN MECÁNICA INVASIVA (VMI), PEEP 10, FIO2 0.55, PAFI 185. CUENTA CON ACCESO VENOSO CENTRAL Y LÍNEA ARTERIAL FUNCIONANTE. SE SOLICITA CAMA UCI EN RED POR REQUERIMIENTO DE MONITORIZACIÓN HEMODINÁMICA INVASIVA Y DESTETE DE DVA. Fármacos activos: Noradrenalina 0.28 mcg/kg/min BIC, Fentanilo 100 mcg/h BIC, Midazolam 5 mg/h BIC, Ceftriaxona + Vancomicina 2g EV c/24h + 1g EV c/12h EV. Adjuntos: Gases_Arteriales_y_Lactato_13056982K.pdf, Informe_Hemodinamico_Intubacion_13056982K.pdf, Certificado_Ley_19650_Riesgo_Vital_13056982K.pdf. Solicitud ingresada por Enf. Natalia Andrea Carvajal Peña."
+    },
+    {
+      "nota_id": "CGEN-007",
+      "paciente_id": "PAC-707",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "critico-iam",
+      "escenario": "ChileGen Infarto Agudo Miocardio (C2 - Coronario / Hemodinamia) (RUN · Fonasa B · 46a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "16.147.398-7",
+        "16147398-7",
+        "161473987",
+        "+56 9 7783 1773",
+        "Eduardo Enrique Marambio Pérez",
+        "Marambio",
+        "Pérez",
+        "Dr. Rodrigo Salgado Valenzuela"
+      ],
+      "texto": "Paciente Eduardo Enrique Marambio Pérez, RUN 16.147.398-7, teléfono +56 9 7783 1773, domicilio Av. Perú 1596, Olmué. Edad 46 años, sexo masculino, previsión Fonasa B. Diagnóstico principal (I21.0): Infarto agudo del miocardio transmural de la pared anterior. PACIENTE DE 46 AÑOS, HOMBRE, INGRESA CON CUADRO DE DOLOR TORÁCICO OPRESIVO EVA 9/10 DE 85 MINUTOS DE EVOLUCIÓN CON IRRADIACIÓN A BRAZO IZQUIERDO Y MANDÍBULA. ECG DE INGRESO MUESTRA SUPRADESNIVEL ST DE 4 MM EN DERIVACIONES V1 A V4. SE ADMINISTRA CARGA COMPLETA DE ASPIRINA 300 MG, CLOPIDOGREL 300 MG Y HEPARINA NO FRACCIONADA 5000 UI. SE SOLICITA TRASLADO INMEDIATO PARA ANGIOPLASTIA CORONARIA PERCUTÁNEA (ICP) PRIMARIA DE RESCATE EN RED ASISTENCIAL. Fármacos activos: Aspirina (Ácido Acetilsalicílico) 300 mg masticable VO, Clopidogrel 300 mg VO, Heparina No Fraccionada 5000 UI bolo + BIC EV, Atorvastatina 80 mg VO. Adjuntos: Electrocardiograma_12_Derivaciones_161473987.pdf, Troponinas_Ultrasensibles_161473987.pdf, Ficha_Codigo_Infarto_SSVQ_161473987.pdf. Solicitud ingresada por Dr. Rodrigo Salgado Valenzuela."
+    },
+    {
+      "nota_id": "CGEN-008",
+      "paciente_id": "PAC-708",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "critico-iam",
+      "escenario": "ChileGen Infarto Agudo Miocardio (C2 - Coronario / Hemodinamia) (RUN · Fonasa C · 55a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "14.186.684-2",
+        "14186684-2",
+        "141866842",
+        "+56 9 6041 4158",
+        "Gonzalo Alexis González Ruiz",
+        "González",
+        "Ruiz",
+        "Matr. Francisca Andrea Orellana Cruz"
+      ],
+      "texto": "Paciente Gonzalo Alexis González Ruiz, RUN 14.186.684-2, teléfono +56 9 6041 4158, domicilio Av. 1 Norte 959, La Calera. Edad 55 años, sexo masculino, previsión Fonasa C. Diagnóstico principal (I21.0): Infarto agudo del miocardio transmural de la pared anterior. PACIENTE DE 55 AÑOS, HOMBRE, INGRESA CON CUADRO DE DOLOR TORÁCICO OPRESIVO EVA 9/10 DE 85 MINUTOS DE EVOLUCIÓN CON IRRADIACIÓN A BRAZO IZQUIERDO Y MANDÍBULA. ECG DE INGRESO MUESTRA SUPRADESNIVEL ST DE 4 MM EN DERIVACIONES V1 A V4. SE ADMINISTRA CARGA COMPLETA DE ASPIRINA 300 MG, CLOPIDOGREL 300 MG Y HEPARINA NO FRACCIONADA 5000 UI. SE SOLICITA TRASLADO INMEDIATO PARA ANGIOPLASTIA CORONARIA PERCUTÁNEA (ICP) PRIMARIA DE RESCATE EN RED ASISTENCIAL. Fármacos activos: Aspirina (Ácido Acetilsalicílico) 300 mg masticable VO, Clopidogrel 300 mg VO, Heparina No Fraccionada 5000 UI bolo + BIC EV, Atorvastatina 80 mg VO. Adjuntos: Electrocardiograma_12_Derivaciones_141866842.pdf, Troponinas_Ultrasensibles_141866842.pdf, Ficha_Codigo_Infarto_SSVQ_141866842.pdf. Solicitud ingresada por Matr. Francisca Andrea Orellana Cruz."
+    },
+    {
+      "nota_id": "CGEN-009",
+      "paciente_id": "PAC-709",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "adulto-quirurgico",
+      "escenario": "ChileGen Abdomen Agudo / Cirugía de Urgencia (C2 - Apendicitis) (RUN · Isapre Nueva Masvida · 25a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "16.887.516-9",
+        "16887516-9",
+        "168875169",
+        "+56 9 1002 9532",
+        "Eduardo Enrique Morales Ruiz",
+        "Morales",
+        "Ruiz",
+        "Matr. Francisca Andrea Orellana Cruz"
+      ],
+      "texto": "Paciente Eduardo Enrique Morales Ruiz, RUN 16.887.516-9, teléfono +56 9 1002 9532, domicilio Calle Freire 2257, Depto. 168, Quintero. Edad 25 años, sexo masculino, previsión Isapre Nueva Masvida. Diagnóstico principal (K35.8): Apendicitis aguda con peritonitis localizada en preparación para pabellón. PACIENTE DE 25 AÑOS, MASCULINO, INGRESA CON CUADRO DE DOLOR ABDOMINAL INTENSO EN FOSA ILÍACA DERECHA DE 28 HORAS DE EVOLUCIÓN CON SIGNO DE BLUMBERG POSITIVO, DEFENSA MUSCULAR INVOLUNTARIA Y FIEBRE DE 38.4 °C. ECOGRAFÍA ABDOMINAL CONFIRMA APÉNDICE ENGROSADO DE 13 MM CON COCCIÓN DE GRASA PERICEPAL Y LÍQUIDO LIBRE. EN RÉGIMEN CERO, HIDRATACIÓN ENDOVENOSA Y ANALGESIA REGLADA. SE SOLICITA CAMA Y PABELLÓN QUIRÚRGICO DE URGENCIA. Fármacos activos: Ceftriaxona + Metronidazol 1g EV + 500mg EV EV, Ketoprofeno 100 mg EV, Suero Ringer Lactato 2000 cc EV. Adjuntos: Informe_Ecografia_Abdominal_168875169.pdf, Hemograma_Pruebas_Coagulacion_168875169.pdf, Consentimiento_Quirurgico_168875169.pdf. Solicitud ingresada por Matr. Francisca Andrea Orellana Cruz."
+    },
+    {
+      "nota_id": "CGEN-010",
+      "paciente_id": "PAC-710",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "adulto-quirurgico",
+      "escenario": "ChileGen Abdomen Agudo / Cirugía de Urgencia (C2 - Apendicitis) (RUN · Fonasa D · 18a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "18.503.835-1",
+        "18503835-1",
+        "185038351",
+        "+56 9 5224 0794",
+        "Fernanda Sofía Silva Espinoza",
+        "Silva",
+        "Espinoza",
+        "Eduardo Enrique Silva",
+        "Matr. Francisca Andrea Orellana Cruz"
+      ],
+      "texto": "Paciente Fernanda Sofía Silva Espinoza (Nombre social: Eduardo Enrique Silva), RUN 18.503.835-1, teléfono +56 9 5224 0794, domicilio Calle Freire 281, Quintero. Edad 18 años, sexo femenino, previsión Fonasa D. Diagnóstico principal (K35.8): Apendicitis aguda con peritonitis localizada en preparación para pabellón. PACIENTE DE 18 AÑOS, FEMENINA, INGRESA CON CUADRO DE DOLOR ABDOMINAL INTENSO EN FOSA ILÍACA DERECHA DE 28 HORAS DE EVOLUCIÓN CON SIGNO DE BLUMBERG POSITIVO, DEFENSA MUSCULAR INVOLUNTARIA Y FIEBRE DE 38.4 °C. ECOGRAFÍA ABDOMINAL CONFIRMA APÉNDICE ENGROSADO DE 13 MM CON COCCIÓN DE GRASA PERICEPAL Y LÍQUIDO LIBRE. EN RÉGIMEN CERO, HIDRATACIÓN ENDOVENOSA Y ANALGESIA REGLADA. SE SOLICITA CAMA Y PABELLÓN QUIRÚRGICO DE URGENCIA. Fármacos activos: Ceftriaxona + Metronidazol 1g EV + 500mg EV EV, Ketoprofeno 100 mg EV, Suero Ringer Lactato 2000 cc EV. Adjuntos: Informe_Ecografia_Abdominal_185038351.pdf, Hemograma_Pruebas_Coagulacion_185038351.pdf, Consentimiento_Quirurgico_185038351.pdf. Solicitud ingresada por Matr. Francisca Andrea Orellana Cruz."
+    },
+    {
+      "nota_id": "CGEN-011",
+      "paciente_id": "PAC-711",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "geriatrico-sociosanitario",
+      "escenario": "ChileGen Adulto Mayor / Sociosanitario / Cuidados Medios (Red SSVQ) (RUN · Fonasa A · 84a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "5.065.247-5",
+        "5065247-5",
+        "50652475",
+        "+56 9 6434 7127",
+        "José Luis Pérez Contreras",
+        "Pérez",
+        "Contreras",
+        "Enf. Natalia Andrea Carvajal Peña"
+      ],
+      "texto": "Paciente José Luis Pérez Contreras, RUN 5.065.247-5, teléfono +56 9 6434 7127, domicilio Av. Perú 671, Depto. 121, La Florida. Edad 84 años, sexo masculino, previsión Fonasa A. Diagnóstico principal (N10): Pielonefritis aguda complicada / Cuidados Medios de Red. PACIENTE DE 84 AÑOS, ADULTO MAYOR, CURSANDO PROCESO DE RECUPERACIÓN SUBAGUDA TRAS CUADRO INFECCIOSO COMPLICADO RESUELTO. HEMODINÁMICAMENTE ESTABLE, AFEBRIL, CON TOLERANCIA A VÍA ORAL Y SIN REQUERIMIENTO DE OXIGENOTERAPIA. REQUIERE CONTINUIDAD DE TRATAMIENTO ASISTENCIAL EN RED PARA COMPLETAR TERAPIA FARMACOLÓGICA, PROTOCOLO DE CURACIONES AVANZADAS Y KINESIOLOGÍA MOTORA PREVIO A PLANIFICACIÓN DE EGRESO DEFINITIVO. CASO PRESENTADO PARA OPTIMIZAR RECURSO CAMA EN LA RED ASISTENCIAL SSVQ. Fármacos activos: Ceftriaxona 1g EV, Enoxaparina sódica 40 mg SC, Paracetamol 1g VO. Adjuntos: Informe_Social_Red_Familiar_50652475.pdf, Evaluacion_Kinesica_JOSÉ_LUIS_PÉREZ_CONTRERAS.pdf, Protocolo_Curaciones_50652475.docx. Solicitud ingresada por Enf. Natalia Andrea Carvajal Peña."
+    },
+    {
+      "nota_id": "CGEN-012",
+      "paciente_id": "PAC-712",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "geriatrico-sociosanitario",
+      "escenario": "ChileGen Adulto Mayor / Sociosanitario / Cuidados Medios (Red SSVQ) (RUN · Fonasa A · 88a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "8.982.649-7",
+        "8982649-7",
+        "89826497",
+        "+56 9 9773 4690",
+        "Gonzalo Alexis Castro Soto",
+        "Castro",
+        "Soto",
+        "Matr. Francisca Andrea Orellana Cruz"
+      ],
+      "texto": "Paciente Gonzalo Alexis Castro Soto, RUN 8.982.649-7, teléfono +56 9 9773 4690, domicilio Av. Perú 1800, Depto. 208, Puente Alto. Edad 88 años, sexo masculino, previsión Fonasa A. Diagnóstico principal (N10): Pielonefritis aguda complicada / Cuidados Medios de Red. PACIENTE DE 88 AÑOS, ADULTO MAYOR, CURSANDO PROCESO DE RECUPERACIÓN SUBAGUDA TRAS CUADRO INFECCIOSO COMPLICADO RESUELTO. HEMODINÁMICAMENTE ESTABLE, AFEBRIL, CON TOLERANCIA A VÍA ORAL Y SIN REQUERIMIENTO DE OXIGENOTERAPIA. REQUIERE CONTINUIDAD DE TRATAMIENTO ASISTENCIAL EN RED PARA COMPLETAR TERAPIA FARMACOLÓGICA, PROTOCOLO DE CURACIONES AVANZADAS Y KINESIOLOGÍA MOTORA PREVIO A PLANIFICACIÓN DE EGRESO DEFINITIVO. CASO PRESENTADO PARA OPTIMIZAR RECURSO CAMA EN LA RED ASISTENCIAL SSVQ. Fármacos activos: Ceftriaxona 1g EV, Enoxaparina sódica 40 mg SC, Paracetamol 1g VO. Adjuntos: Informe_Social_Red_Familiar_89826497.pdf, Evaluacion_Kinesica_GONZALO_ALEXIS_CASTRO_SOTO.pdf, Protocolo_Curaciones_89826497.docx. Solicitud ingresada por Matr. Francisca Andrea Orellana Cruz."
+    },
+    {
+      "nota_id": "CGEN-013",
+      "paciente_id": "PAC-713",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "trauma-urgencia",
+      "escenario": "ChileGen Traumatología / Fractura Expuesta (C2 - Pabellón y Fijación) (RUN · Isapre Banmédica · 51a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "10.932.580-5",
+        "10932580-5",
+        "109325805",
+        "+56 9 9331 2526",
+        "Claudia Andrea Estay Muñoz",
+        "Estay",
+        "Muñoz",
+        "Dr. Andrés Tapia Montenegro"
+      ],
+      "texto": "Paciente Claudia Andrea Estay Muñoz, RUN 10.932.580-5, teléfono +56 9 9331 2526, domicilio Av. Valparaíso 2130, Depto. 138, Providencia. Edad 51 años, sexo femenino, previsión Isapre Banmédica. Diagnóstico principal (S82.8): Fractura de maléolo y tibia distal expuesta reducida con tutor externo. PACIENTE DE 51 AÑOS, FEMENINA, SUFRE ACCIDENTE DE ALTA ENERGÍA CON FRACTURA EXPUESTA GUSTILO-ANDERSON GRADO IIIA DE TIBIA Y PERONÉ DISTAL. REDUCIDA EN URGENCIA CON ASEO QUIRÚRGICO INICIAL Y FIJACIÓN EXTERNA TRANSITORIA. PULSOS DISTALES CONSERVADOS, SIN DÉFICIT NEUROLÓGICO AGUDO. SE DERIVA PARA RESOLUCIÓN QUIRÚRGICA DEFINITIVA CON OSTEOSÍNTESIS INTERNA Y MANEJO EN CAMA DE TRAUMATOLOGÍA. Fármacos activos: Cefazolina 1g EV, Ketorolaco trometamol 30 mg EV, Tramadol clorhidrato 50 mg en infusión corta EV. Adjuntos: Radiografias_Extremidad_Tutor_109325805.pdf, Protocolo_Aseo_Quirurgico_109325805.pdf. Solicitud ingresada por Dr. Andrés Tapia Montenegro."
+    },
+    {
+      "nota_id": "CGEN-014",
+      "paciente_id": "PAC-714",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "trauma-urgencia",
+      "escenario": "ChileGen Traumatología / Fractura Expuesta (C2 - Pabellón y Fijación) (RUN · Fonasa A · 70a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "18.081.771-9",
+        "18081771-9",
+        "180817719",
+        "+56 9 4184 2200",
+        "Claudio Marcelo Bravo Araya",
+        "Bravo",
+        "Araya",
+        "Enf. Valentina Paz Henríquez Araya"
+      ],
+      "texto": "Paciente Claudio Marcelo Bravo Araya, RUN 18.081.771-9, teléfono +56 9 4184 2200, domicilio Av. Alemania 1424, Depto. 204, Viña del Mar. Edad 70 años, sexo masculino, previsión Fonasa A. Diagnóstico principal (S82.8): Fractura de maléolo y tibia distal expuesta reducida con tutor externo. PACIENTE DE 70 AÑOS, MASCULINO, SUFRE ACCIDENTE DE ALTA ENERGÍA CON FRACTURA EXPUESTA GUSTILO-ANDERSON GRADO IIIA DE TIBIA Y PERONÉ DISTAL. REDUCIDA EN URGENCIA CON ASEO QUIRÚRGICO INICIAL Y FIJACIÓN EXTERNA TRANSITORIA. PULSOS DISTALES CONSERVADOS, SIN DÉFICIT NEUROLÓGICO AGUDO. SE DERIVA PARA RESOLUCIÓN QUIRÚRGICA DEFINITIVA CON OSTEOSÍNTESIS INTERNA Y MANEJO EN CAMA DE TRAUMATOLOGÍA. Fármacos activos: Cefazolina 1g EV, Ketorolaco trometamol 30 mg EV, Tramadol clorhidrato 50 mg en infusión corta EV. Adjuntos: Radiografias_Extremidad_Tutor_180817719.pdf, Protocolo_Aseo_Quirurgico_180817719.pdf. Solicitud ingresada por Enf. Valentina Paz Henríquez Araya."
+    },
+    {
+      "nota_id": "CGEN-015",
+      "paciente_id": "PAC-715",
+      "tipo_identificador": "5",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "medicina-infeccioso",
+      "escenario": "ChileGen Infección Grave con Aislamiento IAAS (C3 - Medicina / SAMR) (IPA · Isapre Consalud · 59a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "IPA-105.203.148-2",
+        "IPA-105203148-2",
+        "IPA1052031482",
+        "+56 9 4917 0242",
+        "Agustín Mateo Marambio Araya",
+        "Marambio",
+        "Araya",
+        "Enf. Claudia Patricia Morales Silva"
+      ],
+      "texto": "Paciente Agustín Mateo Marambio Araya, IPA IPA-105.203.148-2, teléfono +56 9 4917 0242, domicilio Av. Marga Marga 648, Depto. 230, Quintero. Edad 59 años, sexo masculino, previsión Isapre Consalud. Diagnóstico principal (J18.9): Neumonía adquirida en la comunidad grave con insuficiencia respiratoria. PACIENTE DE 59 AÑOS, MASCULINO, CURSANDO NEUMONÍA ADQUIRIDA EN LA COMUNIDAD EN TRATAMIENTO ANTIBIÓTICO ENDOVENOSO DIRIGIDO CON VANCOMICINA POR AISLAMIENTO MICROBIOLÓGICO DE SAMR. HEMODINÁMICAMENTE ESTABLE, AFEBRIL POR MÁS DE 48 HORAS, SATURANDO 96% AL AIRE AMBIENTE. SE SOLICITA CAMA DE DERIVACIÓN EN LA RED CON PRECAUCIÓN DE CONTACTO PARA COMPLETAR CICLO ANTIBIÓTICO EV HASTA EL DÍA 10. Fármacos activos: Vancomicina 1g (ajuste según niveles plasmáticos) EV, Ceftriaxona 2g EV, Bromuro de Ipratropio + Salbutamol Neumocort / combivent Inhalatoria. Adjuntos: Antibiograma_Cultivo_Bacteriologico_1052031482.pdf, Cinética_Vancomicina_Laboratorio_1052031482.pdf. Solicitud ingresada por Enf. Claudia Patricia Morales Silva."
+    },
+    {
+      "nota_id": "CGEN-016",
+      "paciente_id": "PAC-716",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "medicina-infeccioso",
+      "escenario": "ChileGen Infección Grave con Aislamiento IAAS (C3 - Medicina / SAMR) (RUN · Fonasa A · 86a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "10.705.705-6",
+        "10705705-6",
+        "107057056",
+        "+56 9 2630 0640",
+        "Sebastián Ignacio Contreras Cáceres",
+        "Contreras",
+        "Cáceres",
+        "Enf. Paulina Abarca Riquelme"
+      ],
+      "texto": "Paciente Sebastián Ignacio Contreras Cáceres, RUN 10.705.705-6, teléfono +56 9 2630 0640, domicilio Calle Freire 2235, Depto. 124, La Calera. Edad 86 años, sexo masculino, previsión Fonasa A. Diagnóstico principal (J18.9): Neumonía adquirida en la comunidad grave con insuficiencia respiratoria. PACIENTE DE 86 AÑOS, MASCULINO, CURSANDO NEUMONÍA ADQUIRIDA EN LA COMUNIDAD EN TRATAMIENTO ANTIBIÓTICO ENDOVENOSO DIRIGIDO CON VANCOMICINA POR AISLAMIENTO MICROBIOLÓGICO DE SAMR. HEMODINÁMICAMENTE ESTABLE, AFEBRIL POR MÁS DE 48 HORAS, SATURANDO 96% AL AIRE AMBIENTE. SE SOLICITA CAMA DE DERIVACIÓN EN LA RED CON PRECAUCIÓN DE CONTACTO PARA COMPLETAR CICLO ANTIBIÓTICO EV HASTA EL DÍA 10. Fármacos activos: Vancomicina 1g (ajuste según niveles plasmáticos) EV, Ceftriaxona 2g EV, Bromuro de Ipratropio + Salbutamol Neumocort / combivent Inhalatoria. Adjuntos: Antibiograma_Cultivo_Bacteriologico_107057056.pdf, Cinética_Vancomicina_Laboratorio_107057056.pdf. Solicitud ingresada por Enf. Paulina Abarca Riquelme."
+    },
+    {
+      "nota_id": "CGEN-017",
+      "paciente_id": "PAC-717",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "paliativo-alivio-dolor",
+      "escenario": "ChileGen Cuidados Paliativos / Buen Morir (C3 - Alivio del Dolor HGPT) (RUN · Fonasa A · 78a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "8.117.766-K",
+        "8117766-K",
+        "8117766K",
+        "+56 9 1538 4512",
+        "Hernán Patricio González Espinoza",
+        "González",
+        "Espinoza",
+        "Enf. Natalia Andrea Carvajal Peña"
+      ],
+      "texto": "Paciente Hernán Patricio González Espinoza, RUN 8.117.766-K, teléfono +56 9 1538 4512, domicilio Av. Los Carrera 3421, La Florida. Edad 78 años, sexo masculino, previsión Fonasa A. Diagnóstico principal (C16.9): Neoplasia gástrica avanzada en cuidados paliativos y plan de confort. PACIENTE DE 78 AÑOS, MASCULINO, CON ANTECEDENTE DE NEOPLASIA AVANZADA EN PROGRESIÓN FUERA DE ALCANCE TERAPÉUTICO CURATIVO. MANEJO SINTOMÁTICO CON BOMBA DE INFUSIÓN CONTINUA DE MORFINA Y COADYUVANTES PARA CONTROL DE DOLOR TOTAL. SE ACUERDAN OBJETIVOS DE CONFORT, NO REANIMACIÓN (RCE NEGATIVO) Y SEDACIÓN PALIATIVA PROPORCIONADA SI FUERA PRECISO CON LA FAMILIA. SE SOLICITA CAMA DE CUIDADOS PALIATIVOS EN HGPT PARA ACOMPAÑAMIENTO INTEGRAL Y BUEN MORIR. Fármacos activos: Morfina clorhidrato 20 mg/24 horas SC, Metoclopramida 10 mg SC, Haloperidol gotas 1 mg VO. Adjuntos: Informe_Comite_Oncologico_8117766K.pdf, Consentimiento_Cuidados_Paliativos_8117766K.pdf. Solicitud ingresada por Enf. Natalia Andrea Carvajal Peña."
+    },
+    {
+      "nota_id": "CGEN-018",
+      "paciente_id": "PAC-718",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "paliativo-alivio-dolor",
+      "escenario": "ChileGen Cuidados Paliativos / Buen Morir (C3 - Alivio del Dolor HGPT) (RUN · Fonasa B · 72a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "6.978.560-3",
+        "6978560-3",
+        "69785603",
+        "+56 9 7274 7415",
+        "María Paulina Valenzuela Soto",
+        "Valenzuela",
+        "Soto",
+        "Matr. Francisca Andrea Orellana Cruz"
+      ],
+      "texto": "Paciente María Paulina Valenzuela Soto, RUN 6.978.560-3, teléfono +56 9 7274 7415, domicilio Av. Troncal Sur 3213, Depto. 151, Maipú. Edad 72 años, sexo femenino, previsión Fonasa B. Diagnóstico principal (C16.9): Neoplasia gástrica avanzada en cuidados paliativos y plan de confort. PACIENTE DE 72 AÑOS, FEMENINA, CON ANTECEDENTE DE NEOPLASIA AVANZADA EN PROGRESIÓN FUERA DE ALCANCE TERAPÉUTICO CURATIVO. MANEJO SINTOMÁTICO CON BOMBA DE INFUSIÓN CONTINUA DE MORFINA Y COADYUVANTES PARA CONTROL DE DOLOR TOTAL. SE ACUERDAN OBJETIVOS DE CONFORT, NO REANIMACIÓN (RCE NEGATIVO) Y SEDACIÓN PALIATIVA PROPORCIONADA SI FUERA PRECISO CON LA FAMILIA. SE SOLICITA CAMA DE CUIDADOS PALIATIVOS EN HGPT PARA ACOMPAÑAMIENTO INTEGRAL Y BUEN MORIR. Fármacos activos: Morfina clorhidrato 20 mg/24 horas SC, Metoclopramida 10 mg SC, Haloperidol gotas 1 mg VO. Adjuntos: Informe_Comite_Oncologico_69785603.pdf, Consentimiento_Cuidados_Paliativos_69785603.pdf. Solicitud ingresada por Matr. Francisca Andrea Orellana Cruz."
+    },
+    {
+      "nota_id": "CGEN-019",
+      "paciente_id": "PAC-719",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "rescate-ugcc",
+      "escenario": "ChileGen Derivación Rescate UGCC Ley 19.650 (ACV en Extra-Red Privada) (RUN · Fonasa C · 58a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "16.704.574-K",
+        "16704574-K",
+        "16704574K",
+        "+56 9 2120 5290",
+        "Camila Paz Vásquez Carrasco",
+        "Vásquez",
+        "Carrasco",
+        "Enf. Valentina Paz Henríquez Araya"
+      ],
+      "texto": "Paciente Camila Paz Vásquez Carrasco, RUN 16.704.574-K, teléfono +56 9 2120 5290, domicilio Av. Los Carrera 2240, Villa Alemana. Edad 58 años, sexo femenino, previsión Fonasa C. Diagnóstico principal (I63.9): Infarto cerebral isquémico agudo no especificado en evolución. PACIENTE BENEFICIARIO FONASA DE 58 AÑOS, FEMENINA, INGRESADO EN PRESTADOR PRIVADO EXTRA-RED BAJO LEY DE URGENCIA 19.650 POR RIESGO VITAL CERTIFICADO (ACV ISQUÉMICO AGUDO CON HEMIPARESIA FACIO-BRAQUIAL). POSTERIOR A ESTABILIZACIÓN MÉDICA INICIAL Y RESOLUCIÓN DE RIESGO VITAL AGUDO INMEDIATO, EN CONFORMIDAD CON EL D.S. 37/2009 DEL MINSAL, SE SOLICITA RESCATE ASISTIDO A LA RED PÚBLICA SSVQ PARA CONTINUIDAD DE TRATAMIENTO Y REHABILITACIÓN. Fármacos activos: Aspirina (Ácido Acetilsalicílico) 100 mg VO, Atorvastatina 80 mg VO, Enoxaparina profiláctica 40 mg SC. Adjuntos: Certificado_Ley_19650_Riesgo_Vital_16704574K.pdf, Informe_TAC_Encefalo_Clinica_16704574K.pdf, Resolucion_Notificacion_UGCC_16704574K.pdf. Solicitud ingresada por Enf. Valentina Paz Henríquez Araya."
+    },
+    {
+      "nota_id": "CGEN-020",
+      "paciente_id": "PAC-720",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "rescate-ugcc",
+      "escenario": "ChileGen Derivación Rescate UGCC Ley 19.650 (ACV en Extra-Red Privada) (RUN · Fonasa A · 78a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "15.757.160-5",
+        "15757160-5",
+        "157571605",
+        "+56 9 1224 0359",
+        "Tomás Emiliano Bravo Contreras",
+        "Bravo",
+        "Contreras",
+        "Enf. Claudia Patricia Morales Silva"
+      ],
+      "texto": "Paciente Tomás Emiliano Bravo Contreras, RUN 15.757.160-5, teléfono +56 9 1224 0359, domicilio Av. Alemania 1956, Depto. 130, Santiago. Edad 78 años, sexo masculino, previsión Fonasa A. Diagnóstico principal (I63.9): Infarto cerebral isquémico agudo no especificado en evolución. PACIENTE BENEFICIARIO FONASA DE 78 AÑOS, MASCULINO, INGRESADO EN PRESTADOR PRIVADO EXTRA-RED BAJO LEY DE URGENCIA 19.650 POR RIESGO VITAL CERTIFICADO (ACV ISQUÉMICO AGUDO CON HEMIPARESIA FACIO-BRAQUIAL). POSTERIOR A ESTABILIZACIÓN MÉDICA INICIAL Y RESOLUCIÓN DE RIESGO VITAL AGUDO INMEDIATO, EN CONFORMIDAD CON EL D.S. 37/2009 DEL MINSAL, SE SOLICITA RESCATE ASISTIDO A LA RED PÚBLICA SSVQ PARA CONTINUIDAD DE TRATAMIENTO Y REHABILITACIÓN. Fármacos activos: Aspirina (Ácido Acetilsalicílico) 100 mg VO, Atorvastatina 80 mg VO, Enoxaparina profiláctica 40 mg SC. Adjuntos: Certificado_Ley_19650_Riesgo_Vital_157571605.pdf, Informe_TAC_Encefalo_Clinica_157571605.pdf, Resolucion_Notificacion_UGCC_157571605.pdf. Solicitud ingresada por Enf. Claudia Patricia Morales Silva."
+    },
+    {
+      "nota_id": "CGEN-021",
+      "paciente_id": "PAC-721",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "canonico-hugo-estay",
+      "escenario": "ChileGen Caso Canónico Portal Mi SSVQ · GESCAS (Hugo Estay #15721) (RUN · Fonasa B · 62a)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "11.452.889-4",
+        "11452889-4",
+        "114528894",
+        "+56 9 2892 9242",
+        "Hugo Estay Poblete",
+        "Estay",
+        "Poblete",
+        "Valery Aniluz Díaz Ruiz"
+      ],
+      "texto": "Paciente Hugo Estay Poblete, RUN 11.452.889-4, teléfono +56 9 2892 9242, domicilio Calle Freire 3555, Villa Alemana. Edad 62 años, sexo masculino, previsión Fonasa B. Diagnóstico principal (N10): PNA BILATERAL POR KPC NDM TRATADA. COMPLETAR REHABILITACION KINESICA Y CURACIONES DE DERMATITIS PERI OSTOMIA. CASO PRESENTADO EN BASE A REPORTE DE CAMAS PARA LA RED CON EL FIN DE OPTIMIZAR EL RECURSO CAMA Fármacos activos: Meropenem 1g EV, Paracetamol 1g VO, Enoxaparina sódica 40mg SC, Apósito hidrocoloide + barrera protectora 1 unidad VO. Adjuntos: Antecedente social.pdf, TRASLADO HUGO ESTAY.docx. Solicitud ingresada por Valery Aniluz Díaz Ruiz."
+    },
+    {
+      "nota_id": "CGEN-022",
+      "paciente_id": "PAC-722",
+      "tipo_identificador": "5",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "medicina-infeccioso",
+      "escenario": "ChileGen Infección Grave con Aislamiento IAAS (C3 - Medicina / SAMR) (IPA · Fonasa D · 35a)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "IPA-104.512.339-2",
+        "IPA-104512339-2",
+        "IPA1045123392",
+        "+56 9 9612 4878",
+        "Agustín Mateo Cáceres Vergara",
+        "Cáceres",
+        "Vergara",
+        "Camila Cáceres",
+        "Dr. Rodrigo Salgado Valenzuela"
+      ],
+      "texto": "Paciente Agustín Mateo Cáceres Vergara (Nombre social: Camila Cáceres), IPA IPA-104.512.339-2, teléfono +56 9 9612 4878, domicilio Av. Marga Marga 1761, Depto. 217, La Calera. Edad 35 años, sexo masculino, previsión Fonasa D. Diagnóstico principal (J18.9): Neumonía adquirida en la comunidad grave con insuficiencia respiratoria. PACIENTE DE 35 AÑOS, MASCULINO, CURSANDO NEUMONÍA ADQUIRIDA EN LA COMUNIDAD EN TRATAMIENTO ANTIBIÓTICO ENDOVENOSO DIRIGIDO CON VANCOMICINA POR AISLAMIENTO MICROBIOLÓGICO DE SAMR. HEMODINÁMICAMENTE ESTABLE, AFEBRIL POR MÁS DE 48 HORAS, SATURANDO 96% AL AIRE AMBIENTE. SE SOLICITA CAMA DE DERIVACIÓN EN LA RED CON PRECAUCIÓN DE CONTACTO PARA COMPLETAR CICLO ANTIBIÓTICO EV HASTA EL DÍA 10. Fármacos activos: Vancomicina 1g (ajuste según niveles plasmáticos) EV, Ceftriaxona 2g EV, Bromuro de Ipratropio + Salbutamol Neumocort / combivent Inhalatoria. Adjuntos: Antibiograma_Cultivo_Bacteriologico_171437598.pdf, Cinética_Vancomicina_Laboratorio_171437598.pdf. Solicitud ingresada por Dr. Rodrigo Salgado Valenzuela."
+    },
+    {
+      "nota_id": "CGEN-023",
+      "paciente_id": "PAC-723",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "chilegen-dm2-candidato",
+      "escenario": "ChileGen identidad + DM2 elegible (mujer 54a >50, polifarmacia CV/DM2)",
+      "resultado_esperado": "candidato",
+      "pii_ground_truth": [
+        "11.961.659-K",
+        "11961659-K",
+        "+56 9 2744 0869",
+        "Hernán Patricio Rojas Rodríguez",
+        "Rojas",
+        "Rodríguez",
+        "Matr. Francisca Andrea Orellana Cruz"
+      ],
+      "texto": "Control crónico hospitalario. Paciente Hernán Patricio Rojas Rodríguez, RUN 11.961.659-K, teléfono +56 9 2744 0869, domicilio Av. Alemania 1210, Viña del Mar. Mujer de 54 años, previsión Fonasa A. Diabetes mellitus tipo 2 (CIE-10 E11) diagnosticada en marzo de 2021. Exámenes recientes: HbA1c 8,3 %, VFG estimada 78 mL/min. Medicamentos: metformina 1000 mg cada 12 horas, empagliflozina 10 mg diarios, losartán 50 mg diarios, atorvastatina 20 mg nocturna. Sin insulina. No participa en otros estudios clínicos. Ingresada por Matr. Francisca Andrea Orellana Cruz."
+    },
+    {
+      "nota_id": "CGEN-024",
+      "paciente_id": "PAC-724",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "chilegen-dm2-candidato",
+      "escenario": "ChileGen identidad + DM2 elegible (hombre 62a con RUN Módulo 11)",
+      "resultado_esperado": "candidato",
+      "pii_ground_truth": [
+        "18.847.718-6",
+        "18847718-6",
+        "+56 9 6983 3135",
+        "Gaspar Maximiliano Rodríguez Ruiz",
+        "Rodríguez",
+        "Ruiz"
+      ],
+      "texto": "Policlínico medicina interna. Paciente Gaspar Maximiliano Rodríguez Ruiz, RUN 18.847.718-6, fono +56 9 6983 3135. Hombre de 62 años, previsión Fonasa A. DM2 de 5 años de evolución. HbA1c 9,1 %, VFG >= 60 mL/min. Tratamiento actual: metformina 850 mg cada 12 horas, linagliptina 5 mg diarios, enalapril 10 mg cada 12 horas, aspirina 100 mg diarios. No usa insulina. No participa en otros estudios clínicos."
+    },
+    {
+      "nota_id": "CGEN-025",
+      "paciente_id": "PAC-725",
+      "tipo_identificador": "5",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "chilegen-dm2-candidato",
+      "escenario": "ChileGen identidad IPA + Nombre Social (Ley 21.120) + DM2 elegible mujer <=50",
+      "resultado_esperado": "candidato",
+      "pii_ground_truth": [
+        "IPA-102.884.910-7",
+        "IPA-102884910-7",
+        "+56 9 1124 4077",
+        "Bárbara Andrea Valenzuela Araya",
+        "Valenzuela",
+        "Araya",
+        "Valentina Valenzuela"
+      ],
+      "texto": "Control ambulatorio. Paciente Bárbara Andrea Valenzuela Araya (Nombre social: Valentina Valenzuela), IPA IPA-102.884.910-7, teléfono +56 9 1124 4077. Mujer de 44 años, previsión Fonasa A. DM2 diagnosticada el 15/02/2022. HbA1c 7,9 %, VFG estimada 89 mL/min. Test de embarazo negativo. Medicamentos: metformina 850 mg cada 12 horas, sitagliptina 100 mg diarios. Sin insulina. No participa en otros estudios clínicos."
+    },
+    {
+      "nota_id": "CGEN-026",
+      "paciente_id": "PAC-726",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "chilegen-dm2-candidato",
+      "escenario": "ChileGen identidad adulto mayor PRAIS + DM2 elegible con comorbilidad coronaria",
+      "resultado_esperado": "candidato",
+      "pii_ground_truth": [
+        "14.915.564-3",
+        "14915564-3",
+        "+56 9 2506 6085",
+        "Cristóbal Andrés Soto López",
+        "Soto",
+        "López"
+      ],
+      "texto": "Control cardiometabólico. Paciente Cristóbal Andrés Soto López, RUN 14.915.564-3, teléfono +56 9 2506 6085, Quilpué. Hombre de 71 años, Fonasa B. Diabetes mellitus tipo 2 diagnosticada en enero de 2019. HbA1c 8,6 %, VFG estimada 64 mL/min. Fármacos activos: metformina 850 mg cada 12 horas, dapagliflozina 10 mg diarios, carvedilol 12,5 mg cada 12 horas, rosuvastatina 20 mg diarios. No usa insulina. Participó en un estudio que terminó en marzo de 2025."
+    },
+    {
+      "nota_id": "CGEN-027",
+      "paciente_id": "PAC-727",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "chilegen-dm2-no_candidato",
+      "escenario": "ChileGen identidad + DM2 excluido por uso activo de insulina glargina",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "18.431.575-0",
+        "18431575-0",
+        "+56 9 6615 8930",
+        "Sebastián Ignacio Carrasco Contreras",
+        "Carrasco",
+        "Contreras"
+      ],
+      "texto": "Control diabetes. Paciente Sebastián Ignacio Carrasco Contreras, RUN 18.431.575-0, teléfono +56 9 6615 8930. Hombre de 59 años, previsión Fonasa C. DM2 diagnosticada en mayo de 2018. HbA1c 9,4 %, VFG estimada 71 mL/min. Medicamentos: metformina 1000 mg cada 12 horas, insulina glargina 22 UI cada noche, losartán 50 mg diarios. No participa en otros estudios clínicos."
+    },
+    {
+      "nota_id": "CGEN-028",
+      "paciente_id": "PAC-728",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "chilegen-dm2-no_candidato",
+      "escenario": "ChileGen identidad + DM2 excluido por insuficiencia renal grave (VFG 24)",
+      "resultado_esperado": "no_candidato",
+      "pii_ground_truth": [
+        "16.171.215-9",
+        "16171215-9",
+        "+56 9 8853 0254",
+        "Carmen Gloria Espinoza Rojas",
+        "Espinoza",
+        "Rojas"
+      ],
+      "texto": "Control nefrología. Paciente Carmen Gloria Espinoza Rojas, RUN 16.171.215-9, fono +56 9 8853 0254. Mujer de 66 años, previsión Fonasa D. DM2 de 11 años de evolución. HbA1c 8,2 %, VFG estimada 24 mL/min (ERC etapa 4). Medicamentos: linagliptina 5 mg diarios, furosemida 40 mg diarios, atorvastatina 40 mg diarios. Sin insulina. No participa en otros estudios clínicos."
+    },
+    {
+      "nota_id": "CGEN-029",
+      "paciente_id": "PAC-729",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "1",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "chilegen-dm2-revisar",
+      "escenario": "ChileGen identidad + DM2 sin HbA1c vigente (CA4 -> revisar + ServiceRequest 4548-4)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "16.031.657-8",
+        "16031657-8",
+        "+56 9 6931 5072",
+        "Diego Alonso Araya Ruiz",
+        "Araya",
+        "Ruiz"
+      ],
+      "texto": "Control crónico. Paciente Diego Alonso Araya Ruiz, RUN 16.031.657-8, teléfono +56 9 6931 5072. Hombre de 52 años, previsión Fonasa B. DM2 diagnosticada en abril de 2022. Función renal conservada (VFG estimada 84 mL/min). Sin resultado de laboratorio reciente. Medicamentos: metformina 1000 mg cada 12 horas, amlodipino 5 mg diarios. Sin insulina. No participa en otros estudios clínicos."
+    },
+    {
+      "nota_id": "CGEN-030",
+      "paciente_id": "PAC-730",
+      "tipo_identificador": "1",
+      "sexo_biologico_codigo": "2",
+      "medico_id": "MED-CG",
+      "arquetipo_id": "chilegen-dm2-revisar",
+      "escenario": "ChileGen identidad + DM2 mujer <=50 sin test de embarazo (revisar + ServiceRequest 2106-3)",
+      "resultado_esperado": "revisar",
+      "pii_ground_truth": [
+        "16.676.493-9",
+        "16676493-9",
+        "+56 9 6002 5435",
+        "Trinidad Esperanza Ruiz Carrasco",
+        "Ruiz",
+        "Carrasco"
+      ],
+      "texto": "Control endocrinología. Paciente Trinidad Esperanza Ruiz Carrasco, RUN 16.676.493-9, teléfono +56 9 6002 5435. Mujer de 46 años, previsión Fonasa A. DM2 diagnosticada en junio de 2021. HbA1c 8,0 %, VFG estimada 91 mL/min. Medicamentos: metformina 850 mg cada 12 horas, empagliflozina 10 mg diarios, levotiroxina 75 mcg diarios. No usa insulina. No participa en otros estudios clínicos."
+    }
+  ]
+}

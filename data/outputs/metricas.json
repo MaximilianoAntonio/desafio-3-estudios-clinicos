@@ -94,7 +94,7 @@
           "no_candidato": 14
         }
       },
-      "latencia_media_ms": 3.934,
+      "latencia_media_ms": 4.379,
       "costo_por_nota_usd": 0.0
     },
     "ml_estructurado_selectivo": {
@@ -658,11 +658,22 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 2.785,
+          "latencia_ms": 2.854,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
           "hallazgos_diagnosticos": [],
+          "medicamentos_detectados": [
+            {
+              "nombre": "Metformina",
+              "dosis_esquema": "850 mg c/12h",
+              "categoria": "antidiabetico_no_insulinico",
+              "es_insulina": false,
+              "cita": "metformina 850 mg c/12h",
+              "start_char": 136,
+              "end_char": 159
+            }
+          ],
           "baseline_resultado": null
         }
       },
@@ -794,11 +805,12 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 5.154,
+          "latencia_ms": 4.888,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
           "hallazgos_diagnosticos": [],
+          "medicamentos_detectados": [],
           "baseline_resultado": null
         }
       },
@@ -937,11 +949,12 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 4.028,
+          "latencia_ms": 4.015,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
           "hallazgos_diagnosticos": [],
+          "medicamentos_detectados": [],
           "baseline_resultado": null
         }
       },
@@ -1071,11 +1084,12 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 3.519,
+          "latencia_ms": 3.534,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
           "hallazgos_diagnosticos": [],
+          "medicamentos_detectados": [],
           "baseline_resultado": null
         }
       },
@@ -1205,11 +1219,12 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 2.83,
+          "latencia_ms": 2.847,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
           "hallazgos_diagnosticos": [],
+          "medicamentos_detectados": [],
           "baseline_resultado": null
         }
       },
@@ -1342,7 +1357,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 2.777,
+          "latencia_ms": 2.703,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -1358,6 +1373,7 @@
               "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Embarazo (exclusión) para PAC-906."
             }
           ],
+          "medicamentos_detectados": [],
           "baseline_resultado": null
         }
       },
@@ -1487,11 +1503,12 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 2.652,
+          "latencia_ms": 2.705,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
           "hallazgos_diagnosticos": [],
+          "medicamentos_detectados": [],
           "baseline_resultado": null
         }
       },
@@ -1622,11 +1639,12 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 3.933,
+          "latencia_ms": 3.39,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
           "hallazgos_diagnosticos": [],
+          "medicamentos_detectados": [],
           "baseline_resultado": null
         }
       },
@@ -1758,7 +1776,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 2.793,
+          "latencia_ms": 2.795,
           "costo_usd": 0.0,
           "advertencias": [],
           "tiene_alerta_fallo": false,
@@ -1774,6 +1792,7 @@
               "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de DM2 diagnosticada >= 1 año para PAC-909."
             }
           ],
+          "medicamentos_detectados": [],
           "baseline_resultado": null
         }
       },
@@ -1906,13 +1925,24 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 5.57,
+          "latencia_ms": 10.162,
           "costo_usd": 0.0,
           "advertencias": [
             "Mención de insulina en contexto de antecedente familiar; excluida de atribución al paciente."
           ],
           "tiene_alerta_fallo": false,
           "hallazgos_diagnosticos": [],
+          "medicamentos_detectados": [
+            {
+              "nombre": "Metformina",
+              "dosis_esquema": "1000 mg cada 12 horas",
+              "categoria": "antidiabetico_no_insulinico",
+              "es_insulina": false,
+              "cita": "metformina 1000 mg cada 12 horas",
+              "start_char": 257,
+              "end_char": 289
+            }
+          ],
           "baseline_resultado": null
         }
       },
@@ -2046,7 +2076,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 4.48,
+          "latencia_ms": 6.298,
           "costo_usd": 0.0,
           "advertencias": [
             "Uso intrahospitalario o transitorio previo de insulina; se deriva a revisión médica."
@@ -2062,6 +2092,17 @@
               "accion_boton": "Generar solicitud de dato faltante",
               "texto_corregido_simulacion": null,
               "solicitud_clinica_sugerida": "Equipo científico EST-01: solicitar confirmación de Uso de insulina (exclusión) para PAC-911."
+            }
+          ],
+          "medicamentos_detectados": [
+            {
+              "nombre": "Metformina",
+              "dosis_esquema": "",
+              "categoria": "antidiabetico_no_insulinico",
+              "es_insulina": false,
+              "cita": "metformina",
+              "start_char": 251,
+              "end_char": 261
             }
           ],
           "baseline_resultado": null
@@ -2198,7 +2239,7 @@
             "estado_revision": "pendiente"
           },
           "motor_usado": "neuro_simbolico_local_v2",
-          "latencia_ms": 3.137,
+          "latencia_ms": 3.133,
           "costo_usd": 0.0,
           "advertencias": [
             "Se detectaron múltiples valores discordantes de HbA1c en la nota; se deriva a revisión médica.",
@@ -2217,6 +2258,7 @@
               "solicitud_clinica_sugerida": "Corregir valor anómalo de VFG (fuera de rango) y recalcular CKD-EPI para PAC-912."
             }
           ],
+          "medicamentos_detectados": [],
           "baseline_resultado": null
         }
       }

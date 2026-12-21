@@ -21,6 +21,14 @@ CriterionStatus = Literal["cumple", "no_cumple", "sin_info", "no_aplica"]
 PatientOutcome = Literal["candidato", "no_candidato", "revisar"]
 DoctorAction = Literal["pendiente", "visto", "acepto_evaluar", "descarto"]
 Hl7Format = Literal["fhir", "v2"]
+MedicationCategory = Literal[
+    "antidiabetico_no_insulinico",
+    "insulina",
+    "cardiovascular_antihipertensivo",
+    "hipolipemiante",
+    "hospitalario_soporte",
+    "otro",
+]
 
 CRITERION_ORDER: List[CriterionKey] = [
     "edad",
@@ -118,6 +126,18 @@ class DiagnosticFinding(BaseModel):
     solicitud_clinica_sugerida: Optional[str] = None
 
 
+class DetectedMedication(BaseModel):
+    """Fármaco activo detectado como información complementaria (no altera criterios EST-01)."""
+
+    nombre: str
+    dosis_esquema: str = ""
+    categoria: MedicationCategory = "otro"
+    es_insulina: bool = False
+    cita: str
+    start_char: int
+    end_char: int
+
+
 class ScreeningResult(BaseModel):
     nota_id: str
     paciente_id: str
@@ -140,6 +160,7 @@ class ScreeningResult(BaseModel):
     advertencias: List[str] = Field(default_factory=list)
     tiene_alerta_fallo: bool = False
     hallazgos_diagnosticos: List[DiagnosticFinding] = Field(default_factory=list)
+    medicamentos_detectados: List[DetectedMedication] = Field(default_factory=list)
     baseline_resultado: Optional[PatientOutcome] = None
 
 

@@ -90,6 +90,10 @@ _RE_AGE = re.compile(
     r"(?<!\w)(?:de\s+|edad\s*[:=~]*\s*)?([-−]?\d{1,4})\s*a[ñn]os\b",
     re.IGNORECASE,
 )
+_RE_INFANT_AGE = re.compile(
+    r"\b(?:lactante(?:\s+menor|\s+mayor)?|recien\s+nacid[oa]|neonato|\d{1,2}\s*mes(?:es)?\s+de\s+(?:edad|vida))\b",
+    re.IGNORECASE,
+)
 _RE_AGE_SWAPPED = re.compile(r"\bedad\s*[:=~]\s*\d+(?:[.,]\d+)?\s*%", re.IGNORECASE)
 _RE_SEX_MALE = re.compile(r"\b(?:hombre|masculino|var[oó]n)\b", re.IGNORECASE)
 _RE_SEX_FEMALE = re.compile(r"\b(?:mujer|femenin[oa])\b", re.IGNORECASE)
@@ -145,13 +149,17 @@ _RE_GENERIC_PCT_NUM = re.compile(r"([-−]?\d{1,3}(?:[.,]\d{1,2})?)\s*%")
 _RE_PREG_NEG = re.compile(
     r"\btest\s+de\s+embara[zs]o\s+negativo\b|\bno\s+(?:esta\s+|cursa\s+)?embara[zs]ada\b"
     r"|\bsin\s+embara[zs]o\b|\bdescarta\s+embara[zs]o\b|\bgestante\s*\([-–−]\)"
+    r"|\bno\s+(?:es\s+|esta\s+)?gestante\b|\bsin\s+gestacion\b|\bdescarta\s+gestacion\b"
     r"|\bbeta[-\s]?hcg\s+negativa\b|\bembara[zs]o\s+negativo\b|\bembara[zs]o\s*\([-–−]\)",
     re.IGNORECASE,
 )
 _RE_PREG_POS = re.compile(
     r"\bcursa\s+embara[zs]o\b|\bembara[zs]ada\b|\bgestacion\s+de\s+\d+\b"
     r"|\bembara[zs]o\s+de\s+\d+\b|\btest\s+de\s+embara[zs]o\s+positivo\b"
-    r"|\bbeta[-\s]?hcg\s+positiva\b|\bgestante\s*\(\+\)",
+    r"|\bbeta[-\s]?hcg\s+positiva\b|\bgestante\s*\(\+\)"
+    r"|\bgestante\b(?!\s*\([-–−]\))|\bpreeclampsia\b|\beclampsia\b|\bhiperemesis\s+gravidica\b"
+    r"|\b\d{1,2}\s+semanas\s+de\s+gestacion\b|\btrimestre\s+de\s+(?:embara[zs]o|gestacion)\b"
+    r"|(?:\(|cie[-\s]*10\s*:?\s*)O(?:1[0-6]|2[0-9]|3[0-9])(?:\.\d+)?\b",
     re.IGNORECASE,
 )
 
@@ -363,7 +371,7 @@ def run_local_hybrid(
                 break
         if m_age and edad_val is None:
             raw_age = int(m_age.group(1).replace("−", "-"))
-            if not (1 <= raw_age <= 120):
+            if not (0 <= raw_age <= 120):
                 advertencias.append(
                     f"Valor atípico fisiológicamente imposible en edad ({raw_age} años); se deriva a revisión."
                 )
@@ -372,7 +380,7 @@ def run_local_hybrid(
                     estado="sin_info",
                     cita="",
                     valor_extraido=f"{raw_age} años (outlier)",
-                    justificacion=f"Edad fuera de rango fisiológico humano [1, 120]: {raw_age} años.",
+                    justificacion=f"Edad fuera de rango fisiológico humano [0, 120]: {raw_age} años.",
                 )
                 break
 
@@ -394,6 +402,26 @@ def run_local_hybrid(
                 ),
             )
             break
+
+    if edad_val is None and not any("edad" in a.lower() for a in advertencias):
+        for sent in sentences:
+            if _RE_FAMILY_CONTEXT.search(sent.norm):
+                continue
+            m_inf = _RE_INFANT_AGE.search(sent.norm)
+            if m_inf:
+                edad_val = 0
+                q, qs, qe = _safe_quote_for_sentence(sent, redaction, _RE_INFANT_AGE)
+                demo_quote = (q, qs, qe)
+                edad_draft = RawCriterionDraft(
+                    criterio="edad",
+                    estado="no_cumple",
+                    cita=q,
+                    start_char=qs,
+                    end_char=qe,
+                    valor_extraido="< 1 año (lactante/neonato)",
+                    justificacion="Edad pediátrica (< 1 año), fuera del rango [40, 75].",
+                )
+                break
 
     # -------------------------------------------------------------------------
     # 2. DIAGNÓSTICO (Inclusión: DM2 >= 1 año desde fecha_referencia)

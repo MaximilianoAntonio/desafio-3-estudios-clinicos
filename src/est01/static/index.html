@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css?v=20261221d">
+  <link rel="stylesheet" href="/static/styles.css?v=20261221e">
 </head>
 <body>
   <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
@@ -151,6 +151,7 @@
             <button type="button" class="seg-btn active" data-dataset="oficiales" aria-pressed="true">Oficiales <span class="mono muted">60</span></button>
             <button type="button" class="seg-btn" data-dataset="adversarias" aria-pressed="false">Adversarias <span class="mono muted">12</span></button>
             <button type="button" class="seg-btn" data-dataset="estres" aria-pressed="false">Estrés <span class="mono muted">24</span></button>
+            <button type="button" class="seg-btn" data-dataset="chilegen" aria-pressed="false">ChileGen <span class="mono muted">30</span></button>
           </div>
 
           <span class="v-divider" aria-hidden="true"></span>
@@ -268,6 +269,14 @@
             <span class="mono muted small">I1–I3 · E1–E4</span>
           </div>
           <div id="criteria-list" class="criteria-list"></div>
+
+          <div class="meds-extra-section" aria-label="Medicamentos activos detectados (extra informativo)">
+            <div class="pane-head meds-extra-head">
+              <span class="pane-title">Medicamentos activos</span>
+              <span class="mono muted small" id="meds-extra-badge">Extra · fuera de criterios</span>
+            </div>
+            <div id="meds-extra-list" class="meds-extra-list"></div>
+          </div>
         </aside>
       </div>
     </section>
@@ -502,7 +511,7 @@
         <aside class="pane pane-endpoints" aria-label="Endpoints REST disponibles">
           <div class="pane-head">
             <span class="pane-title">Endpoints</span>
-            <span class="mono muted small tabular">13</span>
+            <span class="mono muted small tabular">14</span>
           </div>
           <div id="api-endpoint-list" class="endpoint-list" role="listbox" aria-label="Seleccionar endpoint"></div>
         </aside>
@@ -550,6 +559,6 @@
     </div>
   </footer>
 
-  <script src="/static/app.js?v=20261221d"></script>
+  <script src="/static/app.js?v=20261221e"></script>
 </body>
 </html>

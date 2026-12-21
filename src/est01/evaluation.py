@@ -34,6 +34,7 @@ OUTPUT_DIR = PROJECT_ROOT / "data" / "outputs"
 ADVERSARIAL_CSV = PROJECT_ROOT / "data" / "adversarial_notes.csv"
 FAILURES_CSV = PROJECT_ROOT / "data" / "casos_fallo_asistente.csv"
 STRESS_24_CSV = PROJECT_ROOT / "data" / "casos_estres_y_fallos_24.csv"
+CHILEGEN_OOD_JSON = PROJECT_ROOT / "data" / "chilegen_ood_30.json"
 
 OUTCOMES: List[PatientOutcome] = ["candidato", "revisar", "no_candidato"]
 
@@ -95,6 +96,13 @@ def load_stress_24_cases(csv_path: Path = STRESS_24_CSV) -> List[Dict[str, str]]
         return []
     with csv_path.open("r", encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
+
+
+def load_chilegen_ood_cases(json_path: Path = CHILEGEN_OOD_JSON) -> List[Dict[str, Any]]:
+    if not json_path.exists():
+        return []
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    return list(payload.get("casos", []))
 
 
 def compute_clinical_utility(y_true: List[PatientOutcome], y_pred: List[PatientOutcome]) -> float:

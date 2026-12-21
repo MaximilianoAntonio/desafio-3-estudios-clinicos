@@ -997,6 +997,141 @@ button:disabled {
   box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.14);
 }
 
+.evidence-span.tone-med.is-focused {
+  background: #ccfbf1;
+  border-bottom-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.16);
+}
+
+/* Bloque extra informativo: medicamentos activos detectados (fuera de criterios EST-01) */
+.meds-extra-section {
+  border-top: 2px solid var(--hairline-strong);
+  background: var(--bg-canvas);
+}
+
+.meds-extra-head {
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.meds-extra-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.meds-extra-empty {
+  padding: 12px 16px;
+}
+
+.med-extra-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  padding: 10px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 140ms var(--ease);
+}
+
+.med-extra-item:last-child {
+  border-bottom: 0;
+}
+
+.med-extra-item:hover,
+.med-extra-item.highlighted {
+  background: var(--bg-card);
+}
+
+.med-extra-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.med-extra-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.dot-med {
+  background: var(--accent);
+}
+
+.med-ins-tag {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--red-tint);
+  color: var(--red-fg);
+}
+
+.med-extra-dose {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  padding-left: 16px;
+}
+
+.sandbox-meds-extra {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sandbox-meds-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sandbox-meds-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.med-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  background: var(--bg-raised);
+  border: 1px solid var(--hairline);
+  color: var(--text-primary);
+}
+
+.med-chip strong {
+  font-weight: 500;
+}
+
+.med-chip .mono {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.med-chip.is-insulin {
+  background: var(--red-tint);
+  border-color: rgba(185, 28, 28, 0.2);
+  color: var(--red-fg);
+}
+
 .evidence-span.tone-blue.is-focused {
   background: #dbeafe;
   border-bottom-color: var(--blue-dot);
